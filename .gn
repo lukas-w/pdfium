@@ -42,6 +42,9 @@ default_args = {
   # PDFium does not use ICU4X implementations for ECMA-402 features.
   v8_enable_ecma402_icu4x = false
 
+  # PDFium does not include the boringssl library.
+  v8_use_openssl = false
+
   # PDFium has its own unsafe-buffers enforcement directories.
   clang_unsafe_buffers_paths = "//unsafe_buffers_paths.txt"
 
@@ -72,7 +75,6 @@ no_check_targets = [
   "//v8:cppgc_base",
   "//v8:v8_internal_headers",
   "//v8/src/inspector:inspector",
-  "//v8/test/cctest:cctest_sources",
   "//v8/test/unittests:inspector_unittests_sources",
 ]
 
