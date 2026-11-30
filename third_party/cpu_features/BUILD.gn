@@ -3,7 +3,14 @@
 # found in the LICENSE file.
 
 config("cpu_features_config") {
-  cflags = [ "-Wno-unused-function" ]
+  cflags = [
+    "-Wno-unused-function",
+
+    # `CpuFeatures_StringView_HasWord()` ends with `return false;` after a
+    # `for (;;)` loop, which triggers `-Wunreachable-code-return` in C23 mode.
+    # Remove once https://github.com/google/cpu_features/pull/479 rolls in.
+    "-Wno-unreachable-code-return",
+  ]
   defines = [
     "STACK_LINE_READER_BUFFER_SIZE=1024",
     "HAVE_STRONG_GETAUXVAL",
