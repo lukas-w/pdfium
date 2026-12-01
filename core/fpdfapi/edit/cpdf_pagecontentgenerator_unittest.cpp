@@ -485,10 +485,8 @@ TEST_F(CPDFPageContentGeneratorTest, ProcessTextWithUnsupportedType3Font) {
   fxcrt::ostringstream buf;
   TestProcessText(&generator, &buf, text_obj.get());
   // CPDF_PageContentGenerator does not support Type 3 fonts.
-  // TODO(thestig): Should be empty string.
-  EXPECT_EQ("q /FXE1 gs BT 1 0 0 1 100 100 Tm ", ByteString(buf));
-  // TODO(thestig): Should be false.
-  EXPECT_TRUE(test_page->GetResources());
+  EXPECT_EQ("", ByteString(buf));
+  EXPECT_FALSE(test_page->GetResources());
 }
 
 TEST_F(CPDFPageContentGeneratorTest, ProcessEmptyForm) {
