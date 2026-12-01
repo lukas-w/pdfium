@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import("//testing/test.gni")
 import("../../pdfium.gni")
 
 config("fuzzer_config") {
@@ -585,6 +586,30 @@ pdfium_fuzzer("pdf_hint_table_fuzzer") {
 pdfium_fuzzer("pdf_jpx_fuzzer") {
   sources = [ "pdf_jpx_fuzzer.cc" ]
   deps = [ ":pdf_jpx_fuzzer_common" ]
+}
+
+# FuzzTest version of pdf_jpx_fuzzer. FuzzTest is only available in Chromium
+# checkouts, and the seed corpus lives in //pdf/pdfium/fuzzers/corpora/pdf_jpx.
+if (build_with_chromium) {
+  test("pdf_jpx_fuzztest") {
+    sources = [ "pdf_jpx_fuzztest.cc" ]
+    fuzztests = [ "PdfJpxFuzzTest.DecodeJpx" ]
+
+    # Not using ":fuzzer_config", as FUZZ_TEST() registration requires a global
+    # constructor, which "pdfium_strict_config" disallows.
+    configs += [
+      "../..:pdfium_core_config",
+      "../..:pdfium_noshorten_config",
+      "//build/config/compiler:wexit_time_destructors",
+    ]
+    deps = [
+      ":fuzzer_init",
+      ":pdf_jpx_fuzzer_common",
+      "../:path_service",
+      "//third_party/fuzztest:fuzztest_gtest_main",
+    ]
+    data = [ "//pdf/pdfium/fuzzers/corpora/pdf_jpx/" ]
+  }
 }
 
 pdfium_fuzzer("pdf_psengine_fuzzer") {

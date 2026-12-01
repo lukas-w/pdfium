@@ -2,3 +2,10 @@ include_rules = [
   '+fxbarcode',
   '+xfa',
 ]
+
+specific_include_rules = {
+  # FuzzTest-based fuzzers (only built in Chromium checkouts).
+  r'.*_fuzztest\.cc': [
+    '+third_party/fuzztest/src/fuzztest/fuzztest.h',
+  ],
+}
