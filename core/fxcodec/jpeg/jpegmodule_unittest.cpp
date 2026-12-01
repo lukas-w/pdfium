@@ -142,6 +142,27 @@ TEST(JpegModuleTest, RewindCorruptedDataFails) {
   // Rewind should fail cleanly.
   EXPECT_TRUE(decoder->GetScanline(0).empty());
 }
+
+TEST(JpegModuleTest, RewindFailureIsSticky) {
+  std::vector<uint8_t> jpeg_data = LoadMonaLisa();
+  ASSERT_FALSE(jpeg_data.empty());
+
+  std::unique_ptr<ScanlineDecoder> decoder =
+      JpegModule::CreateDecoder(jpeg_data, 120, 120, 3, true, 1, false);
+  ASSERT_TRUE(decoder);
+  EXPECT_FALSE(decoder->GetScanline(0).empty());
+  EXPECT_FALSE(decoder->GetScanline(1).empty());
+
+  // Save and corrupt the header bytes so Rewind() fails.
+  std::vector<uint8_t> saved_header(jpeg_data.begin(), jpeg_data.begin() + 10);
+  std::ranges::fill(pdfium::span(jpeg_data).first<10>(), 0);
+  EXPECT_TRUE(decoder->GetScanline(0).empty());
+
+  // Restoring the header must not cause subsequent scanlines to retry Rewind().
+  std::ranges::copy(saved_header, jpeg_data.begin());
+  EXPECT_TRUE(decoder->GetScanline(0).empty());
+  EXPECT_TRUE(decoder->GetScanline(2).empty());
+}
 #endif  // !defined(PDF_ENABLE_RUST_JPEG)
 
 TEST(JpegModuleTest, CreateDecoderDownscaled) {

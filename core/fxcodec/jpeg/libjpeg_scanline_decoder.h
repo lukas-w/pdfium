@@ -71,6 +71,7 @@ class LibjpegScanlineDecoder final : public ScanlineDecoder {
   DataVector<uint8_t> scanline_buf_;
   bool decompress_created_ = false;
   bool started_ = false;
+  bool failed_ = false;
   bool jpeg_transform_ = false;
   bool prefer_bgr_output_ = false;
   uint32_t scale_denom_ = 1;

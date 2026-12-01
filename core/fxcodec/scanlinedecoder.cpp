@@ -36,6 +36,8 @@ pdfium::span<const uint8_t> ScanlineDecoder::GetScanline(int line) {
 
   if (next_line_ < 0 || next_line_ > line) {
     if (!Rewind()) {
+      next_line_ = -1;
+      last_scanline_ = pdfium::span<uint8_t>();
       return pdfium::span<const uint8_t>();
     }
     next_line_ = 0;
@@ -56,6 +58,8 @@ bool ScanlineDecoder::SkipToScanline(int line, PauseIndicatorIface* pPause) {
 
   if (next_line_ < 0 || next_line_ > line) {
     if (!Rewind()) {
+      next_line_ = -1;
+      last_scanline_ = pdfium::span<uint8_t>();
       return false;
     }
     next_line_ = 0;

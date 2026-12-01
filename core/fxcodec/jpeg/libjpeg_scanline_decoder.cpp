@@ -235,6 +235,10 @@ bool LibjpegScanlineDecoder::CreateImpl(pdfium::span<const uint8_t> src_span,
 }
 
 bool LibjpegScanlineDecoder::Rewind() {
+  if (failed_) {
+    return false;
+  }
+
   if (started_ || !decompress_created_) {
     const int expected_orig_width = orig_width_;
     const int expected_orig_height = orig_height_;
@@ -249,6 +253,7 @@ bool LibjpegScanlineDecoder::Rewind() {
       decompress_created_ = false;
     }
     if (!InitDecode(/*bAcceptKnownBadHeader=*/false)) {
+      failed_ = true;
       return false;
     }
     if (orig_width_ != expected_orig_width ||
@@ -261,6 +266,7 @@ bool LibjpegScanlineDecoder::Rewind() {
       jpeg_common_destroy_decompress(&common_);
       decompress_created_ = false;
       started_ = false;
+      failed_ = true;
       return false;
     }
   }
@@ -273,6 +279,7 @@ bool LibjpegScanlineDecoder::Rewind() {
     jpeg_common_destroy_decompress(&common_);
     decompress_created_ = false;
     started_ = false;
+    failed_ = true;
     return false;
   }
 
@@ -285,6 +292,7 @@ bool LibjpegScanlineDecoder::Rewind() {
     jpeg_common_destroy_decompress(&common_);
     decompress_created_ = false;
     started_ = false;
+    failed_ = true;
     return false;
   }
 
@@ -293,6 +301,9 @@ bool LibjpegScanlineDecoder::Rewind() {
 }
 
 pdfium::span<uint8_t> LibjpegScanlineDecoder::GetNextLine() {
+  if (!started_ || !decompress_created_) {
+    return pdfium::span<uint8_t>();
+  }
   uint8_t* row_array[] = {scanline_buf_.data()};
   int nlines = jpeg_common_read_scanlines(&common_, row_array, 1u);
   if (nlines <= 0) {
