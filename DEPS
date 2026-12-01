@@ -90,7 +90,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling brotli
   # and whatever else without interference from each other.
-  'brotli_revision': '803ac71664ad62af1de39ff55e63ebbe07006fc8',
+  'brotli_revision': 'ee1fadd362a24bf226c55606caa6b30f15ee0fa1',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling build
   # and whatever else without interference from each other.
