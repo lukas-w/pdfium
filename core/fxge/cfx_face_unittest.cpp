@@ -5,6 +5,7 @@
 #include "core/fxge/cfx_face.h"
 
 #include <memory>
+#include <vector>
 
 #include "core/fxcrt/cfx_read_only_span_stream.h"
 #include "core/fxge/cfx_gemodule.h"
@@ -74,4 +75,19 @@ TEST(CFXFaceTest, BuiltInGenericFontScaling) {
             unscaled_bitmap->GetBitmap()->GetWidth());
 #endif  // defined(PDF_ENABLE_FREETYPE)
 }
+
+#if defined(PDF_ENABLE_FREETYPE)
+TEST(CFXFaceTest, CloseContoursPointLimit) {
+  std::vector<uint16_t> contours;
+  std::vector<FT_Vector> points(65536);
+  EXPECT_TRUE(CFX_Face::CloseContoursForTesting(points, contours));
+  ASSERT_EQ(contours.size(), 1u);
+  EXPECT_EQ(contours[0], 65535u);
+
+  contours.clear();
+  points.resize(65537);
+  EXPECT_FALSE(CFX_Face::CloseContoursForTesting(points, contours));
+  EXPECT_TRUE(contours.empty());
+}
+#endif  // defined(PDF_ENABLE_FREETYPE)
 #endif  // defined(PDF_ENABLE_FONTATIONS)
