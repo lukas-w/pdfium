@@ -62,57 +62,34 @@ class CJBig2_GRDProc {
   std::array<int8_t, 8> GBAT;
 
  private:
-  struct TemplateOpt3Params {
-    uint32_t tp_ctx;
-    uint32_t context_mask;
-    int val1_shift;
-    uint32_t val1_context_mask;
-    uint32_t val1_bit_mask;
-    int val2_shift;
-    uint32_t val2_context_mask;
-    uint32_t val2_bit_mask;
-  };
-
   bool UseTemplate0Opt3() const;
   bool UseTemplate1Opt3() const;
   bool UseTemplate23Opt3() const;
 
   FXCODEC_STATUS ProgressiveDecodeArith(ProgressiveArithDecodeState* pState);
-  FXCODEC_STATUS ProgressiveDecodeArithTemplate0Opt3(
-      ProgressiveArithDecodeState* pState);
   FXCODEC_STATUS ProgressiveDecodeArithTemplate0Unopt(
-      ProgressiveArithDecodeState* pState);
-  FXCODEC_STATUS ProgressiveDecodeArithTemplate1Opt3(
       ProgressiveArithDecodeState* pState);
   FXCODEC_STATUS ProgressiveDecodeArithTemplate1Unopt(
       ProgressiveArithDecodeState* pState);
-  FXCODEC_STATUS ProgressiveDecodeArithTemplate2Opt3(
-      ProgressiveArithDecodeState* pState);
   FXCODEC_STATUS ProgressiveDecodeArithTemplate2Unopt(
-      ProgressiveArithDecodeState* pState);
-  FXCODEC_STATUS ProgressiveDecodeArithTemplate3Opt3(
       ProgressiveArithDecodeState* pState);
   FXCODEC_STATUS ProgressiveDecodeArithTemplate3Unopt(
       ProgressiveArithDecodeState* pState);
 
-  bool ProgressiveDecodeArithTemplateOpt3Helper(
-      ProgressiveArithDecodeState* state,
-      const TemplateOpt3Params& params,
-      uint32_t nLineBytes,
-      uint32_t nBitsLeft);
+  // The decoders for the nominal AT pixel positions of each template.
+  template <int kTemplate>
+  FXCODEC_STATUS ProgressiveDecodeArithOpt3(
+      ProgressiveArithDecodeState* pState);
 
   void AdvanceLine(const CJBig2_Image* image);
   void CopyPrevLine(CJBig2_Image* image);
 
-  template <int OPT>
+  template <int kTemplate>
   std::unique_ptr<CJBig2_Image> DecodeArithOpt3(
       CJBig2_ArithDecoder* pArithDecoder,
       pdfium::span<JBig2ArithCtx> gbContexts);
   template <int UNOPT>
   std::unique_ptr<CJBig2_Image> DecodeArithTemplateUnopt(
-      CJBig2_ArithDecoder* pArithDecoder,
-      pdfium::span<JBig2ArithCtx> gbContexts);
-  std::unique_ptr<CJBig2_Image> DecodeArithTemplate3Opt3(
       CJBig2_ArithDecoder* pArithDecoder,
       pdfium::span<JBig2ArithCtx> gbContexts);
   std::unique_ptr<CJBig2_Image> DecodeArithTemplate3Unopt(
