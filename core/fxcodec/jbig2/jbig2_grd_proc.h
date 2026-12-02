@@ -84,18 +84,6 @@ class CJBig2_GRDProc {
   void AdvanceLine(const CJBig2_Image* image);
   void CopyPrevLine(CJBig2_Image* image);
 
-  template <int kTemplate>
-  std::unique_ptr<CJBig2_Image> DecodeArithOpt3(
-      CJBig2_ArithDecoder* pArithDecoder,
-      pdfium::span<JBig2ArithCtx> gbContexts);
-  template <int UNOPT>
-  std::unique_ptr<CJBig2_Image> DecodeArithTemplateUnopt(
-      CJBig2_ArithDecoder* pArithDecoder,
-      pdfium::span<JBig2ArithCtx> gbContexts);
-  std::unique_ptr<CJBig2_Image> DecodeArithTemplate3Unopt(
-      CJBig2_ArithDecoder* pArithDecoder,
-      pdfium::span<JBig2ArithCtx> gbContexts);
-
   uint32_t loop_index_ = 0;
   pdfium::raw_span<const uint8_t> line_prev2_;
   pdfium::raw_span<const uint8_t> line_prev1_;

@@ -7,7 +7,6 @@
 #include "core/fxcodec/jbig2/jbig2_grd_proc.h"
 
 #include <array>
-#include <functional>
 #include <memory>
 #include <utility>
 
@@ -20,17 +19,6 @@
 #include "core/fxcrt/span.h"
 
 namespace {
-
-// TODO(crbug.com/567627774): Name this constants better or merge some together.
-// They are only used by DecodeArithTemplateUnopt().
-constexpr std::array<const uint16_t, 3> kOptConstant9 = {
-    {0x000c, 0x0009, 0x0007}};
-constexpr std::array<const uint16_t, 3> kOptConstant10 = {
-    {0x0007, 0x000f, 0x0007}};
-constexpr std::array<const uint16_t, 3> kOptConstant11 = {
-    {0x001f, 0x001f, 0x000f}};
-constexpr std::array<const uint16_t, 3> kOptConstant12 = {
-    {0x000f, 0x0007, 0x0003}};
 
 // The generic region templates (6.2.5.3), for the optimized decoders that
 // handle the nominal AT pixel positions.
@@ -106,8 +94,8 @@ struct LineLayout {
   uint32_t last_byte_bits;
 };
 
-// Decode row `row` of an optimized generic region into `line`. `prev1` and
-// `prev2` are the two rows above it. Returns false if data runs out.
+// `prev1` and `prev2` are the two rows above `row`.
+// Returns false if data runs out.
 template <typename Traits>
 bool DecodeOpt3Row(CJBig2_ArithDecoder* decoder,
                    pdfium::span<JBig2ArithCtx> contexts,
@@ -240,213 +228,17 @@ std::unique_ptr<CJBig2_Image> CJBig2_GRDProc::DecodeArith(
     return std::make_unique<CJBig2_Image>(GBW, GBH);
   }
 
-  switch (GBTEMPLATE) {
-    case 0:
-      return UseTemplate0Opt3()
-                 ? DecodeArithOpt3<0>(pArithDecoder, gbContexts)
-                 : DecodeArithTemplateUnopt<0>(pArithDecoder, gbContexts);
-    case 1:
-      return UseTemplate1Opt3()
-                 ? DecodeArithOpt3<1>(pArithDecoder, gbContexts)
-                 : DecodeArithTemplateUnopt<1>(pArithDecoder, gbContexts);
-    case 2:
-      return UseTemplate23Opt3()
-                 ? DecodeArithOpt3<2>(pArithDecoder, gbContexts)
-                 : DecodeArithTemplateUnopt<2>(pArithDecoder, gbContexts);
-    default:
-      return UseTemplate23Opt3()
-                 ? DecodeArithOpt3<3>(pArithDecoder, gbContexts)
-                 : DecodeArithTemplate3Unopt(pArithDecoder, gbContexts);
-  }
-}
-
-template <int kTemplate>
-std::unique_ptr<CJBig2_Image> CJBig2_GRDProc::DecodeArithOpt3(
-    CJBig2_ArithDecoder* pArithDecoder,
-    pdfium::span<JBig2ArithCtx> gbContexts) {
-  using Traits = TemplateTraits<kTemplate>;
-  auto GBREG = std::make_unique<CJBig2_Image>(GBW, GBH);
-  if (!GBREG->has_data()) {
+  std::unique_ptr<CJBig2_Image> image;
+  ProgressiveArithDecodeState state;
+  state.pImage = &image;
+  state.pArithDecoder = pArithDecoder;
+  state.gbContexts = gbContexts;
+  const FXCODEC_STATUS status = StartDecodeArith(&state);
+  FinishDecode();
+  if (status != FXCODEC_STATUS::kDecodeFinished) {
     return nullptr;
   }
-
-  int LTP = 0;
-  const LineLayout layout = GetLineLayout(GBW);
-  const uint32_t height = Traits::kTrimHeight ? GBH & 0x7fffffff : GBH;
-  pdfium::span<uint8_t> row_write;
-  pdfium::span<const uint8_t> row_prev1;
-  pdfium::span<const uint8_t> row_prev2;
-  for (uint32_t h = 0; h < height; ++h) {
-    row_prev2 = row_prev1;
-    row_prev1 = row_write;
-    row_write = GBREG->GetLine(h);
-    if (TPGDON) {
-      if (pArithDecoder->IsComplete()) {
-        return nullptr;
-      }
-
-      LTP = LTP ^ pArithDecoder->Decode(&gbContexts[Traits::kTpContext]);
-      if (LTP) {
-        GBREG->CopyLine(row_write, row_prev1);
-        continue;
-      }
-    }
-    if (!DecodeOpt3Row<Traits>(pArithDecoder, gbContexts, h, row_prev2,
-                               row_prev1, row_write, layout)) {
-      return nullptr;
-    }
-  }
-  return GBREG;
-}
-
-template <int UNOPT>
-std::unique_ptr<CJBig2_Image> CJBig2_GRDProc::DecodeArithTemplateUnopt(
-    CJBig2_ArithDecoder* pArithDecoder,
-    pdfium::span<JBig2ArithCtx> gbContexts) {
-  auto GBREG = std::make_unique<CJBig2_Image>(GBW, GBH);
-  if (!GBREG->has_data()) {
-    return nullptr;
-  }
-
-  GBREG->Fill(false);
-  int LTP = 0;
-  const uint8_t MOD2 = UNOPT % 2;
-  const uint8_t DIV2 = UNOPT / 2;
-  const uint8_t SHIFT = 4 - UNOPT;
-  pdfium::span<uint8_t> row_write;
-  pdfium::span<const uint8_t> row_prev1;
-  pdfium::span<const uint8_t> row_prev2;
-  for (uint32_t h = 0; h < GBH; h++) {
-    row_prev2 = row_prev1;
-    row_prev1 = row_write;
-    row_write = GBREG->GetLine(h);
-    if (TPGDON) {
-      if (pArithDecoder->IsComplete()) {
-        return nullptr;
-      }
-
-      LTP = LTP ^ pArithDecoder->Decode(
-                      &gbContexts[TemplateTraits<UNOPT>::kTpContext]);
-      if (LTP) {
-        GBREG->CopyLine(row_write, row_prev1);
-        continue;
-      }
-    }
-
-    pdfium::span<const uint8_t> row_skip;
-    if (USESKIP) {
-      row_skip = SKIP->GetLine(h);
-    }
-    pdfium::span<const uint8_t> row_gbat0 = GBREG->GetLine(h + GBAT[1]);
-    pdfium::span<const uint8_t> row_gbat1;
-    pdfium::span<const uint8_t> row_gbat2;
-    pdfium::span<const uint8_t> row_gbat3;
-    if (UNOPT == 0) {
-      row_gbat1 = GBREG->GetLine(h + GBAT[3]);
-      row_gbat2 = GBREG->GetLine(h + GBAT[5]);
-      row_gbat3 = GBREG->GetLine(h + GBAT[7]);
-    }
-
-    uint32_t val_prev2 = GBREG->GetPixel(1 + MOD2, row_prev2);
-    val_prev2 |= GBREG->GetPixel(MOD2, row_prev2) << 1;
-    if (UNOPT == 1) {
-      val_prev2 |= GBREG->GetPixel(0, row_prev2) << 2;
-    }
-    uint32_t val_prev1 = GBREG->GetPixel(2 - DIV2, row_prev1);
-    val_prev1 |= GBREG->GetPixel(1 - DIV2, row_prev1) << 1;
-    if (UNOPT < 2) {
-      val_prev1 |= GBREG->GetPixel(0, row_prev1) << 2;
-    }
-    uint32_t val_current = 0;
-    for (uint32_t w = 0; w < GBW; w++) {
-      int bVal = 0;
-      if (!USESKIP || !SKIP->GetPixel(w, row_skip)) {
-        if (pArithDecoder->IsComplete()) {
-          return nullptr;
-        }
-
-        uint32_t CONTEXT = val_current;
-        CONTEXT |= GBREG->GetPixel(w + GBAT[0], row_gbat0) << SHIFT;
-        CONTEXT |= val_prev1 << (SHIFT + 1);
-        CONTEXT |= val_prev2 << kOptConstant9[UNOPT];
-        if (UNOPT == 0) {
-          CONTEXT |= GBREG->GetPixel(w + GBAT[2], row_gbat1) << 10;
-          CONTEXT |= GBREG->GetPixel(w + GBAT[4], row_gbat2) << 11;
-          CONTEXT |= GBREG->GetPixel(w + GBAT[6], row_gbat3) << 15;
-        }
-        bVal = pArithDecoder->Decode(&gbContexts[CONTEXT]);
-        if (bVal) {
-          GBREG->SetPixel(w, row_write, bVal);
-        }
-      }
-      val_prev2 =
-          ((val_prev2 << 1) | GBREG->GetPixel(w + 2 + MOD2, row_prev2)) &
-          kOptConstant10[UNOPT];
-      val_prev1 =
-          ((val_prev1 << 1) | GBREG->GetPixel(w + 3 - DIV2, row_prev1)) &
-          kOptConstant11[UNOPT];
-      val_current = ((val_current << 1) | bVal) & kOptConstant12[UNOPT];
-    }
-  }
-  return GBREG;
-}
-
-std::unique_ptr<CJBig2_Image> CJBig2_GRDProc::DecodeArithTemplate3Unopt(
-    CJBig2_ArithDecoder* pArithDecoder,
-    pdfium::span<JBig2ArithCtx> gbContexts) {
-  auto GBREG = std::make_unique<CJBig2_Image>(GBW, GBH);
-  if (!GBREG->has_data()) {
-    return nullptr;
-  }
-
-  GBREG->Fill(false);
-  int LTP = 0;
-  pdfium::span<uint8_t> row_write;
-  pdfium::span<const uint8_t> row_prev;
-  for (uint32_t h = 0; h < GBH; h++) {
-    row_prev = row_write;
-    row_write = GBREG->GetLine(h);
-    if (TPGDON) {
-      if (pArithDecoder->IsComplete()) {
-        return nullptr;
-      }
-
-      LTP = LTP ^ pArithDecoder->Decode(&gbContexts[0x0195]);
-      if (LTP) {
-        GBREG->CopyLine(row_write, row_prev);
-        continue;
-      }
-    }
-
-    pdfium::span<const uint8_t> row_skip;
-    if (USESKIP) {
-      row_skip = SKIP->GetLine(h);
-    }
-    pdfium::span<const uint8_t> row_gbat = GBREG->GetLine(h + GBAT[1]);
-
-    uint32_t val_prev = GBREG->GetPixel(1, row_prev);
-    val_prev |= GBREG->GetPixel(0, row_prev) << 1;
-    uint32_t val_current = 0;
-    for (uint32_t w = 0; w < GBW; w++) {
-      int bVal = 0;
-      if (!USESKIP || !SKIP->GetPixel(w, row_skip)) {
-        uint32_t CONTEXT = val_current;
-        CONTEXT |= GBREG->GetPixel(w + GBAT[0], row_gbat) << 4;
-        CONTEXT |= val_prev << 5;
-        if (pArithDecoder->IsComplete()) {
-          return nullptr;
-        }
-
-        bVal = pArithDecoder->Decode(&gbContexts[CONTEXT]);
-      }
-      if (bVal) {
-        GBREG->SetPixel(w, row_write, bVal);
-      }
-      val_prev = ((val_prev << 1) | GBREG->GetPixel(w + 2, row_prev)) & 0x1f;
-      val_current = ((val_current << 1) | bVal) & 0x0f;
-    }
-  }
-  return GBREG;
+  return image;
 }
 
 FXCODEC_STATUS CJBig2_GRDProc::StartDecodeArith(
@@ -479,8 +271,8 @@ FXCODEC_STATUS CJBig2_GRDProc::ProgressiveDecodeArith(
     ProgressiveArithDecodeState* pState) {
   int iline = loop_index_;
 
-  using DecodeFunction = std::function<FXCODEC_STATUS(
-      CJBig2_GRDProc&, ProgressiveArithDecodeState*)>;
+  using DecodeFunction =
+      FXCODEC_STATUS (CJBig2_GRDProc::*)(ProgressiveArithDecodeState*);
   DecodeFunction func;
   switch (GBTEMPLATE) {
     case 0:
@@ -505,7 +297,7 @@ FXCODEC_STATUS CJBig2_GRDProc::ProgressiveDecodeArith(
       break;
   }
   CJBig2_Image* pImage = pState->pImage->get();
-  progressive_status_ = func(*this, pState);
+  progressive_status_ = (this->*func)(pState);
   replace_rect_.left = 0;
   replace_rect_.right = pImage->width();
   replace_rect_.top = iline;
