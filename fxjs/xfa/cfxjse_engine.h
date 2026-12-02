@@ -7,6 +7,7 @@
 #ifndef FXJS_XFA_CFXJSE_ENGINE_H_
 #define FXJS_XFA_CFXJSE_ENGINE_H_
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <type_traits>
@@ -219,9 +220,11 @@ class CFXJSE_Engine final : public CFX_IsolateWrapper {
   CXFA_Script::Type script_type_ = CXFA_Script::Type::Unknown;
   // |map_object_to_value_| is what ensures the v8 object bound to a
   // CJX_Object remains valid for the lifetime of the engine.
-  std::map<cppgc::Persistent<CJX_Object>, v8::Global<v8::Object>>
+  std::map<cppgc::Persistent<CJX_Object>, v8::Global<v8::Object>, std::less<>>
       map_object_to_object_;
-  std::map<cppgc::Persistent<CJX_Object>, std::unique_ptr<CFXJSE_Context>>
+  std::map<cppgc::Persistent<CJX_Object>,
+           std::unique_ptr<CFXJSE_Context>,
+           std::less<>>
       map_variable_to_context_;
   cppgc::Persistent<CXFA_Node> target_;
   UnownedPtr<CXFA_EventParam> event_param_;
