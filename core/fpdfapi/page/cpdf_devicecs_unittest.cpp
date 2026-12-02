@@ -7,7 +7,26 @@
 #include "core/fpdfapi/page/cpdf_devicecs.h"
 
 #include "core/fxcrt/retain_ptr.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+
+using ::testing::ElementsAre;
+
+TEST(CPDFDeviceCSTest, DefaultColor) {
+  auto device_gray =
+      pdfium::MakeRetain<CPDF_DeviceCS>(CPDF_ColorSpace::Family::kDeviceGray);
+  EXPECT_THAT(device_gray->CreateBufAndSetDefaultColor(), ElementsAre(0.0f));
+
+  auto device_rgb =
+      pdfium::MakeRetain<CPDF_DeviceCS>(CPDF_ColorSpace::Family::kDeviceRGB);
+  EXPECT_THAT(device_rgb->CreateBufAndSetDefaultColor(),
+              ElementsAre(0.0f, 0.0f, 0.0f));
+
+  auto device_cmyk =
+      pdfium::MakeRetain<CPDF_DeviceCS>(CPDF_ColorSpace::Family::kDeviceCMYK);
+  EXPECT_THAT(device_cmyk->CreateBufAndSetDefaultColor(),
+              ElementsAre(0.0f, 0.0f, 0.0f, 1.0f));
+}
 
 TEST(CPDFDeviceCSTest, GetRGBFromGray) {
   auto device_gray =

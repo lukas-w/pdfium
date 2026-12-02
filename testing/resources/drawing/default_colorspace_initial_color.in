@@ -1,0 +1,78 @@
+{{header}}
+{{object 1 0}} <<
+  /Type /Catalog
+  /Pages 2 0 R
+>>
+endobj
+{{object 2 0}} <<
+  /Type /Pages
+  /Count 1
+  /Kids [3 0 R]
+>>
+endobj
+{{object 3 0}} <<
+  /Type /Page
+  /Parent 2 0 R
+  /MediaBox [0 0 160 110]
+  /Resources <<
+    /ColorSpace <<
+      /DefaultGray [/Separation /Ink /DeviceRGB 5 0 R]
+      /DefaultRGB [/DeviceN [/InkA /InkB /InkC] /DeviceRGB 6 0 R]
+      /DefaultCMYK [/DeviceN [/InkA /InkB /InkC /InkD] /DeviceRGB 7 0 R]
+    >>
+  >>
+  /Contents 4 0 R
+>>
+endobj
+% Tests that when the `cs` and `CS` operators select a device color space that
+% a default color space replaces, the current color is set to the initial color
+% of the device color space (crbug.com/572287932). Each object sets the current
+% color to red, selects a device color space, then paints without setting a
+% color. The objects in each row should be blue, dark green and green. The
+% initial colors of the default color spaces themselves would be yellow, orange
+% and yellow instead.
+{{object 4 0}} <<
+  {{streamlen}}
+>>
+stream
+q 1 0 0 rg /DeviceGray cs 10 60 40 40 re f Q
+q 1 0 0 rg /DeviceRGB cs 60 60 40 40 re f Q
+q 1 0 0 rg /DeviceCMYK cs 110 60 40 40 re f Q
+20 w
+q 1 0 0 RG /DeviceGray CS 10 30 m 50 30 l S Q
+q 1 0 0 RG /DeviceRGB CS 60 30 m 100 30 l S Q
+q 1 0 0 RG /DeviceCMYK CS 110 30 m 150 30 l S Q
+endstream
+endobj
+{{object 5 0}} <<
+  /FunctionType 2
+  /Domain [0 1]
+  /C0 [0 0 1]
+  /C1 [1 1 0]
+  /N 1
+>>
+endobj
+{{object 6 0}} <<
+  /FunctionType 4
+  /Domain [0 1 0 1 0 1]
+  /Range [0 1 0 1 0 1]
+  {{streamlen}}
+>>
+stream
+{ pop pop 0.5 0 }
+endstream
+endobj
+{{object 7 0}} <<
+  /FunctionType 4
+  /Domain [0 1 0 1 0 1 0 1]
+  /Range [0 1 0 1 0 1]
+  {{streamlen}}
+>>
+stream
+{ 4 1 roll pop pop exch 0 }
+endstream
+endobj
+{{xref}}
+{{trailer}}
+{{startxref}}
+%%EOF

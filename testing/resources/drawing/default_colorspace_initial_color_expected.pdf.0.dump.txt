@@ -1,0 +1,12 @@
+SaveState
+SetBaseClip [0,0,160,110]
+SetClip_PathFill rule=winding matrix=none points=[move(0.0000,110.0000) line(0.0000,0.0000) line(160.0000,0.0000) line(160.0000,110.0000) line(0.0000,110.0000,close)]
+SaveState
+FillRect [10,10,50,50] color=0xff0000ff
+FillRect [60,10,100,50] color=0xff008000
+FillRect [110,10,150,50] color=0xff00ff00
+DrawPath fill=0x00000000 stroke=0xff0000ff rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,110.0000] points=[move(10.0000,30.0000) line(50.0000,30.0000)]
+DrawPath fill=0x00000000 stroke=0xff008000 rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,110.0000] points=[move(60.0000,30.0000) line(100.0000,30.0000)]
+DrawPath fill=0x00000000 stroke=0xff00ff00 rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,110.0000] points=[move(110.0000,30.0000) line(150.0000,30.0000)]
+RestoreState
+RestoreState

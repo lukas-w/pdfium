@@ -12,6 +12,7 @@
 #include "core/fpdfapi/page/cpdf_colorspace.h"
 #include "core/fpdfapi/page/cpdf_pattern.h"
 #include "core/fpdfapi/page/cpdf_tilingpattern.h"
+#include "core/fxcrt/check.h"
 #include "core/fxge/dib/fx_dib.h"
 
 CPDF_ColorState::CPDF_ColorState() = default;
@@ -53,10 +54,6 @@ const CPDF_Color* CPDF_ColorState::GetFillColor() const {
   return data ? &data->fill_color_ : nullptr;
 }
 
-CPDF_Color* CPDF_ColorState::GetMutableFillColor() {
-  return &ref_.GetPrivateCopy()->fill_color_;
-}
-
 bool CPDF_ColorState::HasFillColor() const {
   const CPDF_Color* pColor = GetFillColor();
   return pColor && !pColor->IsNull();
@@ -67,13 +64,38 @@ const CPDF_Color* CPDF_ColorState::GetStrokeColor() const {
   return data ? &data->stroke_color_ : nullptr;
 }
 
-CPDF_Color* CPDF_ColorState::GetMutableStrokeColor() {
-  return &ref_.GetPrivateCopy()->stroke_color_;
-}
-
 bool CPDF_ColorState::HasStrokeColor() const {
   const CPDF_Color* pColor = GetStrokeColor();
   return pColor && !pColor->IsNull();
+}
+
+void CPDF_ColorState::CopyFillColorFrom(const CPDF_ColorState& that) {
+  const ColorData* that_data = that.ref_.GetObject();
+  CHECK(that_data);
+  ColorData* data = ref_.GetPrivateCopy();
+  data->fill_color_ref_ = that_data->fill_color_ref_;
+  data->fill_color_ = that_data->fill_color_;
+}
+
+void CPDF_ColorState::CopyStrokeColorFrom(const CPDF_ColorState& that) {
+  const ColorData* that_data = that.ref_.GetObject();
+  CHECK(that_data);
+  ColorData* data = ref_.GetPrivateCopy();
+  data->stroke_color_ref_ = that_data->stroke_color_ref_;
+  data->stroke_color_ = that_data->stroke_color_;
+}
+
+void CPDF_ColorState::SetFillColorSpace(RetainPtr<CPDF_ColorSpace> colorspace) {
+  ColorData* data = ref_.GetPrivateCopy();
+  data->fill_color_ref_ =
+      SetColorSpace(std::move(colorspace), data->fill_color_);
+}
+
+void CPDF_ColorState::SetStrokeColorSpace(
+    RetainPtr<CPDF_ColorSpace> colorspace) {
+  ColorData* data = ref_.GetPrivateCopy();
+  data->stroke_color_ref_ =
+      SetColorSpace(std::move(colorspace), data->stroke_color_);
 }
 
 void CPDF_ColorState::SetFillColor(RetainPtr<CPDF_ColorSpace> colorspace,
@@ -108,6 +130,19 @@ void CPDF_ColorState::SetStrokePattern(RetainPtr<CPDF_Pattern> pattern,
   ColorData* data = ref_.GetPrivateCopy();
   data->stroke_color_ref_ =
       SetPattern(std::move(pattern), values, data->stroke_color_);
+}
+
+FX_COLORREF CPDF_ColorState::SetColorSpace(
+    RetainPtr<CPDF_ColorSpace> colorspace,
+    CPDF_Color& color) {
+  // This also resets `color` to the initial color of `colorspace`.
+  color.SetColorSpace(std::move(colorspace));
+  if (color.IsPattern()) {
+    // The initial pattern paints nothing. GetColorRef() would return black
+    // when there is an underlying color space.
+    return 0xFFFFFFFF;
+  }
+  return color.GetColorRef().value_or(0xFFFFFFFF);
 }
 
 std::optional<FX_COLORREF> CPDF_ColorState::SetColor(

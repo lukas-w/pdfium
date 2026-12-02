@@ -35,12 +35,19 @@ class CPDF_ColorState {
   void SetStrokeColorRef(FX_COLORREF colorref);
 
   const CPDF_Color* GetFillColor() const;
-  CPDF_Color* GetMutableFillColor();
   bool HasFillColor() const;
 
   const CPDF_Color* GetStrokeColor() const;
-  CPDF_Color* GetMutableStrokeColor();
   bool HasStrokeColor() const;
+
+  // Copies the fill / stroke color of `that`, together with the color ref
+  // cached for it. `that` must have a ref.
+  void CopyFillColorFrom(const CPDF_ColorState& that);
+  void CopyStrokeColorFrom(const CPDF_ColorState& that);
+
+  // Also resets the color to the initial color of `colorspace`.
+  void SetFillColorSpace(RetainPtr<CPDF_ColorSpace> colorspace);
+  void SetStrokeColorSpace(RetainPtr<CPDF_ColorSpace> colorspace);
 
   void SetFillColor(RetainPtr<CPDF_ColorSpace> colorspace,
                     std::vector<float> values);
@@ -73,6 +80,8 @@ class CPDF_ColorState {
     ~ColorData() override;
   };
 
+  FX_COLORREF SetColorSpace(RetainPtr<CPDF_ColorSpace> colorspace,
+                            CPDF_Color& color);
   std::optional<FX_COLORREF> SetColor(RetainPtr<CPDF_ColorSpace> colorspace,
                                       std::vector<float> values,
                                       CPDF_Color& color);

@@ -1,0 +1,26 @@
+SaveState
+SetBaseClip [0,0,410,170]
+SetClip_PathFill rule=winding matrix=none points=[move(0.0000,170.0000) line(0.0000,0.0000) line(410.0000,0.0000) line(410.0000,170.0000) line(0.0000,170.0000,close)]
+SaveState
+FillRect [0,0,410,170] color=0xffcccccc
+FillRect [10,10,50,50] color=0xffff0000
+FillRect [60,10,100,50] color=0xff000000
+FillRect [110,10,150,50] color=0xff000000
+FillRect [160,10,200,50] color=0xff231f20
+FillRect [210,10,250,50] color=0xff000000
+FillRect [260,10,300,50] color=0xff0000ff
+FillRect [310,10,350,50] color=0xff008080
+FillRect [360,10,400,50] color=0xffe6801a
+DrawPath fill=0x00000000 stroke=0xffff0000 rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,170.0000] points=[move(10.0000,80.0000) line(50.0000,80.0000)]
+DrawPath fill=0x00000000 stroke=0xff000000 rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,170.0000] points=[move(60.0000,80.0000) line(100.0000,80.0000)]
+DrawPath fill=0x00000000 stroke=0xff000000 rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,170.0000] points=[move(110.0000,80.0000) line(150.0000,80.0000)]
+DrawPath fill=0x00000000 stroke=0xff231f20 rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,170.0000] points=[move(160.0000,80.0000) line(200.0000,80.0000)]
+DrawPath fill=0x00000000 stroke=0xff000000 rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,170.0000] points=[move(210.0000,80.0000) line(250.0000,80.0000)]
+DrawPath fill=0x00000000 stroke=0xff0000ff rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,170.0000] points=[move(260.0000,80.0000) line(300.0000,80.0000)]
+DrawPath fill=0x00000000 stroke=0xff008080 rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,170.0000] points=[move(310.0000,80.0000) line(350.0000,80.0000)]
+DrawPath fill=0x00000000 stroke=0xffe6801a rule=no-fill stroke_state=[width=20.0000 cap=butt join=miter miter=10.0000] matrix=[1.0000,0.0000,0.0000,-1.0000,0.0000,170.0000] points=[move(360.0000,80.0000) line(400.0000,80.0000)]
+StartDIBits size=[1,1] bpp=1 matrix=[40.0000,0.0000,0.0000,-40.0000,10.0000,160.0000] alpha=1.0000 color=0xff000000
+StartDIBits size=[1,1] bpp=1 matrix=[40.0000,0.0000,0.0000,-40.0000,60.0000,160.0000] alpha=1.0000 color=0x00000000
+StartDIBits size=[1,1] bpp=1 matrix=[40.0000,0.0000,0.0000,-40.0000,110.0000,160.0000] alpha=1.0000 color=0x00000000
+RestoreState
+RestoreState

@@ -735,3 +735,58 @@ TEST_F(FPDFEditPageEmbedderTest, GenerateContentClearsRenderContext) {
   int cont_rv = FPDF_RenderPage_Continue(page.get(), &pause);
   EXPECT_EQ(cont_rv, FPDF_RENDER_FAILED);
 }
+
+TEST_F(FPDFEditPageEmbedderTest, SaveKeepsColorSpaceInitialColor) {
+  // The content generator only writes DeviceRGB and DeviceGray colors.
+  static constexpr int kDeviceRgbBoxIndex = 2;
+  static constexpr int kDeviceGrayBoxIndex = 3;
+
+  unsigned int rgb_box_r;
+  unsigned int rgb_box_g;
+  unsigned int rgb_box_b;
+  unsigned int gray_box_r;
+  unsigned int gray_box_g;
+  unsigned int gray_box_b;
+  unsigned int a;
+  {
+    ASSERT_TRUE(OpenDocument("colorspace_initial_color.pdf"));
+    ScopedPage page = LoadScopedPage(0);
+    ASSERT_TRUE(page);
+
+    FPDF_PAGEOBJECT rgb_box =
+        FPDFPage_GetObject(page.get(), kDeviceRgbBoxIndex);
+    ASSERT_TRUE(FPDFPageObj_GetFillColor(rgb_box, &rgb_box_r, &rgb_box_g,
+                                         &rgb_box_b, &a));
+    FPDF_PAGEOBJECT gray_box =
+        FPDFPage_GetObject(page.get(), kDeviceGrayBoxIndex);
+    ASSERT_TRUE(FPDFPageObj_GetFillColor(gray_box, &gray_box_r, &gray_box_g,
+                                         &gray_box_b, &a));
+
+    // Marks the content stream as dirty.
+    FPDFPageObj_Transform(rgb_box, 1, 0, 0, 1, 0, 0);
+    ASSERT_TRUE(FPDFPage_GenerateContent(page.get()));
+    ASSERT_TRUE(FPDF_SaveAsCopy(document(), this, 0));
+  }
+
+  ScopedSavedDoc saved_document = OpenScopedSavedDocument();
+  ASSERT_TRUE(saved_document);
+  ScopedSavedPage saved_page = LoadScopedSavedPage(0);
+  ASSERT_TRUE(saved_page);
+
+  unsigned int r;
+  unsigned int g;
+  unsigned int b;
+  FPDF_PAGEOBJECT rgb_box =
+      FPDFPage_GetObject(saved_page.get(), kDeviceRgbBoxIndex);
+  ASSERT_TRUE(FPDFPageObj_GetFillColor(rgb_box, &r, &g, &b, &a));
+  EXPECT_EQ(rgb_box_r, r);
+  EXPECT_EQ(rgb_box_g, g);
+  EXPECT_EQ(rgb_box_b, b);
+
+  FPDF_PAGEOBJECT gray_box =
+      FPDFPage_GetObject(saved_page.get(), kDeviceGrayBoxIndex);
+  ASSERT_TRUE(FPDFPageObj_GetFillColor(gray_box, &r, &g, &b, &a));
+  EXPECT_EQ(gray_box_r, r);
+  EXPECT_EQ(gray_box_g, g);
+  EXPECT_EQ(gray_box_b, b);
+}

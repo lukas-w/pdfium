@@ -192,16 +192,12 @@ void CPDF_RenderStatus::Initialize(const CPDF_RenderStatus* pParentStatus,
     initial_states_ = *pInitialStates;
     if (pParentStatus) {
       if (!initial_states_.color_state().HasFillColor()) {
-        initial_states_.mutable_color_state().SetFillColorRef(
-            pParentStatus->initial_states_.color_state().GetFillColorRef());
-        *initial_states_.mutable_color_state().GetMutableFillColor() =
-            *pParentStatus->initial_states_.color_state().GetFillColor();
+        initial_states_.mutable_color_state().CopyFillColorFrom(
+            pParentStatus->initial_states_.color_state());
       }
       if (!initial_states_.color_state().HasStrokeColor()) {
-        initial_states_.mutable_color_state().SetStrokeColorRef(
-            pParentStatus->initial_states_.color_state().GetStrokeColorRef());
-        *initial_states_.mutable_color_state().GetMutableStrokeColor() =
-            *pParentStatus->initial_states_.color_state().GetStrokeColor();
+        initial_states_.mutable_color_state().CopyStrokeColorFrom(
+            pParentStatus->initial_states_.color_state());
       }
     }
   } else {

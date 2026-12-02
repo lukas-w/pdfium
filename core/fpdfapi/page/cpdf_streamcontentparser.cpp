@@ -16,6 +16,7 @@
 #include "core/fpdfapi/font/cpdf_font.h"
 #include "core/fpdfapi/font/cpdf_type3font.h"
 #include "core/fpdfapi/page/cpdf_allstates.h"
+#include "core/fpdfapi/page/cpdf_colorspace.h"
 #include "core/fpdfapi/page/cpdf_docpagedata.h"
 #include "core/fpdfapi/page/cpdf_form.h"
 #include "core/fpdfapi/page/cpdf_formobject.h"
@@ -148,6 +149,36 @@ CFX_FloatRect GetShadingBBox(CPDF_ShadingPattern* pShading,
     }
   }
   return matrix.TransformRect(rect);
+}
+
+// Returns the initial color to use when the default color space `colorspace`
+// replaces the device color space `name`: that of the device color space, per
+// ISO 32000-1:2008 8.6.5.6. Returns an empty vector otherwise.
+std::vector<float> GetInitialColorOfReplacedDeviceCS(
+    const ByteString& name,
+    const CPDF_ColorSpace& colorspace) {
+  CPDF_ColorSpace::Family family;
+  if (name == "DeviceGray") {
+    family = CPDF_ColorSpace::Family::kDeviceGray;
+  } else if (name == "DeviceRGB") {
+    family = CPDF_ColorSpace::Family::kDeviceRGB;
+  } else if (name == "DeviceCMYK") {
+    family = CPDF_ColorSpace::Family::kDeviceCMYK;
+  } else {
+    return {};
+  }
+
+  RetainPtr<CPDF_ColorSpace> device_cs = CPDF_ColorSpace::GetStockCS(family);
+  if (&colorspace == device_cs.Get()) {
+    return {};
+  }
+
+  // Ignore invalid default color spaces.
+  if (colorspace.GetFamily() == CPDF_ColorSpace::Family::kPattern ||
+      colorspace.ComponentCount() != device_cs->ComponentCount()) {
+    return {};
+  }
+  return device_cs->CreateBufAndSetDefaultColor();
 }
 
 struct AbbrPair {
@@ -735,23 +766,37 @@ void CPDF_StreamContentParser::Handle_ConcatMatrix() {
 }
 
 void CPDF_StreamContentParser::Handle_SetColorSpace_Fill() {
-  RetainPtr<CPDF_ColorSpace> pCS = FindColorSpace(GetString(0));
+  const ByteString name = GetString(0);
+  RetainPtr<CPDF_ColorSpace> pCS = FindColorSpace(name);
   if (!pCS) {
     return;
   }
 
-  cur_states_->mutable_color_state().GetMutableFillColor()->SetColorSpace(
-      std::move(pCS));
+  std::vector<float> initial_color =
+      GetInitialColorOfReplacedDeviceCS(name, *pCS);
+  CPDF_ColorState& color_state = cur_states_->mutable_color_state();
+  if (!initial_color.empty()) {
+    color_state.SetFillColor(std::move(pCS), std::move(initial_color));
+  } else {
+    color_state.SetFillColorSpace(std::move(pCS));
+  }
 }
 
 void CPDF_StreamContentParser::Handle_SetColorSpace_Stroke() {
-  RetainPtr<CPDF_ColorSpace> pCS = FindColorSpace(GetString(0));
+  const ByteString name = GetString(0);
+  RetainPtr<CPDF_ColorSpace> pCS = FindColorSpace(name);
   if (!pCS) {
     return;
   }
 
-  cur_states_->mutable_color_state().GetMutableStrokeColor()->SetColorSpace(
-      std::move(pCS));
+  std::vector<float> initial_color =
+      GetInitialColorOfReplacedDeviceCS(name, *pCS);
+  CPDF_ColorState& color_state = cur_states_->mutable_color_state();
+  if (!initial_color.empty()) {
+    color_state.SetStrokeColor(std::move(pCS), std::move(initial_color));
+  } else {
+    color_state.SetStrokeColorSpace(std::move(pCS));
+  }
 }
 
 void CPDF_StreamContentParser::Handle_SetDash() {

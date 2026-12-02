@@ -1,0 +1,108 @@
+%PDF-1.7
+% ò¤ô
+1 0 obj <<
+  /Type /Catalog
+  /Pages 2 0 R
+>>
+endobj
+2 0 obj <<
+  /Type /Pages
+  /Count 1
+  /Kids [3 0 R]
+>>
+endobj
+3 0 obj <<
+  /Type /Page
+  /Parent 2 0 R
+  /MediaBox [0 0 410 170]
+  /Resources <<
+    /ColorSpace <<
+      /Lab [/Lab << /WhitePoint [0.9505 1 1.089] >>]
+      /Idx [/Indexed /DeviceRGB 1 <0000FFFFFF00>]
+      /Sep [/Separation /Teal /DeviceRGB 5 0 R]
+      /DevN [/DeviceN [/InkA /InkB] /DeviceRGB 6 0 R]
+      /PatRGB [/Pattern /DeviceRGB]
+    >>
+    /XObject <<
+      /Mask 7 0 R
+    >>
+  >>
+  /Contents 4 0 R
+>>
+endobj
+4 0 obj <<
+  /Length 857
+>>
+stream
+0.8 g 0 0 410 170 re f
+q 1 0 0 rg 10 120 40 40 re f Q
+q 1 0 0 rg /DeviceRGB cs 60 120 40 40 re f Q
+q 1 0 0 rg /DeviceGray cs 110 120 40 40 re f Q
+q 1 0 0 rg /DeviceCMYK cs 160 120 40 40 re f Q
+q 1 0 0 rg /Lab cs 210 120 40 40 re f Q
+q 1 0 0 rg /Idx cs 260 120 40 40 re f Q
+q 1 0 0 rg /Sep cs 310 120 40 40 re f Q
+q 1 0 0 rg /DevN cs 360 120 40 40 re f Q
+20 w
+q 1 0 0 RG 10 80 m 50 80 l S Q
+q 1 0 0 RG /DeviceRGB CS 60 80 m 100 80 l S Q
+q 1 0 0 RG /DeviceGray CS 110 80 m 150 80 l S Q
+q 1 0 0 RG /DeviceCMYK CS 160 80 m 200 80 l S Q
+q 1 0 0 RG /Lab CS 210 80 m 250 80 l S Q
+q 1 0 0 RG /Idx CS 260 80 m 300 80 l S Q
+q 1 0 0 RG /Sep CS 310 80 m 350 80 l S Q
+q 1 0 0 RG /DevN CS 360 80 m 400 80 l S Q
+q 1 0 0 rg /DeviceRGB cs 40 0 0 40 10 10 cm /Mask Do Q
+q 1 0 0 rg /Pattern cs 40 0 0 40 60 10 cm /Mask Do Q
+q 1 0 0 rg /PatRGB cs 40 0 0 40 110 10 cm /Mask Do Q
+endstream
+endobj
+5 0 obj <<
+  /FunctionType 2
+  /Domain [0 1]
+  /C0 [1 1 1]
+  /C1 [0 0.5 0.5]
+  /N 1
+>>
+endobj
+6 0 obj <<
+  /FunctionType 4
+  /Domain [0 1 0 1]
+  /Range [0 1 0 1 0 1]
+  /Length 23
+>>
+stream
+{ pop pop 0.9 0.5 0.1 }
+endstream
+endobj
+7 0 obj <<
+  /Type /XObject
+  /Subtype /Image
+  /Width 1
+  /Height 1
+  /BitsPerComponent 1
+  /ImageMask true
+  /Filter /ASCIIHexDecode
+  /Length 3
+>>
+stream
+00>
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000068 00000 n 
+0000000131 00000 n 
+0000000555 00000 n 
+0000001465 00000 n 
+0000001559 00000 n 
+0000001695 00000 n 
+trailer <<
+  /Root 1 0 R
+  /Size 8
+>>
+startxref
+1873
+%%EOF
