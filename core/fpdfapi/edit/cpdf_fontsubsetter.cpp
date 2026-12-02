@@ -36,6 +36,7 @@
 #include "core/fxcrt/fx_extension.h"
 #include "core/fxcrt/fx_random.h"
 #include "core/fxcrt/fx_string.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/retain_ptr.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/widestring.h"
@@ -62,7 +63,7 @@ DataVector<uint8_t> GenerateFontSubset(CPDF_Document* doc,
   // Wrap the data.
   ScopedHBBlob blob(
       hb_blob_create_or_fail(reinterpret_cast<const char*>(font_data.data()),
-                             static_cast<uint32_t>(font_data.size()),
+                             pdfium::checked_cast<uint32_t>(font_data.size()),
                              HB_MEMORY_MODE_READONLY, nullptr, nullptr));
   if (!blob) {
     return {};
@@ -161,7 +162,7 @@ CPDF_FontSubsetter::GenerateObjectOverrides(
     } else {
       // Only Type 1 and TrueType fonts require a Length1 entry.
       subsetted_font_dict->SetNewFor<CPDF_Number>(
-          "Length1", static_cast<int>(subsetted_font_data.size()));
+          "Length1", pdfium::checked_cast<int>(subsetted_font_data.size()));
     }
     overrides[obj_num] = pdfium::MakeRetain<CPDF_Stream>(
         std::move(subsetted_font_data), std::move(subsetted_font_dict));

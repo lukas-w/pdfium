@@ -9,6 +9,7 @@
 
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/ptr_util.h"
 
 #if defined(USE_SYSTEM_ICUUC)
@@ -49,8 +50,9 @@ CFX_BidiResolver::CFX_BidiResolver(std::u16string utf16_text,
            std::numeric_limits<int32_t>::max() / kIcuRunSize);
 
   UErrorCode status = U_ZERO_ERROR;
-  ScopedUBiDi bidi(ubidi_openSized(static_cast<int32_t>(utf16_text_.size()),
-                                   /*maxRunCount=*/0, &status));
+  ScopedUBiDi bidi(
+      ubidi_openSized(pdfium::checked_cast<int32_t>(utf16_text_.size()),
+                      /*maxRunCount=*/0, &status));
   if (U_FAILURE(status)) {
     return;
   }
@@ -63,7 +65,7 @@ CFX_BidiResolver::CFX_BidiResolver(std::u16string utf16_text,
   }
 
   ubidi_setPara(bidi.get(), utf16_text_.data(),
-                static_cast<int32_t>(utf16_text_.size()), para_level,
+                pdfium::checked_cast<int32_t>(utf16_text_.size()), para_level,
                 /*embeddingLevels=*/nullptr, &status);
   if (U_FAILURE(status)) {
     return;

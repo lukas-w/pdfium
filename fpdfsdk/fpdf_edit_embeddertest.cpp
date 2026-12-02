@@ -28,6 +28,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_codepage.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/stl_util.h"
 #include "core/fxge/cfx_renderdevice.h"
@@ -202,7 +203,8 @@ class FPDFEditEmbedderTest : public EmbedderTest {
     // Check that the font stream is the one that was provided
     ASSERT_EQ(span.size(), streamAcc->GetSize());
     if (font_type == FPDF_FONT_TRUETYPE) {
-      ASSERT_EQ(static_cast<int>(span.size()), streamAcc->GetLength1ForTest());
+      ASSERT_EQ(pdfium::checked_cast<int>(span.size()),
+                streamAcc->GetLength1ForTest());
     }
 
     pdfium::span<const uint8_t> stream_data = streamAcc->GetSpan();

@@ -88,7 +88,7 @@ z_stream* FlateInit() {
 
 void FlateInput(z_stream* context, pdfium::span<const uint8_t> src_buf) {
   context->next_in = const_cast<unsigned char*>(src_buf.data());
-  context->avail_in = static_cast<uint32_t>(src_buf.size());
+  context->avail_in = pdfium::checked_cast<uint32_t>(src_buf.size());
 }
 
 bool FlateOutput(z_stream* context, pdfium::span<uint8_t> dest_span) {

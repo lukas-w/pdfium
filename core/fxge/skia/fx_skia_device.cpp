@@ -107,7 +107,7 @@ void DebugShowSkiaPath(const SkPath& path) {
   path.dump(&stream, false);
   DataVector<char> storage(stream.bytesWritten());
   stream.copyTo(storage.data());
-  printf("%.*s", static_cast<int>(storage.size()), storage.data());
+  printf("%.*s", pdfium::checked_cast<int>(storage.size()), storage.data());
 #endif  // SHOW_SKIA_PATH_SHORTHAND
 #endif  // SHOW_SKIA_PATH
 }

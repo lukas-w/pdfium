@@ -295,7 +295,8 @@ FPDFAction_GetURIPath(FPDF_DOCUMENT document,
   CPDF_Action cAction(pdfium::WrapRetain(CPDFDictionaryFromFPDFAction(action)));
   ByteString path = cAction.GetURI(doc);
   fxcrt::try_spancpy(result_span, path.span_with_terminator());
-  return static_cast<unsigned long>(path.span_with_terminator().size());
+  return pdfium::checked_cast<unsigned long>(
+      path.span_with_terminator().size());
 }
 
 FPDF_EXPORT int FPDF_CALLCONV FPDFDest_GetDestPageIndex(FPDF_DOCUMENT document,

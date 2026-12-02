@@ -18,6 +18,7 @@
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_ceil_div.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/raw_span.h"
 
 namespace fxcodec {
@@ -313,8 +314,8 @@ pdfium::span<uint8_t> LibjpegScanlineDecoder::GetNextLine() {
 }
 
 uint32_t LibjpegScanlineDecoder::GetSrcOffset() {
-  return static_cast<uint32_t>(src_span_.size() -
-                               common_.source_mgr.bytes_in_buffer);
+  return pdfium::checked_cast<uint32_t>(src_span_.size() -
+                                        common_.source_mgr.bytes_in_buffer);
 }
 
 void LibjpegScanlineDecoder::CalcPitch() {

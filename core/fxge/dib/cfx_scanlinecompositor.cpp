@@ -744,7 +744,7 @@ void CompositeRowBgraPremul2BgraPremul(
     dest_color_type = kRGBA_8888_SkColorType;
   }
 
-  const int width = static_cast<int>(src_span.size());
+  const int width = pdfium::checked_cast<int>(src_span.size());
   SkImageInfo src_info = SkImageInfo::Make(
       width, /*height=*/1, kBGRA_8888_SkColorType, kPremul_SkAlphaType);
   SkImageInfo dest_info = SkImageInfo::Make(

@@ -19,6 +19,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_memcpy_wrappers.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "testing/png_codec/png_codec.h"
 
 #ifdef USE_SYSTEM_ZLIB
@@ -478,7 +479,7 @@ class CommentWriter {
 
   png_text* get_png_text() { return png_text_; }
 
-  int size() { return static_cast<int>(comments_.size()); }
+  int size() { return pdfium::checked_cast<int>(comments_.size()); }
 
  private:
   void AddComment(size_t pos, const Comment& comment) {

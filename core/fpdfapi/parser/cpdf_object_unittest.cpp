@@ -26,6 +26,7 @@
 #include "core/fpdfapi/parser/cpdf_string.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/data_vector.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace {
@@ -877,7 +878,7 @@ TEST(PDFStreamTest, SetData) {
   DataVector<uint8_t> data(100);
   auto stream = pdfium::MakeRetain<CPDF_Stream>(
       data, pdfium::MakeRetain<CPDF_Dictionary>());
-  EXPECT_EQ(static_cast<int>(data.size()),
+  EXPECT_EQ(pdfium::checked_cast<int>(data.size()),
             stream->GetDict()->GetIntegerFor(pdfium::stream::kLength));
 
   stream->GetMutableDict()->SetNewFor<CPDF_String>(pdfium::stream::kFilter,
@@ -889,7 +890,7 @@ TEST(PDFStreamTest, SetData) {
   stream->SetData(new_data);
 
   // The "Length" field should be updated for new data size.
-  EXPECT_EQ(static_cast<int>(new_data.size()),
+  EXPECT_EQ(pdfium::checked_cast<int>(new_data.size()),
             stream->GetDict()->GetIntegerFor(pdfium::stream::kLength));
 
   // The "Filter" and "DecodeParms" fields should not be changed.
@@ -903,7 +904,7 @@ TEST(PDFStreamTest, SetDataAndRemoveFilter) {
   DataVector<uint8_t> data(100);
   auto stream = pdfium::MakeRetain<CPDF_Stream>(
       data, pdfium::MakeRetain<CPDF_Dictionary>());
-  EXPECT_EQ(static_cast<int>(data.size()),
+  EXPECT_EQ(pdfium::checked_cast<int>(data.size()),
             stream->GetDict()->GetIntegerFor(pdfium::stream::kLength));
 
   stream->GetMutableDict()->SetNewFor<CPDF_String>(pdfium::stream::kFilter,
@@ -914,7 +915,7 @@ TEST(PDFStreamTest, SetDataAndRemoveFilter) {
   DataVector<uint8_t> new_data(data.size() * 2);
   stream->SetDataAndRemoveFilter(new_data);
   // The "Length" field should be updated for new data size.
-  EXPECT_EQ(static_cast<int>(new_data.size()),
+  EXPECT_EQ(pdfium::checked_cast<int>(new_data.size()),
             stream->GetDict()->GetIntegerFor(pdfium::stream::kLength));
 
   // The "Filter" and "DecodeParms" should be removed.

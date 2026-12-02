@@ -9,6 +9,7 @@
 
 #include "core/fpdfapi/parser/cpdf_syntax_parser.h"
 #include "core/fxcrt/cfx_read_only_span_stream.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace {
@@ -225,7 +226,7 @@ TEST(CrossRefAvailTest, Mixed) {
   char int_buffer[100];
   std::string table = "pdf blah blah blah\n";
 
-  const int first_stream_offset = static_cast<int>(table.size());
+  const int first_stream_offset = pdfium::checked_cast<int>(table.size());
   table +=
       "16 0 obj\n"
       "<</Type /XRef>>"
@@ -235,7 +236,7 @@ TEST(CrossRefAvailTest, Mixed) {
       "endobj\n";
   table += "Dummy Data jgwhughouiwbahng";
 
-  const int second_table_offset = static_cast<int>(table.size());
+  const int second_table_offset = pdfium::checked_cast<int>(table.size());
   table += std::string(
                "xref \n"
                "0 6 \n"
@@ -249,7 +250,7 @@ TEST(CrossRefAvailTest, Mixed) {
            FXSYS_itoa(first_stream_offset, int_buffer, 10) + ">>\n";
   table += "More Dummy Data jgwhughouiwbahng";
 
-  const int last_table_offset = static_cast<int>(table.size());
+  const int last_table_offset = pdfium::checked_cast<int>(table.size());
   table += std::string(
                "xref \n"
                "0 6 \n"

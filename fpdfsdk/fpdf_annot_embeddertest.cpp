@@ -23,6 +23,7 @@
 #include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/fx_memcpy_wrappers.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxge/cfx_renderdevice.h"
 #include "fpdfsdk/cpdfsdk_helpers.h"
@@ -52,7 +53,7 @@ const wchar_t kStreamData[] =
 void VerifyFocusableAnnotSubtypes(
     FPDF_FORMHANDLE form_handle,
     pdfium::span<const FPDF_ANNOTATION_SUBTYPE> expected_subtypes) {
-  ASSERT_EQ(static_cast<int>(expected_subtypes.size()),
+  ASSERT_EQ(pdfium::checked_cast<int>(expected_subtypes.size()),
             FPDFAnnot_GetFocusableSubtypesCount(form_handle));
 
   std::vector<FPDF_ANNOTATION_SUBTYPE> actual_subtypes(
@@ -77,7 +78,7 @@ void VerifyAnnotationSubtypesAndFocusability(
     FPDF_PAGE page,
     pdfium::span<const FPDF_ANNOTATION_SUBTYPE> expected_subtypes,
     pdfium::span<const FPDF_ANNOTATION_SUBTYPE> expected_focusable_subtypes) {
-  ASSERT_EQ(static_cast<int>(expected_subtypes.size()),
+  ASSERT_EQ(pdfium::checked_cast<int>(expected_subtypes.size()),
             FPDFPage_GetAnnotCount(page));
   for (size_t i = 0; i < expected_subtypes.size(); ++i) {
     ScopedFPDFAnnotation annot(FPDFPage_GetAnnot(page, i));

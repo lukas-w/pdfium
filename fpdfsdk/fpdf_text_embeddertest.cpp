@@ -10,6 +10,7 @@
 
 #include "build/build_config.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/fx_font.h"
 #include "public/cpp/fpdf_scopers.h"
 #include "public/fpdf_doc.h"
@@ -713,7 +714,7 @@ TEST_F(FPDFTextEmbedderTest, WebLinks) {
   std::ranges::fill(buffer, 0xbdbd);
   auto kExpectedUrlTruncated =
       pdfium::span(kExpectedUrl).first(kExpectedLen - 1);
-  EXPECT_EQ(static_cast<int>(kExpectedUrlTruncated.size()),
+  EXPECT_EQ(pdfium::checked_cast<int>(kExpectedUrlTruncated.size()),
             FPDFLink_GetURL(pagelink, 0, buffer.data(), kExpectedLen - 1));
   EXPECT_THAT(pdfium::span(buffer).first(kExpectedLen - 1),
               ElementsAreArray(kExpectedUrlTruncated));
@@ -2371,7 +2372,7 @@ TEST_F(FPDFTextEmbedderTest, Bug425244539) {
   std::array<unsigned short, 128> buffer = {};
   int num_chars =
       FPDFText_GetText(textpage.get(), 0, buffer.size(), buffer.data());
-  ASSERT_EQ(static_cast<int>(kExpectedChars.size()), num_chars);
+  ASSERT_EQ(pdfium::checked_cast<int>(kExpectedChars.size()), num_chars);
   EXPECT_THAT(pdfium::span(buffer).first<kExpectedChars.size()>(),
               ElementsAreArray(kExpectedChars));
 
@@ -2404,7 +2405,7 @@ TEST_F(FPDFTextEmbedderTest, Bug431824298) {
   std::array<unsigned short, 128> buffer = {};
   int num_chars =
       FPDFText_GetText(textpage.get(), 0, buffer.size(), buffer.data());
-  ASSERT_EQ(static_cast<int>(kExpectedChars.size()), num_chars);
+  ASSERT_EQ(pdfium::checked_cast<int>(kExpectedChars.size()), num_chars);
   EXPECT_THAT(pdfium::span(buffer).first<kExpectedChars.size()>(),
               ElementsAreArray(kExpectedChars));
 
@@ -2500,7 +2501,7 @@ TEST_F(FPDFTextEmbedderTest, Bug554790604) {
   std::array<unsigned short, 128> buffer = {};
   int num_chars =
       FPDFText_GetText(textpage.get(), 0, buffer.size(), buffer.data());
-  ASSERT_EQ(static_cast<int>(kExpectedChars.size()), num_chars);
+  ASSERT_EQ(pdfium::checked_cast<int>(kExpectedChars.size()), num_chars);
   EXPECT_THAT(pdfium::span(buffer).first<kExpectedChars.size()>(),
               ElementsAreArray(kExpectedChars));
 }
@@ -2723,9 +2724,10 @@ TEST_F(FPDFTextEmbedderTest, OverflowingLineHeight) {
 
   static constexpr auto kExpectedText = std::to_array<FPDF_WCHAR>({'X', '\0'});
   std::array<FPDF_WCHAR, 16> buffer = {};
-  int num_chars = FPDFText_GetText(
-      text_page.get(), 0, static_cast<int>(buffer.size() - 1), buffer.data());
-  ASSERT_EQ(static_cast<int>(kExpectedText.size()), num_chars);
+  int num_chars = FPDFText_GetText(text_page.get(), 0,
+                                   pdfium::checked_cast<int>(buffer.size() - 1),
+                                   buffer.data());
+  ASSERT_EQ(pdfium::checked_cast<int>(kExpectedText.size()), num_chars);
   EXPECT_THAT(pdfium::span(buffer).first<kExpectedText.size()>(),
               ElementsAreArray(kExpectedText));
 }
@@ -2758,8 +2760,9 @@ TEST_F(FPDFTextEmbedderTest, OverflowingPageDimensions) {
 
     std::array<FPDF_WCHAR, 16> buffer = {};
     int num_chars = FPDFText_GetText(
-        text_page.get(), 0, static_cast<int>(buffer.size() - 1), buffer.data());
-    ASSERT_EQ(static_cast<int>(kExpectedText.size()), num_chars);
+        text_page.get(), 0, pdfium::checked_cast<int>(buffer.size() - 1),
+        buffer.data());
+    ASSERT_EQ(pdfium::checked_cast<int>(kExpectedText.size()), num_chars);
     EXPECT_THAT(pdfium::span(buffer).first<kExpectedText.size()>(),
                 ElementsAreArray(kExpectedText));
   }

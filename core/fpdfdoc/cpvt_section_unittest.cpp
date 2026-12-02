@@ -15,6 +15,7 @@
 #include "core/fxcrt/cfx_bidi_resolver.h"
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/fx_codepage.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/retain_ptr.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -211,7 +212,7 @@ TEST_P(CPVT_SectionLayoutTest, OutputLines) {
   }
   section.Rearrange();
 
-  ASSERT_EQ(static_cast<int>(data.expected_visual_order.size()),
+  ASSERT_EQ(pdfium::checked_cast<int>(data.expected_visual_order.size()),
             section.GetWordArraySize());
   for (size_t i = 0; i < data.expected_visual_order.size() - 1; ++i) {
     EXPECT_LT(

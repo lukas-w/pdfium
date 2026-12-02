@@ -21,6 +21,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 #include "core/fxcrt/to_underlying.h"
 #include "core/fxcrt/zip.h"
@@ -72,16 +73,18 @@ void CFX_GifContext::ReadScanline(int32_t row_num,
   }
   const size_t img_width = static_cast<size_t>(img_width_);
   const pdfium::span<uint8_t> row_span = row_buf.first(img_width);
-  if (!bitmap_->IsAlphaFormat()) {
-    for (auto& byte_ref : row_span) {
-      if (byte_ref == trans_index_) {
-        byte_ref = bc_index_;
+
+  uint8_t pal_index = bc_index_;
+  if (trans_index_.has_value()) {
+    if (bitmap_->IsAlphaFormat()) {
+      pal_index = trans_index_.value();
+    } else {
+      for (auto& byte_ref : row_span) {
+        if (byte_ref == trans_index_.value()) {
+          byte_ref = bc_index_;
+        }
       }
     }
-  }
-  int32_t pal_index = bc_index_;
-  if (trans_index_ != -1 && bitmap_->IsAlphaFormat()) {
-    pal_index = trans_index_;
   }
   std::ranges::fill(scanline_buf_, pal_index);
   fxcrt::Copy(
@@ -95,7 +98,7 @@ bool CFX_GifContext::GetRecordPosition(uint32_t cur_pos,
                                        int32_t sub_top,
                                        int32_t sub_width,
                                        pdfium::span<CFX_GifPalette> pal,
-                                       int32_t trans_index) {
+                                       std::optional<uint8_t> trans_index) {
   img_left_ = sub_left;
   img_top_ = sub_top;
   img_width_ = sub_width;
@@ -113,17 +116,17 @@ bool CFX_GifContext::GetRecordPosition(uint32_t cur_pos,
   for (auto [in, out] : fxcrt::Zip(pal, argb_pal)) {
     out = ArgbEncode(0xff, in.r, in.g, in.b);
   }
-  int32_t pal_index = bc_index_;
-  if (trans_index_ >= static_cast<int>(argb_pal.size())) {
-    trans_index_ = -1;
+  uint8_t pal_index = bc_index_;
+  if (trans_index_.has_value() && trans_index_.value() >= argb_pal.size()) {
+    trans_index_ = std::nullopt;
   }
-  if (trans_index_ != -1) {
-    argb_pal[trans_index_] &= 0x00ffffff;
+  if (trans_index_.has_value()) {
+    argb_pal[trans_index_.value()] &= 0x00ffffff;
     if (bitmap_ && bitmap_->IsAlphaFormat()) {
-      pal_index = trans_index_;
+      pal_index = trans_index_.value();
     }
   }
-  if (pal_index >= static_cast<int>(argb_pal.size())) {
+  if (pal_index >= argb_pal.size()) {
     return false;
   }
   if (!delegate_->PrepareScanlineResampling(
@@ -289,10 +292,10 @@ ProgressiveDecoderContext::Status CFX_GifContext::DecodeImage() {
     CFX_GifGraphicControlExtension* gif_img_gce = gif_image->image_GCE.get();
     pdfium::span<CFX_GifPalette> pLocalPalette = gif_image->local_palettes;
     if (!gif_img_gce) {
-      bool bRes =
-          GetRecordPosition(gif_image->data_pos, gif_image->image_info.left,
-                            gif_image->image_info.top,
-                            gif_image->image_info.width, pLocalPalette, -1);
+      bool bRes = GetRecordPosition(
+          gif_image->data_pos, gif_image->image_info.left,
+          gif_image->image_info.top, gif_image->image_info.width, pLocalPalette,
+          std::nullopt);
       if (!bRes) {
         gif_image->row_buffer.clear();
         return ProgressiveDecoderContext::Status::kError;
@@ -302,8 +305,8 @@ ProgressiveDecoderContext::Status CFX_GifContext::DecodeImage() {
           gif_image->data_pos, gif_image->image_info.left,
           gif_image->image_info.top, gif_image->image_info.width, pLocalPalette,
           gif_image->image_GCE->gce_flags.transparency
-              ? static_cast<int32_t>(gif_image->image_GCE->trans_index)
-              : -1);
+              ? std::optional<uint8_t>(gif_image->image_GCE->trans_index)
+              : std::nullopt);
       if (!bRes) {
         gif_image->row_buffer.clear();
         return ProgressiveDecoderContext::Status::kError;

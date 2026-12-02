@@ -1188,7 +1188,8 @@ std::unique_ptr<CFX_GlyphBitmap> CFX_Face::RenderGlyph(
           if (coverage == 0) {
             continue;
           }
-          for (int i = 0; i < static_cast<int>(kLcdFilterWeights.size()); ++i) {
+          for (int i = 0;
+               i < pdfium::checked_cast<int>(kLcdFilterWeights.size()); ++i) {
             int dst_x = x + i - 2;
             if (dst_x >= 0 && dst_x < dib_width) {
               scanline[dst_x] = pdfium::saturated_cast<uint8_t>(

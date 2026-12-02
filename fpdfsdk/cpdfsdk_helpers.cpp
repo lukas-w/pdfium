@@ -163,7 +163,7 @@ bool FPDF_FileHandlerContext::ReadBlockAtOffset(pdfium::span<uint8_t> buffer,
 
   if (fs_->ReadBlock(fs_->clientData, static_cast<FPDF_DWORD>(offset),
                      buffer.data(),
-                     static_cast<FPDF_DWORD>(buffer.size())) != 0) {
+                     pdfium::checked_cast<FPDF_DWORD>(buffer.size())) != 0) {
     return false;
   }
 
@@ -185,7 +185,7 @@ bool FPDF_FileHandlerContext::WriteBlock(pdfium::span<const uint8_t> buffer) {
 
   if (fs_->WriteBlock(fs_->clientData, static_cast<FPDF_DWORD>(size),
                       buffer.data(),
-                      static_cast<FPDF_DWORD>(buffer.size())) != 0) {
+                      pdfium::checked_cast<FPDF_DWORD>(buffer.size())) != 0) {
     return false;
   }
 

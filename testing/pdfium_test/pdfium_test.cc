@@ -22,6 +22,7 @@
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_memcpy_wrappers.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "fpdfsdk/display_list_renderer.h"
 #include "public/cpp/fpdf_scopers.h"
@@ -1725,7 +1726,7 @@ void Processor::ProcessPdf(const std::string& name,
   TestLoader loader(data);
 
   FPDF_FILEACCESS file_access = {};
-  file_access.m_FileLen = static_cast<unsigned long>(data.size());
+  file_access.m_FileLen = pdfium::checked_cast<unsigned long>(data.size());
   file_access.m_GetBlock = TestLoader::GetBlock;
   file_access.m_Param = &loader;
 

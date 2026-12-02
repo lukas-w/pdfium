@@ -112,6 +112,16 @@ _BANNED_CPP_FUNCTIONS = (
         True,
         [_THIRD_PARTY],
     ),
+    (
+        r'/static_cast<(?:u?int(?:8|16|32)_t|(?:unsigned )?(?:char|short|int|long)|FPDF_DWORD|DWORD|UINT)>'
+        r'\(.*\.size\(\)',
+        (
+            'Use pdfium::checked_cast<T>() instead of narrowing',
+            'static_cast<T>(...size()).',
+        ),
+        False,
+        [_THIRD_PARTY],
+    ),
 )
 
 
