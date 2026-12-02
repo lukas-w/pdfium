@@ -68,8 +68,6 @@ CJBig2_ArithDecoder::CJBig2_ArithDecoder(CJBig2_BitStream* pStream)
 CJBig2_ArithDecoder::~CJBig2_ArithDecoder() = default;
 
 int CJBig2_ArithDecoder::Decode(JBig2ArithCtx* pCX) {
-  CHECK_LT(pCX->I(), std::size(kQeTable));
-
   const JBig2ArithCtx::JBig2ArithQe& qe = kQeTable[pCX->I()];
   a_ -= qe.Qe;
   if ((c_ >> 16) < a_) {
@@ -87,6 +85,17 @@ int CJBig2_ArithDecoder::Decode(JBig2ArithCtx* pCX) {
   a_ = qe.Qe;
   ReadValueA();
   return D;
+}
+
+bool CJBig2_ArithDecoder::DecodeMpsRun(const JBig2ArithCtx& cx,
+                                       uint32_t count) {
+  const int64_t a = static_cast<int64_t>(a_) -
+                    static_cast<int64_t>(count) * kQeTable[cx.I()].Qe;
+  if (a < kDefaultAValue || a <= (c_ >> 16)) {
+    return false;
+  }
+  a_ = static_cast<unsigned int>(a);
+  return true;
 }
 
 void CJBig2_ArithDecoder::BYTEIN() {

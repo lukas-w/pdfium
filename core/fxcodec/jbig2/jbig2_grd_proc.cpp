@@ -145,6 +145,55 @@ struct LineLayout {
   uint32_t last_byte_bits;
 };
 
+// Tries to decode the output byte at `cc` in one step. Where the current
+// context is all white and the eight bits the rows above bring into the
+// context next are too, the context stays the same for all eight pixels as
+// long as they come out white. If white is that context's more probable
+// symbol and the decoder can tell that eight of those decodes take its common
+// path, all 8 pixels used the same context and only its internal state needs
+// updating. All black works the same way.
+//
+// `val_prev2` and `val_prev1` are the caller's shift registers of the rows
+// above, already holding the byte after `cc`.
+// Returns the number of bytes written to `out`, 0 if none.
+template <typename Traits>
+uint32_t DecodeUniformBytes(CJBig2_ArithDecoder* decoder,
+                            pdfium::span<const JBig2ArithCtx> contexts,
+                            uint32_t context,
+                            uint32_t val_prev2,
+                            uint32_t val_prev1,
+                            pdfium::span<uint8_t> out,
+                            uint32_t cc) {
+  // The bits the rows above load into the context over the next 8 pixels.
+  static constexpr uint32_t kMask2 = Traits::kRow2BitMask * 0xff;
+  static constexpr uint32_t kMask1 =
+      (Traits::kRow1BitMask << Traits::kRow1Shift) * 0xff;
+  // The context of a pixel whose neighbors are all black.
+  static constexpr uint32_t kAllBlack = (Traits::kContextMask << 1) | 1 |
+                                        Traits::kRow2BitMask |
+                                        Traits::kRow1BitMask;
+  if (decoder->IsComplete()) {
+    return 0;
+  }
+  uint8_t value;
+  if (context == 0) {
+    value = 0;
+  } else if (context == kAllBlack) {
+    value = 0xff;
+  } else {
+    return 0;
+  }
+  const uint32_t expect2 = value ? kMask2 : 0;
+  const uint32_t expect1 = value ? kMask1 : 0;
+  const JBig2ArithCtx& cx = contexts[context];
+  if ((val_prev2 & kMask2) != expect2 || (val_prev1 & kMask1) != expect1 ||
+      cx.MPS() != (value & 1) || !decoder->DecodeMpsRun(cx, 8)) {
+    return 0;
+  }
+  out[cc] = value;
+  return 1;
+}
+
 // `prev1` and `prev2` are the two rows above `row`.
 // Returns false if data runs out.
 template <typename Traits>
@@ -201,11 +250,16 @@ bool DecodeOpt3Row(CJBig2_ArithDecoder* decoder,
   }
   uint32_t val_prev1 = prev1[0];
   context |= (val_prev1 >> Traits::kRow1Shift) & Traits::kRow1ContextMask;
-  for (uint32_t cc = 0; cc < layout.full_bytes; ++cc) {
+  for (uint32_t cc = 0; cc < layout.full_bytes;) {
     if constexpr (Traits::kHasRow2) {
       val_prev2 = (val_prev2 << 8) | (prev2[cc + 1] << Traits::kRow2Shift);
     }
     val_prev1 = (val_prev1 << 8) | prev1[cc + 1];
+    if (uint32_t uniform = DecodeUniformBytes<Traits>(
+            decoder, contexts, context, val_prev2, val_prev1, line, cc)) {
+      cc += uniform;
+      continue;
+    }
     uint8_t byte = 0;
     for (int32_t k = 7; k >= 0; --k) {
       if (decoder->IsComplete()) {
@@ -219,6 +273,7 @@ bool DecodeOpt3Row(CJBig2_ArithDecoder* decoder,
           ((val_prev1 >> (k + Traits::kRow1Shift)) & Traits::kRow1BitMask);
     }
     line[cc] = byte;
+    ++cc;
   }
   val_prev2 <<= 8;
   val_prev1 <<= 8;

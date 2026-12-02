@@ -44,6 +44,10 @@ class CJBig2_ArithDecoder {
 
   int Decode(JBig2ArithCtx* pCX);
 
+  // Decodes `count` symbols with `cx` at once, if all of them produce cx's
+  // more propable symbol without renormalization.
+  bool DecodeMpsRun(const JBig2ArithCtx& cx, uint32_t count);
+
   bool IsComplete() const { return complete_; }
 
  private:
