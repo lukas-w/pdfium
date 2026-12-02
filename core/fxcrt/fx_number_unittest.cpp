@@ -79,32 +79,33 @@ TEST(fxnumber, FromStringUnsigned) {
   };
   test_func(kNormalCases);
 
-  // TODO(crbug.com/502030568): Values exceeding uint32_t should overflow to
-  // float. They are incorrectly reset to an unsigned integer 0 instead.
+  // Values exceeding uint32_t overflow to float.
   struct FloatOverflowTestCase {
     const char* input;
     float expected_float;
   };
   static constexpr FloatOverflowTestCase kOverflowCases[] = {
-      {"4294967296", 0.0f},       {"4294967297", 0.0f},
-      {"5000000000", 0.0f},       {"5000000000e5", 0.0f},
-      {"4223423494965252", 0.0f}, {"9223372036854775807", 0.0f},
+      {"4294967296", 4294967296.0f},
+      {"4294967297", 4294967296.0f},
+      {"5000000000", 5000000000.0f},
+      {"5000000000e5", 5000000000.0f},
+      {"4223423494965252", 4223423494965252.0f},
+      {"9223372036854775807", 9223372036854775808.0f},
   };
   for (const auto& test : kOverflowCases) {
     FX_Number number(test.input);
-    EXPECT_TRUE(number.IsInteger());
-    EXPECT_FALSE(number.IsSigned());
-    EXPECT_EQ(0, number.GetSigned());
+    EXPECT_FALSE(number.IsInteger());
+    EXPECT_TRUE(number.IsSigned());
+    EXPECT_EQ(std::numeric_limits<int32_t>::max(), number.GetSigned());
     EXPECT_FLOAT_EQ(test.expected_float, number.GetFloat());
   }
   {
-    // TODO(crbug.com/502030568): Value exceeds float range and should overflow
-    // to +infinity. It is incorrectly reset to an unsigned integer 0 instead.
+    // Value exceeds float range and overflows to +infinity.
     FX_Number number("999999999999999999999999999999999999999");
-    EXPECT_TRUE(number.IsInteger());
-    EXPECT_FALSE(number.IsSigned());
-    EXPECT_EQ(0, number.GetSigned());
-    EXPECT_EQ(0.0f, number.GetFloat());
+    EXPECT_FALSE(number.IsInteger());
+    EXPECT_TRUE(number.IsSigned());
+    EXPECT_EQ(std::numeric_limits<int32_t>::max(), number.GetSigned());
+    EXPECT_EQ(std::numeric_limits<float>::infinity(), number.GetFloat());
   }
 
   // No explicit sign will allow the number to go negative if retrieved as a
@@ -154,47 +155,50 @@ TEST(fxnumber, FromStringSigned) {
     EXPECT_TRUE(number.IsSigned());
     EXPECT_EQ(std::numeric_limits<int32_t>::max(), number.GetSigned());
   }
-  // TODO(crbug.com/502030568): Values outside signed int32_t range should
-  // become float. They are incorrectly reset to a signed integer 0 instead.
+  // Values outside signed int32_t range become float.
   struct FloatOverflowTestCase {
     const char* input;
     int32_t expected_signed;
     float expected_float;
   };
   static constexpr FloatOverflowTestCase kOverflowCases[] = {
-      {"-2147483649", 0, 0.0f},          {"-2147483649e5", 0, 0.0f},
-      {"+2147483648", 0, 0.0f},          {"+2147483648e5", 0, 0.0f},
-      {"-4294967295", 0, 0.0f},          {"+4294967295", 0, 0.0f},
-      {"-4294967296", 0, 0.0f},          {"+4294967296", 0, 0.0f},
-      {"-5000000000e5", 0, 0.0f},        {"+5000000000e5", 0, 0.0f},
-      {"-9223372036854775808", 0, 0.0f}, {"+9223372036854775807", 0, 0.0f},
+      {"-2147483649", std::numeric_limits<int32_t>::min(), -2147483648.0f},
+      {"-2147483649e5", std::numeric_limits<int32_t>::min(), -2147483648.0f},
+      {"+2147483648", std::numeric_limits<int32_t>::max(), 2147483648.0f},
+      {"+2147483648e5", std::numeric_limits<int32_t>::max(), 2147483648.0f},
+      {"-4294967295", std::numeric_limits<int32_t>::min(), -4294967296.0f},
+      {"+4294967295", std::numeric_limits<int32_t>::max(), 4294967296.0f},
+      {"-4294967296", std::numeric_limits<int32_t>::min(), -4294967296.0f},
+      {"+4294967296", std::numeric_limits<int32_t>::max(), 4294967296.0f},
+      {"-5000000000e5", std::numeric_limits<int32_t>::min(), -5000000000.0f},
+      {"+5000000000e5", std::numeric_limits<int32_t>::max(), 5000000000.0f},
+      {"-9223372036854775808", std::numeric_limits<int32_t>::min(),
+       -9223372036854775808.0f},
+      {"+9223372036854775807", std::numeric_limits<int32_t>::max(),
+       9223372036854775808.0f},
   };
   for (const auto& test : kOverflowCases) {
     FX_Number number(test.input);
-    EXPECT_TRUE(number.IsInteger());
+    EXPECT_FALSE(number.IsInteger());
     EXPECT_TRUE(number.IsSigned());
     EXPECT_EQ(test.expected_signed, number.GetSigned());
     EXPECT_FLOAT_EQ(test.expected_float, number.GetFloat());
   }
   {
-    // TODO(crbug.com/502030568): Value exceeds negative float range and should
-    // overflow to -infinity. It is incorrectly reset to a signed integer 0
-    // instead.
+    // Value exceeds negative float range and overflows to -infinity.
     FX_Number number("-999999999999999999999999999999999999999");
-    EXPECT_TRUE(number.IsInteger());
+    EXPECT_FALSE(number.IsInteger());
     EXPECT_TRUE(number.IsSigned());
-    EXPECT_EQ(0, number.GetSigned());
-    EXPECT_EQ(0.0f, number.GetFloat());
+    EXPECT_EQ(std::numeric_limits<int32_t>::min(), number.GetSigned());
+    EXPECT_EQ(-std::numeric_limits<float>::infinity(), number.GetFloat());
   }
   {
-    // TODO(crbug.com/502030568): Value exceeds positive float range and should
-    // overflow to +infinity. It is incorrectly reset to a signed integer 0
-    // instead.
+    // Value exceeds positive float range and overflows to +infinity.
     FX_Number number("+999999999999999999999999999999999999999");
-    EXPECT_TRUE(number.IsInteger());
+    EXPECT_FALSE(number.IsInteger());
     EXPECT_TRUE(number.IsSigned());
-    EXPECT_EQ(0, number.GetSigned());
-    EXPECT_EQ(0.0f, number.GetFloat());
+    EXPECT_EQ(std::numeric_limits<int32_t>::max(), number.GetSigned());
+    EXPECT_EQ(std::numeric_limits<float>::infinity(), number.GetFloat());
   }
 }
 

@@ -51,23 +51,33 @@ FX_Number::FX_Number(ByteStringView strc) {
   for (; cc < strc.GetLength() && FXSYS_IsDecimalDigit(strc.CharAt(cc)); ++cc) {
     // Deliberately not using FXSYS_DecimalCharToInt() in a tight loop to avoid
     // a duplicate FXSYS_IsDecimalDigit() call. Note that the order of operation
-    // is important to avoid unintentional overflows.
+    // is important to avoid unintentional overflows, and do not break early on
+    // overflow so `cc` covers all digits for the float fallback below.
     unsigned_val = unsigned_val * 10 + (strc.CharAt(cc) - '0');
   }
 
-  uint32_t uValue = unsigned_val.ValueOrDefault(0);
+  if (!unsigned_val.IsValid()) {
+    // Value exceeds 32-bit integer range: treat as a real number. Parse only
+    // the sign and digits consumed above so both paths read the same prefix.
+    value_ = StringToFloat(strc.Substr(0, cc));
+    return;
+  }
+
+  uint32_t uValue = unsigned_val.ValueOrDie();
   if (!bIsSigned) {
     value_ = uValue;
     return;
   }
 
-  // We have a sign, so if the value was greater then the signed integer
-  // limits, then we've overflowed and must reset to the default value.
+  // We have a sign, so if the value is outside the signed 32-bit integer
+  // limits, treat it as a real number.
   static constexpr uint32_t uLimit =
       static_cast<uint32_t>(std::numeric_limits<int>::max());
 
   if (uValue > (bNegative ? uLimit + 1 : uLimit)) {
-    uValue = 0;
+    value_ =
+        bNegative ? -static_cast<float>(uValue) : static_cast<float>(uValue);
+    return;
   }
 
   // Switch back to the int space so we can flip to a negative if we need.

@@ -151,10 +151,9 @@ TEST_F(FPDFSaveEmbedderTest, SaveFormWithLargeMatrix) {
   ASSERT_TRUE(OpenDocument("form_large_matrix.pdf"));
   EXPECT_TRUE(FPDF_SaveAsCopy(document(), this, 0));
 
-  // TODO(crbug.com/502030568): The matrix should be saved as
-  // "/Matrix[ 9223372000000000000 0 0 9223372000000000000 0 0]" and not be
-  // reset to all zeros.
-  static constexpr char kExpectedMatrix[] = "/Matrix[ 0 0 0 0 0 0]";
+  static constexpr char kExpectedMatrix[] =
+      "/Matrix[ 9223372000000000000 0 0 9223372000000000000 0 0]";
+  EXPECT_THAT(GetString(), Not(HasSubstr("/Matrix[ 0 0 0 0 0 0]")));
   EXPECT_THAT(GetString(), HasSubstr(kExpectedMatrix));
 
   // Verify saving the reloaded document stays stable.

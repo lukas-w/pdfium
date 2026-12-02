@@ -135,27 +135,22 @@ TEST(CPDFNumber, WriteToOverflowIntString) {
   {
     ByteStringArchiveStream output_stream;
     auto number = pdfium::MakeRetain<CPDF_Number>("9223372036854775807");
-    // TODO(crbug.com/502030568): Should not be an integer, and should be
-    // written as " 9223372000000000000".
-    EXPECT_TRUE(number->IsInteger());
+    EXPECT_FALSE(number->IsInteger());
     ASSERT_TRUE(number->WriteTo(&output_stream, /*encryptor=*/nullptr));
-    EXPECT_EQ(" 0", output_stream.str());
+    EXPECT_EQ(" 9223372000000000000", output_stream.str());
 
     // Re-parsing the serialized representation preserves the same float value.
     auto reparsed = pdfium::MakeRetain<CPDF_Number>(
         output_stream.str().Substr(1).AsStringView());
-    // TODO(crbug.com/502030568): Should not be an integer.
-    EXPECT_TRUE(reparsed->IsInteger());
+    EXPECT_FALSE(reparsed->IsInteger());
     EXPECT_FLOAT_EQ(number->GetNumber(), reparsed->GetNumber());
   }
   {
     ByteStringArchiveStream output_stream;
     auto number = pdfium::MakeRetain<CPDF_Number>("-9223372036854775808");
-    // TODO(crbug.com/502030568): Should not be an integer, and should be
-    // written as " -9223372000000000000".
-    EXPECT_TRUE(number->IsInteger());
+    EXPECT_FALSE(number->IsInteger());
     ASSERT_TRUE(number->WriteTo(&output_stream, /*encryptor=*/nullptr));
-    EXPECT_EQ(" 0", output_stream.str());
+    EXPECT_EQ(" -9223372000000000000", output_stream.str());
   }
   {
     // Round-trip FLT_MAX serialized without a decimal point.
@@ -165,10 +160,8 @@ TEST(CPDFNumber, WriteToOverflowIntString) {
     ASSERT_TRUE(number->WriteTo(&output_stream, /*encryptor=*/nullptr));
     auto reparsed = pdfium::MakeRetain<CPDF_Number>(
         output_stream.str().Substr(1).AsStringView());
-    // TODO(crbug.com/502030568): Should not be an integer, and should
-    // round-trip to FLT_MAX.
-    EXPECT_TRUE(reparsed->IsInteger());
-    EXPECT_FLOAT_EQ(0.0f, reparsed->GetNumber());
+    EXPECT_FALSE(reparsed->IsInteger());
+    EXPECT_FLOAT_EQ(std::numeric_limits<float>::max(), reparsed->GetNumber());
   }
   {
     // Round-trip -FLT_MAX serialized without a decimal point.
@@ -178,30 +171,25 @@ TEST(CPDFNumber, WriteToOverflowIntString) {
     ASSERT_TRUE(number->WriteTo(&output_stream, /*encryptor=*/nullptr));
     auto reparsed = pdfium::MakeRetain<CPDF_Number>(
         output_stream.str().Substr(1).AsStringView());
-    // TODO(crbug.com/502030568): Should not be an integer, and should
-    // round-trip to -FLT_MAX.
-    EXPECT_TRUE(reparsed->IsInteger());
-    EXPECT_FLOAT_EQ(0.0f, reparsed->GetNumber());
+    EXPECT_FALSE(reparsed->IsInteger());
+    EXPECT_FLOAT_EQ(std::numeric_limits<float>::lowest(),
+                    reparsed->GetNumber());
   }
   {
     // Integer strings exceeding float range serialize clamped to +/-FLT_MAX.
     ByteStringArchiveStream output_stream;
     auto number = pdfium::MakeRetain<CPDF_Number>(
         "999999999999999999999999999999999999999");
-    // TODO(crbug.com/502030568): Should not be an integer, and should be
-    // written as " 340282350000000000000000000000000000000".
-    EXPECT_TRUE(number->IsInteger());
+    EXPECT_FALSE(number->IsInteger());
     ASSERT_TRUE(number->WriteTo(&output_stream, /*encryptor=*/nullptr));
-    EXPECT_EQ(" 0", output_stream.str());
+    EXPECT_EQ(" 340282350000000000000000000000000000000", output_stream.str());
   }
   {
     ByteStringArchiveStream output_stream;
     auto number = pdfium::MakeRetain<CPDF_Number>(
         "-999999999999999999999999999999999999999");
-    // TODO(crbug.com/502030568): Should not be an integer, and should be
-    // written as " -340282350000000000000000000000000000000".
-    EXPECT_TRUE(number->IsInteger());
+    EXPECT_FALSE(number->IsInteger());
     ASSERT_TRUE(number->WriteTo(&output_stream, /*encryptor=*/nullptr));
-    EXPECT_EQ(" 0", output_stream.str());
+    EXPECT_EQ(" -340282350000000000000000000000000000000", output_stream.str());
   }
 }
