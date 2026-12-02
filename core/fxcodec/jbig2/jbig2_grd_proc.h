@@ -67,18 +67,15 @@ class CJBig2_GRDProc {
   bool UseTemplate23Opt3() const;
 
   FXCODEC_STATUS ProgressiveDecodeArith(ProgressiveArithDecodeState* pState);
-  FXCODEC_STATUS ProgressiveDecodeArithTemplate0Unopt(
-      ProgressiveArithDecodeState* pState);
-  FXCODEC_STATUS ProgressiveDecodeArithTemplate1Unopt(
-      ProgressiveArithDecodeState* pState);
-  FXCODEC_STATUS ProgressiveDecodeArithTemplate2Unopt(
-      ProgressiveArithDecodeState* pState);
-  FXCODEC_STATUS ProgressiveDecodeArithTemplate3Unopt(
-      ProgressiveArithDecodeState* pState);
 
   // The decoders for the nominal AT pixel positions of each template.
   template <int kTemplate>
   FXCODEC_STATUS ProgressiveDecodeArithOpt3(
+      ProgressiveArithDecodeState* pState);
+
+  // The decoders for any AT pixel positions, and for USESKIP.
+  template <int kTemplate>
+  FXCODEC_STATUS ProgressiveDecodeArithUnopt(
       ProgressiveArithDecodeState* pState);
 
   void AdvanceLine(const CJBig2_Image* image);
