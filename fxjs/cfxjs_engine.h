@@ -160,11 +160,11 @@ class CFXJS_Engine : public CFX_IsolateWrapper {
   void DefineObjProperty(uint32_t obj_definition_id,
                          const char* prop_name,
                          v8::AccessorNameGetterCallback prop_getter,
-                         v8::AccessorNameSetterCallbackV2 prop_setter);
+                         v8::AccessorNameSetterCallback prop_setter);
   void DefineObjAllProperties(uint32_t obj_definition_id,
                               v8::NamedPropertyQueryCallback prop_query,
                               v8::NamedPropertyGetterCallback prop_getter,
-                              v8::NamedPropertySetterCallbackV2 prop_setter,
+                              v8::NamedPropertySetterCallback prop_setter,
                               v8::NamedPropertyDeleterCallback prop_deleter,
                               v8::NamedPropertyEnumeratorCallback prop_enumer);
   void DefineObjConst(uint32_t obj_definition_id,
