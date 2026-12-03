@@ -82,6 +82,10 @@ void CPDF_DeviceCS::GetDefaultValue(int iComponent,
     *max = 1.0f;
     return;
   }
+
+  // Every other device color space component, including the DeviceCMYK C, M
+  // and Y components, has an initial value of 0, which is what
+  // CPDF_ColorSpace::GetDefaultValue() sets `value` to.
   CPDF_ColorSpace::GetDefaultValue(iComponent, value, min, max);
 }
 
