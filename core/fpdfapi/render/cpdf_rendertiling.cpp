@@ -24,17 +24,6 @@
 #include "core/fxge/cfx_renderdevice.h"
 #include "core/fxge/dib/cfx_dibitmap.h"
 
-namespace {
-
-std::optional<int> CheckedFloatToInt(float value) {
-  if (!pdfium::IsValueInRangeForNumericType<int>(value)) {
-    return std::nullopt;
-  }
-  return static_cast<int>(value);
-}
-
-}  // namespace
-
 // static
 RetainPtr<CFX_DIBitmap> CPDF_RenderTiling::DrawPatternBitmap(
     CPDF_Document* doc,
@@ -95,18 +84,16 @@ RetainPtr<CFX_DIBitmap> CPDF_RenderTiling::Draw(
       pPattern->pattern_to_form() * mtObj2Device;
 
   CFX_FloatRect cell_bbox = mtPattern2Device.TransformRect(pPattern->bbox());
+  auto maybe_height = pdfium::try_cast<int>(std::ceil(cell_bbox.Height()));
+  auto maybe_width = pdfium::try_cast<int>(std::ceil(cell_bbox.Width()));
 
-  float ceil_height = std::ceil(cell_bbox.Height());
-  float ceil_width = std::ceil(cell_bbox.Width());
-
-  // Validate the float will fit into the int when the conversion is done.
-  if (!pdfium::IsValueInRangeForNumericType<int>(ceil_height) ||
-      !pdfium::IsValueInRangeForNumericType<int>(ceil_width)) {
+  // Validate the float fit into the int.
+  if (!maybe_height.has_value() || !maybe_width.has_value()) {
     return nullptr;
   }
 
-  int width = static_cast<int>(ceil_width);
-  int height = static_cast<int>(ceil_height);
+  int width = maybe_width.value();
+  int height = maybe_height.value();
   if (width <= 0) {
     width = 1;
   }
@@ -123,13 +110,13 @@ RetainPtr<CFX_DIBitmap> CPDF_RenderTiling::Draw(
 
   CFX_FloatRect clip_box_p =
       mtPattern2Device.GetInverse().TransformRect(CFX_FloatRect(clip_box));
-  std::optional<int> maybe_min_col = CheckedFloatToInt(
+  std::optional<int> maybe_min_col = pdfium::try_cast<int>(
       std::ceil((clip_box_p.left - pPattern->bbox().right) / x_step));
-  std::optional<int> maybe_max_col = CheckedFloatToInt(
+  std::optional<int> maybe_max_col = pdfium::try_cast<int>(
       std::floor((clip_box_p.right - pPattern->bbox().left) / x_step));
-  std::optional<int> maybe_min_row = CheckedFloatToInt(
+  std::optional<int> maybe_min_row = pdfium::try_cast<int>(
       std::ceil((clip_box_p.bottom - pPattern->bbox().top) / y_step));
-  std::optional<int> maybe_max_row = CheckedFloatToInt(
+  std::optional<int> maybe_max_row = pdfium::try_cast<int>(
       std::floor((clip_box_p.top - pPattern->bbox().bottom) / y_step));
   if (!maybe_min_col.has_value() || !maybe_max_col.has_value() ||
       !maybe_min_row.has_value() || !maybe_max_row.has_value()) {

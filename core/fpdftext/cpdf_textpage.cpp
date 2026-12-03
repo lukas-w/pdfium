@@ -654,15 +654,14 @@ bool CPDF_TextPage::GetRect(int rectIndex, CFX_FloatRect* pRect) const {
 
 CPDF_TextPage::TextOrientation CPDF_TextPage::FindTextlineFlowOrientation()
     const {
-  const float page_width = page_->GetPageWidth();
-  const float page_height = page_->GetPageHeight();
-  if (!pdfium::IsValueInRangeForNumericType<int32_t>(page_width) ||
-      !pdfium::IsValueInRangeForNumericType<int32_t>(page_height)) {
+  auto maybe_width = pdfium::try_cast<int32_t>(page_->GetPageWidth());
+  auto maybe_height = pdfium::try_cast<int32_t>(page_->GetPageHeight());
+  if (!maybe_width.has_value() || !maybe_height.has_value()) {
     return TextOrientation::kUnknown;
   }
 
-  const int32_t nPageWidth = static_cast<int32_t>(page_width);
-  const int32_t nPageHeight = static_cast<int32_t>(page_height);
+  const int32_t nPageWidth = maybe_width.value();
+  const int32_t nPageHeight = maybe_height.value();
   if (nPageWidth <= 0 || nPageHeight <= 0) {
     return TextOrientation::kUnknown;
   }

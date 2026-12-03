@@ -594,11 +594,7 @@ std::vector<float> CPDF_StreamContentParser::GetNumbers(size_t count) const {
 }
 
 std::optional<int> CPDF_StreamContentParser::GetInteger(uint32_t index) const {
-  float num = GetNumber(index);
-  if (!pdfium::IsValueInRangeForNumericType<int>(num)) {
-    return std::nullopt;
-  }
-  return static_cast<int>(num);
+  return pdfium::try_cast<int>(GetNumber(index));
 }
 
 CFX_PointF CPDF_StreamContentParser::GetPoint(uint32_t index) const {

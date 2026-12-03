@@ -840,11 +840,12 @@ FPDFFont_GetGlyphPath(FPDF_FONT font, uint32_t glyph, float font_size) {
     return nullptr;
   }
 
-  if (!pdfium::IsValueInRangeForNumericType<wchar_t>(glyph)) {
+  auto maybe_glyph = pdfium::try_cast<wchar_t>(glyph);
+  if (!maybe_glyph.has_value()) {
     return nullptr;
   }
 
-  uint32_t charcode = pFont->CharCodeFromUnicode(static_cast<wchar_t>(glyph));
+  uint32_t charcode = pFont->CharCodeFromUnicode(maybe_glyph.value());
   static constexpr float kCharCodePosition = 0;
   std::vector<TextCharPos> pos = pFont->GetCharPosList(
       pdfium::span_from_ref(charcode), pdfium::span_from_ref(kCharCodePosition),
