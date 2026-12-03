@@ -8,7 +8,6 @@
 
 #include <algorithm>
 #include <utility>
-#include <vector>
 
 #include "core/fxcrt/check.h"
 #include "v8/include/cppgc/visitor.h"
@@ -161,19 +160,15 @@ CFX_PointF CFWL_Widget::TransformTo(CFWL_Widget* pWidget,
 }
 
 CFX_Matrix CFWL_Widget::GetMatrix() const {
-  CFWL_Widget* parent = GetParent();
-  std::vector<CFWL_Widget*> parents;
-  while (parent) {
-    parents.push_back(parent);
-    parent = parent->GetParent();
+  CFX_PointF offset;
+  CFWL_Widget* parent = nullptr;
+  for (CFWL_Widget* current = GetParent(); current; current = parent) {
+    parent = current->GetParent();
+    if (parent) {
+      offset += current->GetWidgetRect().TopLeft();
+    }
   }
-
-  CFX_Matrix matrix;
-  for (size_t i = parents.size(); i >= 2; i--) {
-    CFX_RectF rect = parents[i - 2]->GetWidgetRect();
-    matrix.TranslatePrepend(rect.left, rect.top);
-  }
-  return matrix;
+  return CFX_Matrix(1.0f, 0.0f, 0.0f, 1.0f, offset.x, offset.y);
 }
 
 IFWL_ThemeProvider* CFWL_Widget::GetThemeProvider() const {
