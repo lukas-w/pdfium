@@ -81,6 +81,10 @@ class CFX_Face final : public Retainable, public Observable {
                                  uint32_t face_index);
   static wchar_t UnicodeFromAdobeName(const char* name);
   static ByteString AdobeNameFromUnicode(wchar_t unicode);
+#if defined(PDF_ENABLE_FONTATIONS) && defined(PDF_ENABLE_FREETYPE)
+  static bool CloseContoursForTesting(pdfium::span<const FT_Vector> points,
+                                      std::vector<uint16_t>& contours);
+#endif  // defined(PDF_ENABLE_FONTATIONS) && defined(PDF_ENABLE_FREETYPE)
 
   bool HasGlyphNames() const;
   bool IsTtOt() const;
