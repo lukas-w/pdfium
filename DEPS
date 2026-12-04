@@ -158,7 +158,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling HarfBuzz
   # and whatever else without interference from each other.
-  'harfbuzz_revision': 'ff36703b95013ec1d437e6038e1aa7c881275f4e',
+  'harfbuzz_revision': 'c8f3caa93552614c7f2dac71d506671fbe07dacf',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling highway
   # and whatever else without interference from each other.
