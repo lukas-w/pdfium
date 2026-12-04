@@ -1,0 +1,95 @@
+%PDF-1.7
+% ò¤ô
+1 0 obj <<
+  /Type /Catalog
+  /Pages 2 0 R
+  /Metadata 4 0 R
+>>
+endobj
+2 0 obj <<
+  /Type /Pages
+  /Count 2
+  /Kids [3 0 R 7 0 R]
+  /Metadata 6 0 R
+>>
+endobj
+3 0 obj <<
+  /Type /Page
+  /Parent 2 0 R
+  /MediaBox [0 0 100 100]
+  /Metadata 5 0 R
+>>
+endobj
+% XMP that PDFium can decode.
+4 0 obj <<
+  /Type /Metadata
+  /Subtype /XML
+  /Filter [/ASCIIHexDecode /FlateDecode]
+  /DecodeParms [null null]
+  /Length 267
+>>
+stream
+789c3d8eb10ac32014457f45de0fd8a543e569862c5d2c8116dad5e8a39544238950f1eb
+6b17b7cbbd70cec5a1246317ca6ca6b78f12807927e179d6279d46faf86bdde95e6f0f5b
+177b7130282ca28414281b56c21a0f512418b7cd245afed71c143a2bb2cf2ba9710b69a7
+e320c75e7a42de07e49da3b09fa0d8e4df66f9019f4f3480
+endstream
+endobj
+% XMP with an image filter.
+5 0 obj <<
+  /Type /Metadata
+  /Subtype /XML
+  /Filter /DCTDecode
+  /Length 19
+>>
+stream
+not really DCT data
+endstream
+endobj
+% XMP whose filter fails to decode it.
+6 0 obj <<
+  /Type /Metadata
+  /Subtype /XML
+  /Filter /FlateDecode
+  /Length 21
+>>
+stream
+not really Flate data
+endstream
+endobj
+7 0 obj <<
+  /Type /Page
+  /Parent 2 0 R
+  /MediaBox [0 0 100 100]
+  /Metadata 8 0 R
+>>
+endobj
+% XMP with a filter pipeline that ends in an image filter.
+8 0 obj <<
+  /Type /Metadata
+  /Subtype /XML
+  /Filter [/ASCIIHexDecode /DCTDecode]
+  /Length 38
+>>
+stream
+6e6f74207265616c6c79204443542064617461
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000086 00000 n 
+0000000173 00000 n 
+0000000298 00000 n 
+0000000748 00000 n 
+0000000913 00000 n 
+0000001043 00000 n 
+0000001197 00000 n 
+trailer <<
+  /Root 1 0 R
+  /Size 9
+>>
+startxref
+1360
+%%EOF
