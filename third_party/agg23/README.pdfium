@@ -40,3 +40,5 @@ outline_aa::render_line().
 calc_dash_start().
 0017-support-odd-size-dash-arrays.patch: Support odd-sized dash arrays.
 0018-outline_aa_reset.patch: Correctly reset current cell.
+0019-ubsan-poly-coord.patch: Use saturated_cast in poly_coord() and
+clip_liang_barsky(), and CheckedNumeric in render_hline()/render_line().

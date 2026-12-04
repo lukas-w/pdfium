@@ -168,7 +168,7 @@ AGG_INLINE void outline_aa::render_hline(int ey, int x1, int y1, int x2, int y2)
     int ex2 = x2 >> poly_base_shift;
     int fx1 = x1 & poly_base_mask;
     int fx2 = x2 & poly_base_mask;
-    int delta, p, first, dx;
+    int delta, p, first;
     int incr, lift, mod, rem;
     if(y1 == y2) {
         set_cur_cell(ex2, ey);
@@ -182,18 +182,25 @@ AGG_INLINE void outline_aa::render_hline(int ey, int x1, int y1, int x2, int y2)
     p     = (poly_base_size - fx1) * (y2 - y1);
     first = poly_base_size;
     incr  = 1;
-    dx = x2 - x1;
-    if(dx < 0) {
+    pdfium::CheckedNumeric<int> dx = pdfium::CheckSub(x2, x1);
+    if (!dx.IsValid()) {
+        return;
+    }
+    if (dx.ValueOrDie() < 0) {
         p     = fx1 * (y2 - y1);
         first = 0;
         incr  = -1;
-        dx    = -dx;
+        dx = -dx;
+        if (!dx.IsValid()) {
+            return;
+        }
     }
-    delta = p / dx;
-    mod   = p % dx;
+    const int positive_dx = dx.ValueOrDie();
+    delta = p / positive_dx;
+    mod   = p % positive_dx;
     if(mod < 0) {
         delta--;
-        mod += dx;
+        mod += positive_dx;
     }
     m_cur_cell.add_cover(delta, (fx1 + first) * delta);
     ex1 += incr;
@@ -201,18 +208,18 @@ AGG_INLINE void outline_aa::render_hline(int ey, int x1, int y1, int x2, int y2)
     y1  += delta;
     if(ex1 != ex2) {
         p     = poly_base_size * (y2 - y1 + delta);
-        lift  = p / dx;
-        rem   = p % dx;
+        lift  = p / positive_dx;
+        rem   = p % positive_dx;
         if (rem < 0) {
             lift--;
-            rem += dx;
+            rem += positive_dx;
         }
-        mod -= dx;
+        mod -= positive_dx;
         while (ex1 != ex2) {
             delta = lift;
             mod  += rem;
             if(mod >= 0) {
-                mod -= dx;
+                mod -= positive_dx;
                 delta++;
             }
             m_cur_cell.add_cover(delta, (poly_base_size) * delta);
@@ -251,7 +258,10 @@ void outline_aa::render_line(int x1, int y1, int x2, int y2)
         render_line(x1, y1, cx, cy);
         render_line(cx, cy, x2, y2);
     }
-    int dy = y2 - y1;
+    pdfium::CheckedNumeric<int> dy = pdfium::CheckSub(y2, y1);
+    if (!dy.IsValid())
+        return;
+
     int ey1 = y1 >> poly_base_shift;
     int ey2 = y2 >> poly_base_shift;
     int fy1 = y1 & poly_base_mask;
@@ -268,7 +278,7 @@ void outline_aa::render_line(int x1, int y1, int x2, int y2)
         int two_fx = (x1 - (ex << poly_base_shift)) << 1;
         int area;
         first = poly_base_size;
-        if(dy < 0) {
+        if (dy.ValueOrDie() < 0) {
             first = 0;
             incr  = -1;
         }
@@ -293,7 +303,7 @@ void outline_aa::render_line(int x1, int y1, int x2, int y2)
     if (!safeP.IsValid())
       return;
     first = poly_base_size;
-    if(dy < 0) {
+    if (dy.ValueOrDie() < 0) {
       safeP = fy1;
       safeP *= dx;
       if (!safeP.IsValid())
@@ -301,12 +311,15 @@ void outline_aa::render_line(int x1, int y1, int x2, int y2)
       first = 0;
       incr = -1;
       dy = -dy;
+      if (!dy.IsValid())
+        return;
     }
-    delta = (safeP / dy).ValueOrDie();
-    mod = (safeP % dy).ValueOrDie();
+    const int positive_dy = dy.ValueOrDie();
+    delta = (safeP / positive_dy).ValueOrDie();
+    mod = (safeP % positive_dy).ValueOrDie();
     if(mod < 0) {
         delta--;
-        mod += dy;
+        mod += positive_dy;
     }
     x_from = x1 + delta;
     render_hline(ey1, x1, fy1, x_from, first);
@@ -317,18 +330,18 @@ void outline_aa::render_line(int x1, int y1, int x2, int y2)
       safeP *= dx;
       if (!safeP.IsValid())
         return;
-      lift = (safeP / dy).ValueOrDie();
-      rem = (safeP % dy).ValueOrDie();
+      lift = (safeP / positive_dy).ValueOrDie();
+      rem = (safeP % positive_dy).ValueOrDie();
       if (rem < 0) {
         lift--;
-        rem += dy;
+        rem += positive_dy;
         }
-        mod -= dy;
+        mod -= positive_dy;
         while(ey1 != ey2) {
             delta = lift;
             mod  += rem;
             if (mod >= 0) {
-                mod -= dy;
+                mod -= positive_dy;
                 delta++;
             }
             x_to = x_from + delta;

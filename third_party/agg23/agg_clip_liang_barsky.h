@@ -20,6 +20,7 @@
 #ifndef AGG_CLIP_LIANG_BARSKY_INCLUDED
 #define AGG_CLIP_LIANG_BARSKY_INCLUDED
 #include "agg_basics.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/numerics/safe_math.h"
 namespace pdfium
 {
@@ -86,8 +87,8 @@ inline unsigned clip_liang_barsky(T x1, T y1, T x2, T y2,
     }
     if(tin1 <= 1.0f) {
         if(0 < tin1) {
-            *x++ = (T)xin;
-            *y++ = (T)yin;
+            *x++ = pdfium::saturated_cast<T>(xin);
+            *y++ = pdfium::saturated_cast<T>(yin);
             ++np;
         }
         if(tin2 <= 1.0f) {
@@ -98,21 +99,25 @@ inline unsigned clip_liang_barsky(T x1, T y1, T x2, T y2,
                 if(tin2 <= tout1) {
                     if(tin2 > 0) {
                         if(tinx > tiny) {
-                          *x++ = (T)xin;
-                          *y++ = (T)(y1 + (deltay * tinx));
+                          *x++ = pdfium::saturated_cast<T>(xin);
+                          *y++ = pdfium::saturated_cast<T>(
+                              y1 + (deltay * tinx));
                         } else {
-                          *x++ = (T)(x1 + (deltax * tiny));
-                          *y++ = (T)yin;
+                          *x++ = pdfium::saturated_cast<T>(
+                              x1 + (deltax * tiny));
+                          *y++ = pdfium::saturated_cast<T>(yin);
                         }
                         ++np;
                     }
                     if(tout1 < 1.0f) {
                         if(toutx < touty) {
-                          *x++ = (T)xout;
-                          *y++ = (T)(y1 + (deltay * toutx));
+                          *x++ = pdfium::saturated_cast<T>(xout);
+                          *y++ = pdfium::saturated_cast<T>(
+                              y1 + (deltay * toutx));
                         } else {
-                          *x++ = (T)(x1 + (deltax * touty));
-                          *y++ = (T)yout;
+                          *x++ = pdfium::saturated_cast<T>(
+                              x1 + (deltax * touty));
+                          *y++ = pdfium::saturated_cast<T>(yout);
                         }
                     } else {
                         *x++ = x2;
@@ -121,11 +126,11 @@ inline unsigned clip_liang_barsky(T x1, T y1, T x2, T y2,
                     ++np;
                 } else {
                     if(tinx > tiny) {
-                        *x++ = (T)xin;
-                        *y++ = (T)yout;
+                        *x++ = pdfium::saturated_cast<T>(xin);
+                        *y++ = pdfium::saturated_cast<T>(yout);
                     } else {
-                        *x++ = (T)xout;
-                        *y++ = (T)yin;
+                        *x++ = pdfium::saturated_cast<T>(xout);
+                        *y++ = pdfium::saturated_cast<T>(yin);
                     }
                     ++np;
                 }

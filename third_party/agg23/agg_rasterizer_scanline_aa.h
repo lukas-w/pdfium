@@ -37,6 +37,7 @@
 #include "agg_render_scanlines.h"
 #include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/fx_memory.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 namespace pdfium
 {
@@ -49,7 +50,7 @@ enum poly_base_scale_e {
 };
 inline int poly_coord(float c)
 {
-    return int(c * float{poly_base_size});
+    return pdfium::saturated_cast<int>(c * float{poly_base_size});
 }
 struct cell_aa  {
     int x;
@@ -394,8 +395,8 @@ public:
     template<class VertexSource>
     void add_path(VertexSource& vs, unsigned path_id = 0)
     {
-        float x;
-        float y;
+        float x = 0.0f;
+        float y = 0.0f;
         unsigned cmd;
         vs.rewind(path_id);
         while(!is_stop(cmd = vs.vertex(&x, &y))) {
@@ -405,17 +406,17 @@ public:
     template<class VertexSource>
     void add_path_transformed(VertexSource& vs, const CFX_Matrix* pMatrix, unsigned path_id = 0)
     {
-        float x;
-        float y;
+        float x = 0.0f;
+        float y = 0.0f;
         unsigned cmd;
         vs.rewind(path_id);
         while(!is_stop(cmd = vs.vertex(&x, &y))) {
-          if (pMatrix) {
-            CFX_PointF ret = pMatrix->Transform(CFX_PointF(x, y));
-            x = ret.x;
-            y = ret.y;
-          }
-          add_vertex(x, y, cmd);
+            if (pMatrix && is_vertex(cmd)) {
+                CFX_PointF ret = pMatrix->Transform(CFX_PointF(x, y));
+                x = ret.x;
+                y = ret.y;
+            }
+            add_vertex(x, y, cmd);
         }
     }
 private:

@@ -4,6 +4,7 @@
 
 #include "build/build_config.h"
 
+#include <limits>
 #include <memory>
 #include <utility>
 
@@ -123,6 +124,41 @@ TEST(CFXRenderDeviceTest, DrawPathSimpleLineLargeCoordinates) {
       CFX_FillRenderOptions::FillType::kWinding);
   EXPECT_TRUE(device->DrawPath(path, nullptr, nullptr, 0xFF000000, 0,
                                fill_options));
+}
+
+TEST(CFXRenderDeviceTest, DrawPathStrokeOverflowingCoords) {
+  std::unique_ptr<CFX_RenderDevice> device = CreateDeviceForBitmap(16, 16);
+  ASSERT_TRUE(device);
+
+  CFX_Path path;
+  path.AppendLine(CFX_PointF(2.0f, 8.0f), CFX_PointF(14.0f, 8.0f));
+
+  const CFX_Matrix identity(1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+  const CFX_FillRenderOptions fill_options;
+
+  CFX_GraphStateData large_width_state;
+  large_width_state.set_line_width(5e7f);
+  EXPECT_TRUE(device->DrawPath(path, &identity, &large_width_state, 0,
+                               0xFF000000, fill_options));
+  large_width_state.set_dash_array({4.0f, 2.0f});
+  EXPECT_TRUE(device->DrawPath(path, &identity, &large_width_state, 0,
+                               0xFF000000, fill_options));
+
+  const CFX_GraphStateData default_state;
+  const CFX_Matrix anisotropic_matrix(1e-4f, 0.0f, 0.0f, 1e6f, 0.0f, 0.0f);
+  EXPECT_TRUE(device->DrawPath(path, &anisotropic_matrix, &default_state, 0,
+                               0xFF000000, fill_options));
+
+  CFX_Path nan_path;
+  nan_path.AppendPoint(CFX_PointF(std::numeric_limits<float>::quiet_NaN(), 0),
+                       CFX_Path::Point::Type::kMove);
+  nan_path.AppendPoint(CFX_PointF(10.0f, 0.0f), CFX_Path::Point::Type::kLine);
+  nan_path.AppendPoint(CFX_PointF(10.0f, 10.0f), CFX_Path::Point::Type::kLine);
+  EXPECT_TRUE(device->DrawPath(nan_path, &identity, &default_state, 0xFF000000,
+                               0xFF000000,
+                               CFX_FillRenderOptions::WindingOptions()));
+
+  EXPECT_TRUE(device->SetClip_PathStroke(path, &identity, &large_width_state));
 }
 
 TEST(CFXRenderDeviceTest, GetClipBoxEmpty) {
