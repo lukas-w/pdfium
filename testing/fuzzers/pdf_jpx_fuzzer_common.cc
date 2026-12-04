@@ -4,6 +4,9 @@
 
 #include "testing/fuzzers/pdf_jpx_fuzzer_common.h"
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include <memory>
 
 #include "core/fpdfapi/page/cpdf_colorspace.h"
@@ -15,14 +18,36 @@
 
 namespace {
 
-constexpr uint32_t kMaxJPXFuzzSize = 100 * 1024 * 1024;  // 100 MB
+bool CheckImageSize(const CJPX_Decoder::JpxImageInfo& image_info,
+                    uint8_t resolution_levels_to_skip) {
+  static constexpr uint32_t kMaxDimension = 4096;
+  static constexpr uint32_t kMaxChannels = 16;
+  static constexpr size_t kMaxOpenJpegMemBytes = 64 * 1024 * 1024;  // 64 MiB.
 
-bool CheckImageSize(const CJPX_Decoder::JpxImageInfo& image_info) {
-  static constexpr uint32_t kMemLimitBytes = 1024 * 1024 * 1024;  // 1 GB.
-  FX_SAFE_UINT32 mem = image_info.width;
-  mem *= image_info.height;
+  if (image_info.channels > kMaxChannels || resolution_levels_to_skip >= 32) {
+    return false;
+  }
+
+  // `image_info.width` and `image_info.height` are already scaled down by
+  // `resolution_levels_to_skip`, whereas OpenJPEG allocates tile structures for
+  // all resolution levels up to full resolution.
+  const uint32_t scale = 1u << resolution_levels_to_skip;
+  FX_SAFE_UINT32 full_width = image_info.width;
+  full_width *= scale;
+  FX_SAFE_UINT32 full_height = image_info.height;
+  full_height *= scale;
+  if (!full_width.IsValid() || !full_height.IsValid() ||
+      full_width.ValueOrDie() > kMaxDimension ||
+      full_height.ValueOrDie() > kMaxDimension) {
+    return false;
+  }
+
+  // OpenJPEG stores each sample as a 32-bit int.
+  FX_SAFE_SIZE_T mem = full_width;
+  mem *= full_height;
   mem *= image_info.channels;
-  return mem.IsValid() && mem.ValueOrDie() <= kMemLimitBytes;
+  mem *= sizeof(int32_t);
+  return mem.IsValid() && mem.ValueOrDie() <= kMaxOpenJpegMemBytes;
 }
 
 }  // namespace
@@ -31,16 +56,22 @@ void DecodeJpxForFuzzing(pdfium::span<const uint8_t> data,
                          CJPX_Decoder::ColorSpaceOption color_space_option,
                          uint8_t resolution_levels_to_skip,
                          bool strict_mode) {
+  // Limit raw input size to prevent fuzzer timeouts on huge inputs.
+  static constexpr size_t kMaxDataSize = 1024 * 1024;  // 1 MiB.
+  if (data.size() > kMaxDataSize) {
+    return;
+  }
+
   std::unique_ptr<CJPX_Decoder> decoder = CJPX_Decoder::Create(
       data, color_space_option, resolution_levels_to_skip, strict_mode);
   if (!decoder) {
     return;
   }
 
-  // A call to StartDecode could be too expensive if image size is very big, so
-  // check size before calling StartDecode().
+  // A call to StartDecode() could be too expensive if image size is very big,
+  // so check size before calling StartDecode().
   CJPX_Decoder::JpxImageInfo image_info = decoder->GetInfo();
-  if (!CheckImageSize(image_info)) {
+  if (!CheckImageSize(image_info, resolution_levels_to_skip)) {
     return;
   }
 
@@ -50,7 +81,7 @@ void DecodeJpxForFuzzing(pdfium::span<const uint8_t> data,
 
   // StartDecode() could change image size, so check again.
   image_info = decoder->GetInfo();
-  if (!CheckImageSize(image_info)) {
+  if (!CheckImageSize(image_info, resolution_levels_to_skip)) {
     return;
   }
 
@@ -73,12 +104,6 @@ void DecodeJpxForFuzzing(pdfium::span<const uint8_t> data,
   auto bitmap = pdfium::MakeRetain<CFX_DIBitmap>();
   if (!bitmap->Create(image_info.width, image_info.height,
                       conversion.format())) {
-    return;
-  }
-
-  if (bitmap->GetHeight() <= 0 ||
-      kMaxJPXFuzzSize / bitmap->GetPitch() <
-          static_cast<uint32_t>(bitmap->GetHeight())) {
     return;
   }
 
