@@ -90,16 +90,23 @@ bool ValidateDecoderPipeline(const CPDF_Array* pDecoders) {
     }
   }
 
-  if (count == 1) {
-    return true;
+  // Per ISO 32000-1:2008 section 7.4.10, a Crypt filter must be the first
+  // filter in the pipeline.
+  size_t index = 0;
+  if (pDecoders->GetByteStringAt(0) == "Crypt") {
+    ++index;
   }
 
   // TODO(thestig): Consolidate all the places that use these filter names.
   static const char kValidDecoders[][16] = {
       "FlateDecode",    "Fl",  "LZWDecode",       "LZW", "ASCII85Decode", "A85",
       "ASCIIHexDecode", "AHx", "RunLengthDecode", "RL"};
-  for (size_t i = 0; i < count - 1; ++i) {
-    if (!pdfium::Contains(kValidDecoders, pDecoders->GetByteStringAt(i))) {
+  for (; index < count; ++index) {
+    const ByteString decoder = pDecoders->GetByteStringAt(index);
+    if (decoder == "Crypt") {
+      return false;
+    }
+    if (index < count - 1 && !pdfium::Contains(kValidDecoders, decoder)) {
       return false;
     }
   }
