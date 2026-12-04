@@ -563,7 +563,10 @@ FPDF_StructElement_GetMarkedContentIdAtIndex(FPDF_STRUCTELEMENT struct_element,
     if (index < 0 || static_cast<size_t>(index) >= array->size()) {
       return -1;
     }
-    RetainPtr<const CPDF_Object> array_elem = array->GetObjectAt(index);
+    RetainPtr<const CPDF_Object> array_elem = array->GetDirectObjectAt(index);
+    if (!array_elem) {
+      return -1;
+    }
     if (array_elem->IsNumber()) {
       return array_elem->GetInteger();
     }

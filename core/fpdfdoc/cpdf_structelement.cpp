@@ -86,7 +86,7 @@ RetainPtr<const CPDF_Object> CPDF_StructElement::GetA() const {
 }
 
 RetainPtr<const CPDF_Object> CPDF_StructElement::GetK() const {
-  return dict_->GetObjectFor("K");
+  return dict_->GetDirectObjectFor("K");
 }
 
 size_t CPDF_StructElement::CountKids() const {
