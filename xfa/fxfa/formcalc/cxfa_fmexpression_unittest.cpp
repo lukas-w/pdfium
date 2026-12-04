@@ -8,9 +8,11 @@
 
 #include "core/fxcrt/fx_string.h"
 #include "core/fxcrt/widetext_buffer.h"
+#include "fxjs/gc/containers.h"
 #include "testing/fxgc_unittest.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "v8/include/cppgc/heap.h"
+#include "v8/include/cppgc/persistent.h"
 #include "xfa/fxfa/formcalc/cxfa_fmlexer.h"
 #include "xfa/fxfa/formcalc/cxfa_fmtojavascriptdepth.h"
 
@@ -198,11 +200,14 @@ TEST_F(FMExpressionTest, DoExpression) {
   CXFA_FMToJavaScriptDepth::Reset();
   WideTextBuffer accumulator;
 
-  std::vector<cppgc::Member<CXFA_FMExpression>> expressions;
-  expressions.push_back(cppgc::MakeGarbageCollected<CXFA_FMBreakExpression>(
-      heap()->GetAllocationHandle()));
+  cppgc::Persistent<GCedVector<CXFA_FMExpression>> expressions =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_FMExpression>>(
+          heap()->GetAllocationHandle());
+  expressions->storage.push_back(
+      cppgc::MakeGarbageCollected<CXFA_FMBreakExpression>(
+          heap()->GetAllocationHandle()));
   auto* block = cppgc::MakeGarbageCollected<CXFA_FMBlockExpression>(
-      heap()->GetAllocationHandle(), std::move(expressions));
+      heap()->GetAllocationHandle(), expressions.Get());
   auto* expr = cppgc::MakeGarbageCollected<CXFA_FMDoExpression>(
       heap()->GetAllocationHandle(), block);
 

@@ -12,6 +12,7 @@
 
 #include "core/fxcrt/widestring.h"
 #include "core/fxcrt/widetext_buffer.h"
+#include "fxjs/gc/containers.h"
 #include "fxjs/gc/heap.h"
 #include "v8/include/cppgc/garbage-collected.h"
 #include "v8/include/cppgc/member.h"
@@ -417,10 +418,9 @@ class CXFA_FMFunctionDefinition final : public CXFA_FMExpression {
   bool ToJavaScript(WideTextBuffer* js, ReturnType type) const override;
 
  private:
-  CXFA_FMFunctionDefinition(
-      WideString wsName,
-      std::vector<WideString>&& arguments,
-      std::vector<cppgc::Member<CXFA_FMExpression>>&& expressions);
+  CXFA_FMFunctionDefinition(WideString wsName,
+                            std::vector<WideString>&& arguments,
+                            GCedVector<CXFA_FMExpression>* expressions);
 
   const WideString name_;
   std::vector<WideString> const arguments_;
@@ -465,8 +465,8 @@ class CXFA_FMBlockExpression final : public CXFA_FMExpression {
   bool ToJavaScript(WideTextBuffer* js, ReturnType type) const override;
 
  private:
-  CXFA_FMBlockExpression(
-      std::vector<cppgc::Member<CXFA_FMExpression>>&& pExpressionList);
+  explicit CXFA_FMBlockExpression(
+      GCedVector<CXFA_FMExpression>* expression_list);
 
   std::vector<cppgc::Member<CXFA_FMExpression>> const expression_list_;
 };
@@ -597,8 +597,7 @@ class CXFA_FMAST : public cppgc::GarbageCollected<CXFA_FMAST> {
   std::optional<WideTextBuffer> ToJavaScript() const;
 
  private:
-  explicit CXFA_FMAST(
-      std::vector<cppgc::Member<CXFA_FMExpression>> expressions);
+  explicit CXFA_FMAST(GCedVector<CXFA_FMExpression>* expressions);
 
   std::vector<cppgc::Member<CXFA_FMExpression>> const expressions_;
 };

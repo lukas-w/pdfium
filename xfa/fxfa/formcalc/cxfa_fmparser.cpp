@@ -42,7 +42,7 @@ CXFA_FMAST* CXFA_FMParser::Parse() {
   }
 
   return cppgc::MakeGarbageCollected<CXFA_FMAST>(heap_->GetAllocationHandle(),
-                                                 std::move(expressions));
+                                                 expressions.Get());
 }
 
 bool CXFA_FMParser::NextToken() {
@@ -73,14 +73,16 @@ bool CXFA_FMParser::IncrementParseDepthAndCheck() {
   return ++parse_depth_ < max_parse_depth_;
 }
 
-std::vector<cppgc::Member<CXFA_FMExpression>>
+cppgc::Persistent<GCedVector<CXFA_FMExpression>>
 CXFA_FMParser::ParseExpressionList() {
   AutoRestorer<unsigned long> restorer(&parse_depth_);
   if (HasError() || !IncrementParseDepthAndCheck()) {
-    return std::vector<cppgc::Member<CXFA_FMExpression>>();
+    return nullptr;
   }
 
-  std::vector<cppgc::Member<CXFA_FMExpression>> expressions;
+  cppgc::Persistent<GCedVector<CXFA_FMExpression>> expressions =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_FMExpression>>(
+          heap_->GetAllocationHandle());
   while (!HasError()) {
     if (token_.GetType() == TOKeof || token_.GetType() == TOKendfunc ||
         token_.GetType() == TOKendif || token_.GetType() == TOKelseif ||
@@ -94,13 +96,13 @@ CXFA_FMParser::ParseExpressionList() {
         token_.GetType() == TOKfunc ? ParseFunction() : ParseExpression();
     if (!expr) {
       error_ = true;
-      return std::vector<cppgc::Member<CXFA_FMExpression>>();
+      return nullptr;
     }
-    if (expressions.size() >= kMaxExpressionListSize) {
+    if (expressions->storage.size() >= kMaxExpressionListSize) {
       error_ = true;
-      return std::vector<cppgc::Member<CXFA_FMExpression>>();
+      return nullptr;
     }
-    expressions.push_back(expr);
+    expressions->storage.push_back(expr);
   }
   return expressions;
 }
@@ -160,7 +162,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseFunction() {
     return nullptr;
   }
 
-  std::vector<cppgc::Member<CXFA_FMExpression>> expressions;
+  cppgc::Persistent<GCedVector<CXFA_FMExpression>> expressions;
   if (token_.GetType() != TOKendfunc) {
     expressions = ParseExpressionList();
   }
@@ -171,7 +173,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseFunction() {
 
   return cppgc::MakeGarbageCollected<CXFA_FMFunctionDefinition>(
       heap_->GetAllocationHandle(), std::move(ident), std::move(arguments),
-      std::move(expressions));
+      expressions.Get());
 }
 
 // Expression := IfExpression | WhileExpression | ForExpression |
@@ -1044,7 +1046,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseIfExpression() {
   }
 
   auto* pIfExpressions = cppgc::MakeGarbageCollected<CXFA_FMBlockExpression>(
-      heap_->GetAllocationHandle(), ParseExpressionList());
+      heap_->GetAllocationHandle(), ParseExpressionList().Get());
 
   std::vector<cppgc::Member<CXFA_FMIfExpression>> pElseIfExpressions;
   while (token_.GetType() == TOKelseif) {
@@ -1065,7 +1067,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseIfExpression() {
         cppgc::MakeGarbageCollected<CXFA_FMIfExpression>(
             heap_->GetAllocationHandle(), elseIfCondition,
             cppgc::MakeGarbageCollected<CXFA_FMBlockExpression>(
-                heap_->GetAllocationHandle(), std::move(elseIfExprs)),
+                heap_->GetAllocationHandle(), elseIfExprs.Get()),
             std::vector<cppgc::Member<CXFA_FMIfExpression>>(), nullptr));
   }
 
@@ -1076,7 +1078,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseIfExpression() {
     }
 
     pElseExpression = cppgc::MakeGarbageCollected<CXFA_FMBlockExpression>(
-        heap_->GetAllocationHandle(), ParseExpressionList());
+        heap_->GetAllocationHandle(), ParseExpressionList().Get());
   }
   if (!CheckThenNext(TOKendif)) {
     return nullptr;
@@ -1110,7 +1112,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseWhileExpression() {
   return cppgc::MakeGarbageCollected<CXFA_FMWhileExpression>(
       heap_->GetAllocationHandle(), pCondition,
       cppgc::MakeGarbageCollected<CXFA_FMBlockExpression>(
-          heap_->GetAllocationHandle(), std::move(exprs)));
+          heap_->GetAllocationHandle(), exprs.Get()));
 }
 
 // For := 'for' Assignment 'upto' Accessor ('step' SimpleExpression)?
@@ -1183,7 +1185,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseForExpression() {
       heap_->GetAllocationHandle(), wsVariant, pAssignment, pAccessor,
       iDirection, pStep,
       cppgc::MakeGarbageCollected<CXFA_FMBlockExpression>(
-          heap_->GetAllocationHandle(), std::move(exprs)));
+          heap_->GetAllocationHandle(), exprs.Get()));
 }
 
 // Foreach := 'foreach' Identifier 'in' '(' ArgumentList ')'
@@ -1241,7 +1243,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseForeachExpression() {
       heap_->GetAllocationHandle(), std::move(wsIdentifier),
       std::move(pArgumentList),
       cppgc::MakeGarbageCollected<CXFA_FMBlockExpression>(
-          heap_->GetAllocationHandle(), std::move(exprs)));
+          heap_->GetAllocationHandle(), exprs.Get()));
 }
 
 // Block := 'do' ExpressionList 'end'
@@ -1266,7 +1268,7 @@ CXFA_FMExpression* CXFA_FMParser::ParseDoExpression() {
   return cppgc::MakeGarbageCollected<CXFA_FMDoExpression>(
       heap_->GetAllocationHandle(),
       cppgc::MakeGarbageCollected<CXFA_FMBlockExpression>(
-          heap_->GetAllocationHandle(), std::move(exprs)));
+          heap_->GetAllocationHandle(), exprs.Get()));
 }
 
 bool CXFA_FMParser::HasError() const {

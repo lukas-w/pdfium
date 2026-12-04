@@ -12,9 +12,11 @@
 
 #include "core/fxcrt/unowned_ptr.h"
 #include "core/fxcrt/unowned_ptr_exclusion.h"
+#include "fxjs/gc/containers.h"
 #include "fxjs/gc/heap.h"
 #include "v8/include/cppgc/macros.h"
 #include "v8/include/cppgc/member.h"
+#include "v8/include/cppgc/persistent.h"
 #include "xfa/fxfa/formcalc/cxfa_fmexpression.h"
 #include "xfa/fxfa/formcalc/cxfa_fmlexer.h"
 
@@ -38,7 +40,7 @@ class CXFA_FMParser {
   bool CheckThenNext(XFA_FM_TOKEN op);
   bool IncrementParseDepthAndCheck();
 
-  std::vector<cppgc::Member<CXFA_FMExpression>> ParseExpressionList();
+  cppgc::Persistent<GCedVector<CXFA_FMExpression>> ParseExpressionList();
   CXFA_FMExpression* ParseFunction();
   CXFA_FMExpression* ParseExpression();
   CXFA_FMExpression* ParseDeclarationExpression();
