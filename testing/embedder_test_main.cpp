@@ -2,10 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "build/build_config.h"
 #include "testing/embedder_test_environment.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "testing/preload.h"
 
 #ifdef PDF_ENABLE_V8
 #include "testing/v8_test_environment.h"
@@ -26,6 +26,8 @@ int main(int argc, char** argv) {
 #if defined(PDF_USE_PARTITION_ALLOC)
   pdfium::ConfigurePartitionAllocShimPartitionForTest();
 #endif
+
+  pdfium::PreloadSymbols();
 
 #ifdef PDF_ENABLE_V8
   // The env will be deleted by gtest.

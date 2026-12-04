@@ -19,6 +19,8 @@ source_set("test_support") {
     "fx_string_testhelpers.h",
     "invalid_seekable_read_stream.cpp",
     "invalid_seekable_read_stream.h",
+    "preload.cpp",
+    "preload.h",
     "pseudo_retainable.h",
     "scoped_set_tz.cpp",
     "scoped_set_tz.h",
