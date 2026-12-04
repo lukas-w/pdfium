@@ -630,7 +630,7 @@ void ReorderDataNodes(const NodeSet& sSet1,
   }
 }
 
-float GetEdgeThickness(const std::vector<CXFA_Stroke*>& strokes,
+float GetEdgeThickness(pdfium::span<CXFA_Stroke* const> strokes,
                        bool b3DStyle,
                        int32_t nIndex) {
   float fThickness = 0.0f;
@@ -3209,7 +3209,7 @@ CFX_RectF CXFA_Node::GetUIMargin() {
     auto [iType, bVisible, fThickness] = border->Get3DStyle();
     if (!left.has_value() || !top.has_value() || !right.has_value() ||
         !bottom.has_value()) {
-      std::vector<CXFA_Stroke*> strokes = border->GetStrokes();
+      std::array<CXFA_Stroke*, 8> strokes = border->GetStrokes();
       if (!top.has_value()) {
         top = GetEdgeThickness(strokes, bVisible, 0);
       }

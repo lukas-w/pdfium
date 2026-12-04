@@ -29,11 +29,7 @@
 namespace {
 
 std::pair<XFA_AttributeValue, CXFA_Stroke*> Style3D(
-    const std::vector<CXFA_Stroke*>& strokes) {
-  if (strokes.empty()) {
-    return {XFA_AttributeValue::Unknown, nullptr};
-  }
-
+    pdfium::span<CXFA_Stroke* const, 8> strokes) {
   CXFA_Stroke* stroke = strokes[0];
   for (size_t i = 1; i < strokes.size(); i++) {
     CXFA_Stroke* find = strokes[i];
@@ -106,7 +102,7 @@ CXFA_Edge* CXFA_Box::GetEdgeIfExists(size_t nIndex) {
       pdfium::checked_cast<int32_t>(nIndex), XFA_Element::Edge);
 }
 
-std::vector<CXFA_Stroke*> CXFA_Box::GetStrokes() {
+std::array<CXFA_Stroke*, 8> CXFA_Box::GetStrokes() {
   return GetStrokesInternal(false);
 }
 
@@ -131,7 +127,7 @@ std::tuple<XFA_AttributeValue, bool, float> CXFA_Box::Get3DStyle() {
     return {XFA_AttributeValue::Unknown, false, 0.0f};
   }
 
-  std::vector<CXFA_Stroke*> strokes = GetStrokesInternal(true);
+  std::array<CXFA_Stroke*, 8> strokes = GetStrokesInternal(true);
   auto [iType, stroke] = Style3D(strokes);
   if (iType == XFA_AttributeValue::Unknown) {
     return {XFA_AttributeValue::Unknown, false, 0.0f};
@@ -140,9 +136,8 @@ std::tuple<XFA_AttributeValue, bool, float> CXFA_Box::Get3DStyle() {
   return {iType, stroke->IsVisible(), stroke->GetThickness()};
 }
 
-std::vector<CXFA_Stroke*> CXFA_Box::GetStrokesInternal(bool bNull) {
-  std::vector<CXFA_Stroke*> strokes;
-  strokes.resize(8);
+std::array<CXFA_Stroke*, 8> CXFA_Box::GetStrokesInternal(bool bNull) {
+  std::array<CXFA_Stroke*, 8> strokes = {};
 
   for (int32_t i = 0, j = 0; i < 4; i++) {
     CXFA_Corner* corner;
@@ -202,9 +197,11 @@ void CXFA_Box::Draw(CFGAS_GEGraphics* pGS,
       eType != XFA_Element::Rectangle) {
     return;
   }
-  std::vector<CXFA_Stroke*> strokes;
+  std::array<CXFA_Stroke*, 8> strokes_array = {};
+  pdfium::span<CXFA_Stroke* const> strokes;
   if (!forceRound && eType != XFA_Element::Arc) {
-    strokes = GetStrokes();
+    strokes_array = GetStrokes();
+    strokes = strokes_array;
   }
 
   DrawFill(strokes, pGS, rtWidget, matrix, forceRound);
@@ -218,7 +215,7 @@ void CXFA_Box::Draw(CFGAS_GEGraphics* pGS,
   }
 }
 
-void CXFA_Box::DrawFill(const std::vector<CXFA_Stroke*>& strokes,
+void CXFA_Box::DrawFill(pdfium::span<CXFA_Stroke* const> strokes,
                         CFGAS_GEGraphics* pGS,
                         CFX_RectF rtWidget,
                         const CFX_Matrix& matrix,

@@ -7,10 +7,11 @@
 #ifndef XFA_FXFA_PARSER_CXFA_BOX_H_
 #define XFA_FXFA_PARSER_CXFA_BOX_H_
 
+#include <array>
 #include <tuple>
-#include <vector>
 
 #include "core/fxcrt/fx_coordinates.h"
+#include "core/fxcrt/span.h"
 #include "xfa/fgas/graphics/cfgas_gepath.h"
 #include "xfa/fxfa/parser/cxfa_node.h"
 
@@ -31,7 +32,7 @@ class CXFA_Box : public CXFA_Node {
   CXFA_Edge* GetEdgeIfExists(size_t nIndex);
   CXFA_Fill* GetOrCreateFillIfPossible();
 
-  std::vector<CXFA_Stroke*> GetStrokes();
+  std::array<CXFA_Stroke*, 8> GetStrokes();
 
   void Draw(CFGAS_GEGraphics* pGS,
             const CFX_RectF& rtWidget,
@@ -55,8 +56,8 @@ class CXFA_Box : public CXFA_Node {
   std::optional<int32_t> GetStartAngle();
   std::optional<int32_t> GetSweepAngle();
 
-  std::vector<CXFA_Stroke*> GetStrokesInternal(bool bNull);
-  void DrawFill(const std::vector<CXFA_Stroke*>& strokes,
+  std::array<CXFA_Stroke*, 8> GetStrokesInternal(bool bNull);
+  void DrawFill(pdfium::span<CXFA_Stroke* const> strokes,
                 CFGAS_GEGraphics* pGS,
                 CFX_RectF rtWidget,
                 const CFX_Matrix& matrix,

@@ -7,8 +7,7 @@
 #ifndef XFA_FXFA_PARSER_CXFA_RECTANGLE_H_
 #define XFA_FXFA_PARSER_CXFA_RECTANGLE_H_
 
-#include <vector>
-
+#include "core/fxcrt/span.h"
 #include "xfa/fgas/graphics/cfgas_gepath.h"
 #include "xfa/fxfa/parser/cxfa_box.h"
 
@@ -19,10 +18,10 @@ class CXFA_Rectangle : public CXFA_Box {
   CONSTRUCT_VIA_MAKE_GARBAGE_COLLECTED;
   ~CXFA_Rectangle() override;
 
-  void GetFillPath(const std::vector<CXFA_Stroke*>& strokes,
+  void GetFillPath(pdfium::span<CXFA_Stroke* const> strokes,
                    const CFX_RectF& rtWidget,
                    CFGAS_GEPath* fillPath);
-  void Draw(const std::vector<CXFA_Stroke*>& strokes,
+  void Draw(pdfium::span<CXFA_Stroke* const> strokes,
             CFGAS_GEGraphics* pGS,
             CFX_RectF rtWidget,
             const CFX_Matrix& matrix);
@@ -38,7 +37,7 @@ class CXFA_Rectangle : public CXFA_Box {
                  pdfium::span<const AttributeData> attributes,
                  CJX_Object* js_node);
 
-  void Stroke(const std::vector<CXFA_Stroke*>& strokes,
+  void Stroke(pdfium::span<CXFA_Stroke* const> strokes,
               CFGAS_GEGraphics* pGS,
               CFX_RectF rtWidget,
               const CFX_Matrix& matrix);
@@ -64,7 +63,7 @@ class CXFA_Rectangle : public CXFA_Box {
                   const CFX_Matrix& matrix,
                   FX_ARGB argbTopLeft,
                   FX_ARGB argbBottomRight);
-  void GetPath(const std::vector<CXFA_Stroke*>& strokes,
+  void GetPath(pdfium::span<CXFA_Stroke* const> strokes,
                CFX_RectF rtWidget,
                CFGAS_GEPath& path,
                int32_t nIndex,
