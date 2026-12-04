@@ -630,7 +630,7 @@ void ReorderDataNodes(const NodeSet& sSet1,
   }
 }
 
-float GetEdgeThickness(pdfium::span<CXFA_Stroke* const> strokes,
+float GetEdgeThickness(pdfium::span<CXFA_Stroke* const, 8> strokes,
                        bool b3DStyle,
                        int32_t nIndex) {
   float fThickness = 0.0f;

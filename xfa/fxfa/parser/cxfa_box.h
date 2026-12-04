@@ -57,7 +57,7 @@ class CXFA_Box : public CXFA_Node {
   std::optional<int32_t> GetSweepAngle();
 
   std::array<CXFA_Stroke*, 8> GetStrokesInternal(bool bNull);
-  void DrawFill(pdfium::span<CXFA_Stroke* const> strokes,
+  void DrawFill(pdfium::span<CXFA_Stroke* const, 8> strokes,
                 CFGAS_GEGraphics* pGS,
                 CFX_RectF rtWidget,
                 const CFX_Matrix& matrix,

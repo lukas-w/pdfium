@@ -74,7 +74,7 @@ CXFA_Rectangle::CXFA_Rectangle(CXFA_Document* doc,
 
 CXFA_Rectangle::~CXFA_Rectangle() = default;
 
-void CXFA_Rectangle::GetFillPath(pdfium::span<CXFA_Stroke* const> strokes,
+void CXFA_Rectangle::GetFillPath(pdfium::span<CXFA_Stroke* const, 8> strokes,
                                  const CFX_RectF& rtWidget,
                                  CFGAS_GEPath* fillPath) {
   bool bSameStyles = true;
@@ -227,7 +227,7 @@ void CXFA_Rectangle::GetFillPath(pdfium::span<CXFA_Stroke* const> strokes,
   }
 }
 
-void CXFA_Rectangle::Draw(pdfium::span<CXFA_Stroke* const> strokes,
+void CXFA_Rectangle::Draw(pdfium::span<CXFA_Stroke* const, 8> strokes,
                           CFGAS_GEGraphics* pGS,
                           CFX_RectF rtWidget,
                           const CFX_Matrix& matrix) {
@@ -284,7 +284,7 @@ void CXFA_Rectangle::Draw(pdfium::span<CXFA_Stroke* const> strokes,
   Stroke(strokes, pGS, rtWidget, matrix);
 }
 
-void CXFA_Rectangle::Stroke(pdfium::span<CXFA_Stroke* const> strokes,
+void CXFA_Rectangle::Stroke(pdfium::span<CXFA_Stroke* const, 8> strokes,
                             CFGAS_GEGraphics* pGS,
                             CFX_RectF rtWidget,
                             const CFX_Matrix& matrix) {
@@ -471,7 +471,7 @@ void CXFA_Rectangle::StrokeEmbossed(CFGAS_GEGraphics* pGS,
   StrokeRect(pGS, rtInner, fHalfWidth, matrix, 0xFF000000, 0xFF808080);
 }
 
-void CXFA_Rectangle::GetPath(pdfium::span<CXFA_Stroke* const> strokes,
+void CXFA_Rectangle::GetPath(pdfium::span<CXFA_Stroke* const, 8> strokes,
                              CFX_RectF rtWidget,
                              CFGAS_GEPath& path,
                              int32_t nIndex,

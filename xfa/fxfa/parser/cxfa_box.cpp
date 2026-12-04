@@ -197,11 +197,9 @@ void CXFA_Box::Draw(CFGAS_GEGraphics* pGS,
       eType != XFA_Element::Rectangle) {
     return;
   }
-  std::array<CXFA_Stroke*, 8> strokes_array = {};
-  pdfium::span<CXFA_Stroke* const> strokes;
+  std::array<CXFA_Stroke*, 8> strokes = {};
   if (!forceRound && eType != XFA_Element::Arc) {
-    strokes_array = GetStrokes();
-    strokes = strokes_array;
+    strokes = GetStrokes();
   }
 
   DrawFill(strokes, pGS, rtWidget, matrix, forceRound);
@@ -215,7 +213,7 @@ void CXFA_Box::Draw(CFGAS_GEGraphics* pGS,
   }
 }
 
-void CXFA_Box::DrawFill(pdfium::span<CXFA_Stroke* const> strokes,
+void CXFA_Box::DrawFill(pdfium::span<CXFA_Stroke* const, 8> strokes,
                         CFGAS_GEGraphics* pGS,
                         CFX_RectF rtWidget,
                         const CFX_Matrix& matrix,
