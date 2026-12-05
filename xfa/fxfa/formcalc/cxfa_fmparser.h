@@ -7,15 +7,11 @@
 #ifndef XFA_FXFA_FORMCALC_CXFA_FMPARSER_H_
 #define XFA_FXFA_FORMCALC_CXFA_FMPARSER_H_
 
-#include <optional>
-#include <vector>
-
 #include "core/fxcrt/unowned_ptr.h"
 #include "core/fxcrt/unowned_ptr_exclusion.h"
 #include "fxjs/gc/containers.h"
 #include "fxjs/gc/heap.h"
 #include "v8/include/cppgc/macros.h"
-#include "v8/include/cppgc/member.h"
 #include "v8/include/cppgc/persistent.h"
 #include "xfa/fxfa/formcalc/cxfa_fmexpression.h"
 #include "xfa/fxfa/formcalc/cxfa_fmlexer.h"
@@ -63,8 +59,7 @@ class CXFA_FMParser {
   CXFA_FMSimpleExpression* ParsePostExpression(CXFA_FMSimpleExpression* e);
   CXFA_FMSimpleExpression* ParseIndexExpression();
   CXFA_FMSimpleExpression* ParseLiteral();
-  std::optional<std::vector<cppgc::Member<CXFA_FMSimpleExpression>>>
-  ParseArgumentList();
+  cppgc::Persistent<GCedVector<CXFA_FMSimpleExpression>> ParseArgumentList();
 
   UnownedPtr<FXGC_Heap> const heap_;
   UNOWNED_PTR_EXCLUSION CXFA_FMLexer* const lexer_;  // Stack allocated.

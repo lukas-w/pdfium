@@ -329,10 +329,9 @@ class CXFA_FMCallExpression final : public CXFA_FMSimpleExpression {
   uint32_t IsMethodWithObjParam(const WideString& methodName) const;
 
  private:
-  CXFA_FMCallExpression(
-      CXFA_FMSimpleExpression* pExp,
-      std::vector<cppgc::Member<CXFA_FMSimpleExpression>>&& pArguments,
-      bool bIsSomMethod);
+  CXFA_FMCallExpression(CXFA_FMSimpleExpression* pExp,
+                        GCedVector<CXFA_FMSimpleExpression>* pArguments,
+                        bool bIsSomMethod);
 
   cppgc::Member<CXFA_FMSimpleExpression> exp_;
   std::vector<cppgc::Member<CXFA_FMSimpleExpression>> arguments_;
@@ -494,11 +493,10 @@ class CXFA_FMIfExpression final : public CXFA_FMExpression {
   bool ToJavaScript(WideTextBuffer* js, ReturnType type) const override;
 
  private:
-  CXFA_FMIfExpression(
-      CXFA_FMSimpleExpression* pExpression,
-      CXFA_FMExpression* pIfExpression,
-      std::vector<cppgc::Member<CXFA_FMIfExpression>>&& pElseIfExpressions,
-      CXFA_FMExpression* pElseExpression);
+  CXFA_FMIfExpression(CXFA_FMSimpleExpression* pExpression,
+                      CXFA_FMExpression* pIfExpression,
+                      GCedVector<CXFA_FMIfExpression>* pElseIfExpressions,
+                      CXFA_FMExpression* pElseExpression);
 
   cppgc::Member<CXFA_FMSimpleExpression> const expression_;
   cppgc::Member<CXFA_FMExpression> const if_expression_;
@@ -578,10 +576,9 @@ class CXFA_FMForeachExpression final : public CXFA_FMExpression {
 
  private:
   // Takes ownership of |pAccessors|.
-  CXFA_FMForeachExpression(
-      WideString wsIdentifier,
-      std::vector<cppgc::Member<CXFA_FMSimpleExpression>>&& pAccessors,
-      CXFA_FMExpression* pList);
+  CXFA_FMForeachExpression(WideString wsIdentifier,
+                           GCedVector<CXFA_FMSimpleExpression>* pAccessors,
+                           CXFA_FMExpression* pList);
 
   const WideString identifier_;
   std::vector<cppgc::Member<CXFA_FMSimpleExpression>> const accessors_;

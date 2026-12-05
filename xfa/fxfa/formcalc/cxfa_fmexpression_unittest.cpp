@@ -25,14 +25,16 @@ TEST_F(FMCallExpressionTest, MoreThan32Arguments) {
   auto* exp = cppgc::MakeGarbageCollected<CXFA_FMIdentifierExpression>(
       heap()->GetAllocationHandle(), L"sign");
 
-  std::vector<cppgc::Member<CXFA_FMSimpleExpression>> args;
+  cppgc::Persistent<GCedVector<CXFA_FMSimpleExpression>> args =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_FMSimpleExpression>>(
+          heap()->GetAllocationHandle());
   for (size_t i = 0; i < 50; i++) {
-    args.push_back(cppgc::MakeGarbageCollected<CXFA_FMNullExpression>(
+    args->storage.push_back(cppgc::MakeGarbageCollected<CXFA_FMNullExpression>(
         heap()->GetAllocationHandle()));
   }
   CXFA_FMToJavaScriptDepth::Reset();
   auto* callExp = cppgc::MakeGarbageCollected<CXFA_FMCallExpression>(
-      heap()->GetAllocationHandle(), exp, std::move(args), true);
+      heap()->GetAllocationHandle(), exp, args.Get(), true);
 
   WideTextBuffer js;
   EXPECT_TRUE(callExp->ToJavaScript(

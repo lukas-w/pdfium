@@ -424,11 +424,11 @@ CXFA_FMNotExpression::~CXFA_FMNotExpression() = default;
 
 CXFA_FMCallExpression::CXFA_FMCallExpression(
     CXFA_FMSimpleExpression* pExp,
-    std::vector<cppgc::Member<CXFA_FMSimpleExpression>>&& pArguments,
+    GCedVector<CXFA_FMSimpleExpression>* pArguments,
     bool bIsSomMethod)
     : CXFA_FMSimpleExpression(TOKcall),
       exp_(pExp),
-      arguments_(std::move(pArguments)),
+      arguments_(std::move(pArguments->storage)),
       is_som_method_(bIsSomMethod) {}
 
 CXFA_FMCallExpression::~CXFA_FMCallExpression() = default;
@@ -1016,11 +1016,11 @@ bool CXFA_FMDoExpression::ToJavaScript(WideTextBuffer* js,
 CXFA_FMIfExpression::CXFA_FMIfExpression(
     CXFA_FMSimpleExpression* pExpression,
     CXFA_FMExpression* pIfExpression,
-    std::vector<cppgc::Member<CXFA_FMIfExpression>>&& pElseIfExpressions,
+    GCedVector<CXFA_FMIfExpression>* pElseIfExpressions,
     CXFA_FMExpression* pElseExpression)
     : expression_(pExpression),
       if_expression_(pIfExpression),
-      else_if_expressions_(std::move(pElseIfExpressions)),
+      else_if_expressions_(std::move(pElseIfExpressions->storage)),
       else_expression_(pElseExpression) {
   DCHECK(expression_);
 }
@@ -1229,10 +1229,10 @@ bool CXFA_FMForExpression::ToJavaScript(WideTextBuffer* js,
 
 CXFA_FMForeachExpression::CXFA_FMForeachExpression(
     WideString wsIdentifier,
-    std::vector<cppgc::Member<CXFA_FMSimpleExpression>>&& pAccessors,
+    GCedVector<CXFA_FMSimpleExpression>* pAccessors,
     CXFA_FMExpression* pList)
     : identifier_(std::move(wsIdentifier)),
-      accessors_(std::move(pAccessors)),
+      accessors_(std::move(pAccessors->storage)),
       list_(pList) {}
 
 CXFA_FMForeachExpression::~CXFA_FMForeachExpression() = default;
