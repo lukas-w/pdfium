@@ -4,10 +4,16 @@
 
 #include "core/fxge/cfx_face.h"
 
+#include <stdint.h>
+
+#include <array>
+#include <limits>
 #include <memory>
 #include <vector>
 
 #include "core/fxcrt/cfx_read_only_span_stream.h"
+#include "core/fxcrt/fx_coordinates.h"
+#include "core/fxcrt/retain_ptr.h"
 #include "core/fxge/cfx_gemodule.h"
 #include "core/fxge/cfx_glyphbitmap.h"
 #include "core/fxge/cfx_path.h"
@@ -91,3 +97,41 @@ TEST(CFXFaceTest, CloseContoursPointLimit) {
 }
 #endif  // defined(PDF_ENABLE_FREETYPE)
 #endif  // defined(PDF_ENABLE_FONTATIONS)
+
+TEST(CFXFaceTest, RenderGlyphOverflowingMatrix) {
+  auto stream =
+      pdfium::MakeRetain<CFX_ReadOnlySpanStream>(kFoxitSansMMFontData);
+  RetainPtr<CFX_Face> face = CFX_Face::New(nullptr, stream, 0);
+  ASSERT_TRUE(face);
+
+  ASSERT_TRUE(face->SelectCharMap(fxge::FontEncoding::kAdobeCustom));
+  int gid_x = face->GetCharIndex(120);
+  ASSERT_GT(gid_x, 0);
+  const uint32_t glyph_index = static_cast<uint32_t>(gid_x);
+
+  const std::array<CFX_Matrix, 5> overflow_matrices = {
+      CFX_Matrix(12.0f, 0.0f, 0.0f, 2.1e27f, 0.0f, 0.0f),
+      CFX_Matrix(2097152.0f, 0.0f, 0.0f, 12.0f, 0.0f, 0.0f),
+      CFX_Matrix(12.0f, 0.0f, 0.0f, -2097152.25f, 0.0f, 0.0f),
+      CFX_Matrix(12.0f, 0.0f, 0.0f, std::numeric_limits<float>::infinity(),
+                 0.0f, 0.0f),
+      CFX_Matrix(12.0f, 0.0f, 0.0f, std::numeric_limits<float>::quiet_NaN(),
+                 0.0f, 0.0f),
+  };
+  for (const CFX_Matrix& matrix : overflow_matrices) {
+    EXPECT_FALSE(face->RenderGlyph(glyph_index, /*is_cid_font=*/false,
+                                   /*is_vertical=*/false, matrix,
+                                   /*dest_width=*/0,
+                                   FontAntiAliasingMode::kNormal,
+                                   /*subst_font=*/nullptr));
+  }
+
+  CFX_SubstFont subst_font;
+  subst_font.SetItalicAngle(-30);
+  constexpr CFX_Matrix kSkewOverflow(2000000.0f, 0.0f, 1500000.0f, 12.0f, 0.0f,
+                                     0.0f);
+  EXPECT_FALSE(face->RenderGlyph(glyph_index, /*is_cid_font=*/false,
+                                 /*is_vertical=*/false, kSkewOverflow,
+                                 /*dest_width=*/0,
+                                 FontAntiAliasingMode::kNormal, &subst_font));
+}
