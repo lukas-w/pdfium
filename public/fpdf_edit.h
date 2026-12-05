@@ -1237,7 +1237,10 @@ FPDF_EXPORT int FPDF_CALLCONV FPDFPath_CountSegments(FPDF_PAGEOBJECT path);
 //   path  - handle to a path.
 //   index - the index of a segment.
 //
-// Returns the handle to the segment, or NULL on faiure.
+// Returns the handle to the segment, or NULL on failure. The caller does not
+// own the returned handle. It remains valid as long as |path| remains valid and
+// unmodified. For example, calling FPDFPageObj_Destroy() on |path| or
+// FPDF_ClosePage() on the page containing |path| invalidates the handle.
 FPDF_EXPORT FPDF_PATHSEGMENT FPDF_CALLCONV
 FPDFPath_GetPathSegment(FPDF_PAGEOBJECT path, int index);
 
