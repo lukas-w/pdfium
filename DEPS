@@ -256,7 +256,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling tools_memory
   # and whatever else without interference from each other.
-  'tools_memory_revision': 'db1b13009b4ae8a321f7055bcce8e7267ef74729',
+  'tools_memory_revision': '4b2cb06cf192075250397b7c2855a280ecfeb8c9',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling tools_rust
   # and whatever else without interference from each other.
