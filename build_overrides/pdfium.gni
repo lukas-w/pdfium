@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import("//build/config/rust.gni")
+
 # This file contains PDFium-related build overrides.
 
 # Build PDFium either using a bundled FreeType library, or using the FreeType
@@ -52,5 +54,5 @@ pdf_enable_rust_jpeg_override = false
 
 # Build PDFium with Rust-based PNG decoder and encoder.
 # If enabled, it ensures that PDFium doesn't depend on `libpng`.
-# Note that `pdf_enable_rust_png` requires Skia and Rust support.
-pdf_enable_rust_png_override = false
+# Note that `pdf_enable_rust_png` requires Rust support.
+pdf_enable_rust_png_override = enable_rust
