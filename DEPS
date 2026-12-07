@@ -52,11 +52,11 @@ vars = {
 
   # Fetch the rust toolchain.
   #
-  # Use a custom_vars section to enable it:
+  # Use a custom_vars section to disable it:
   # "custom_vars": {
-  #   "checkout_rust": True,
+  #   "checkout_rust": False,
   # }
-  'checkout_rust': False,
+  'checkout_rust': True,
 
   'checkout_skia': 'checkout_configuration != "minimal"',
 
