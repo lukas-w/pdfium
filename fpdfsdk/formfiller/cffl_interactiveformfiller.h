@@ -163,7 +163,7 @@ class CFFL_InteractiveFormFiller final : public IPWL_FillerNotify {
   bool IsIndexSelected(ObservedPtr<CPDFSDK_Widget>& pWidget, int index);
 
   void UpdateFormFieldTextDirection(
-      CPDFSDK_Widget* widget,
+      ObservedPtr<CPDFSDK_Widget>& widget,
       CFX_BidiResolver::ParagraphDirection direction);
 
  private:

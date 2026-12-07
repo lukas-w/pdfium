@@ -2736,10 +2736,16 @@ CJS_Result CJS_Field::setFocus(CJS_Runtime* pRuntime,
     if (!pPage) {
       return CJS_Result::Failure(JSMessage::kBadObjectError);
     }
-    CPDFSDK_PageView* pCurPageView = form_fill_env_->GetOrCreatePageView(pPage);
+    ObservedPtr<CPDFSDK_PageView> pCurPageView(
+        form_fill_env_->GetOrCreatePageView(pPage));
     for (int32_t i = 0; i < nCount; i++) {
-      if (CPDFSDK_Widget* pTempWidget =
-              pForm->GetWidget(pFormField->GetControl(i))) {
+      CPDFSDK_Widget* pTempWidget = pForm->GetWidget(pFormField->GetControl(i));
+      // `GetWidget()` may invoke `FFI_GetPage()`, allowing the embedder to
+      // close the current page and destroy `pCurPageView`.
+      if (!pCurPageView) {
+        return CJS_Result::Failure(JSMessage::kBadObjectError);
+      }
+      if (pTempWidget) {
         if (pTempWidget->GetPDFPage() == pCurPageView->GetPDFPage()) {
           pWidget = pTempWidget;
           break;
