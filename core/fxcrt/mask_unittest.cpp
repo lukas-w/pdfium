@@ -140,6 +140,12 @@ TEST(Mask, OrAndAnd) {
   EXPECT_EQ(1u, and_result.UncheckedValue());
 }
 
+TEST(Mask, Not) {
+  constexpr Mask<Privilege> source = {Privilege::kPriv1, Privilege::kPriv4};
+  constexpr Mask<Privilege> inverted = ~source;
+  EXPECT_EQ(250u, inverted.UncheckedValue());
+}
+
 TEST(Mask, OrEqualsAndAndEquals) {
   Mask<Privilege> source_or = {Privilege::kPriv1, Privilege::kPriv8};
   Mask<Privilege> source_and = {Privilege::kPriv1, Privilege::kPriv8};

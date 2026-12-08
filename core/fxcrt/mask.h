@@ -28,19 +28,22 @@ class Mask {
 
   template <std::same_as<E>... Args>
   constexpr Mask(E first, Args... rest)
-      : val_((static_cast<UnderlyingType>(first) | ... |
-              static_cast<UnderlyingType>(rest))) {}
+      : val_(static_cast<UnderlyingType>(
+            (static_cast<UnderlyingType>(first) | ... |
+             static_cast<UnderlyingType>(rest)))) {}
 
   explicit operator bool() const { return !!val_; }
-  Mask operator~() const { return Mask(~val_); }
+  constexpr Mask operator~() const {
+    return Mask(static_cast<UnderlyingType>(~val_));
+  }
   constexpr Mask operator|(const Mask& that) const {
-    return Mask(val_ | that.val_);
+    return Mask(static_cast<UnderlyingType>(val_ | that.val_));
   }
   constexpr Mask operator&(const Mask& that) const {
-    return Mask(val_ & that.val_);
+    return Mask(static_cast<UnderlyingType>(val_ & that.val_));
   }
   constexpr Mask operator^(const Mask& that) const {
-    return Mask(val_ ^ that.val_);
+    return Mask(static_cast<UnderlyingType>(val_ ^ that.val_));
   }
   Mask& operator=(const Mask& that) {
     val_ = that.val_;
@@ -66,7 +69,9 @@ class Mask {
   void Clear() { val_ = 0; }
 
   // Because ~ can't be applied to enum class without casting.
-  void Clear(const Mask& that) { val_ &= ~that.val_; }
+  void Clear(const Mask& that) {
+    val_ &= static_cast<UnderlyingType>(~that.val_);
+  }
 
   // Escape hatch, usage should be minimized.
   UnderlyingType UncheckedValue() const { return val_; }
