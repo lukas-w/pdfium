@@ -21,6 +21,7 @@
 #include "core/fxcrt/stl_util.h"
 #include "core/fxge/dib/cfx_dibitmap.h"
 #include "core/fxge/dib/cfx_imagestretcher.h"
+#include "core/fxge/dib/cstretchengine.h"
 #include "core/fxge/dib/fx_dib.h"
 
 namespace {
@@ -61,10 +62,12 @@ class CFX_BilinearMatrix {
 
   void Transform(int x, int y, int* x1, int* y1, int* res_x, int* res_y) const {
     CFX_PointF val = TransformInternal(CFX_PointF(x, y));
-    *x1 = pdfium::saturated_cast<int>(val.x / kBase);
-    *y1 = pdfium::saturated_cast<int>(val.y / kBase);
-    *res_x = static_cast<int>(val.x) % kBase;
-    *res_y = static_cast<int>(val.y) % kBase;
+    const int fixed_x = pdfium::saturated_cast<int>(val.x);
+    const int fixed_y = pdfium::saturated_cast<int>(val.y);
+    *x1 = fixed_x / kBase;
+    *y1 = fixed_y / kBase;
+    *res_x = fixed_x % kBase;
+    *res_y = fixed_y % kBase;
     if (*res_x < 0 && *res_x > -kBase) {
       *res_x = kBase + *res_x;
     }
@@ -170,10 +173,16 @@ CFX_ImageTransformer::CFX_ImageTransformer(RetainPtr<const CFX_DIBBase> source,
     return;
   }
   if (fabs(matrix_.b) < kFix16 && fabs(matrix_.c) < kFix16) {
-    int dest_width =
-        static_cast<int>(matrix_.a > 0 ? ceil(matrix_.a) : floor(matrix_.a));
-    int dest_height =
-        static_cast<int>(matrix_.d > 0 ? -ceil(matrix_.d) : -floor(matrix_.d));
+    const float dest_width_f =
+        matrix_.a > 0 ? ceilf(matrix_.a) : floorf(matrix_.a);
+    const float dest_height_f =
+        matrix_.d > 0 ? -ceilf(matrix_.d) : -floorf(matrix_.d);
+    if (!CStretchEngine::IsValidDestinationDimension(dest_width_f) ||
+        !CStretchEngine::IsValidDestinationDimension(dest_height_f)) {
+      return;
+    }
+    int dest_width = static_cast<int>(dest_width_f);
+    int dest_height = static_cast<int>(dest_height_f);
     result_clip.Offset(-result_rect.left, -result_rect.top);
     stretcher_ = std::make_unique<CFX_ImageStretcher>(
         &storer_, src_, dest_width, dest_height, result_clip,
@@ -183,12 +192,20 @@ CFX_ImageTransformer::CFX_ImageTransformer(RetainPtr<const CFX_DIBBase> source,
     return;
   }
 
-  int stretch_width = static_cast<int>(ceil(hypotf(matrix_.a, matrix_.b)));
+  const float stretch_width_f = ceilf(hypotf(matrix_.a, matrix_.b));
+  if (!CStretchEngine::IsValidDestinationDimension(stretch_width_f)) {
+    return;
+  }
+  int stretch_width = static_cast<int>(stretch_width_f);
   if (stretch_width == 0) {
     return;
   }
 
-  int stretch_height = static_cast<int>(ceil(hypotf(matrix_.c, matrix_.d)));
+  const float stretch_height_f = ceilf(hypotf(matrix_.c, matrix_.d));
+  if (!CStretchEngine::IsValidDestinationDimension(stretch_height_f)) {
+    return;
+  }
+  int stretch_height = static_cast<int>(stretch_height_f);
   if (stretch_height == 0) {
     return;
   }

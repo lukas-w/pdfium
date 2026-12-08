@@ -4,9 +4,12 @@
 
 #include "core/fxge/dib/cfx_dibbase.h"
 
+#include <array>
+
 #include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/span.h"
 #include "core/fxge/dib/cfx_dibitmap.h"
+#include "core/fxge/dib/cfx_imagetransformer.h"
 #include "core/fxge/dib/fx_dib.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -456,4 +459,55 @@ TEST(CFXDIBBaseTest, TransformToBgraScaleAndTranslate) {
               ElementsAre(0xff112233, 0xff112233, 0xff445566, 0xff445566));
   EXPECT_THAT(result->GetScanlineAs<uint32_t>(1),
               ElementsAre(0xff112233, 0xff112233, 0xff445566, 0xff445566));
+}
+
+TEST(CFXDIBBaseTest, TransformToNearlySingularMatrix) {
+  static constexpr std::array<FXDIB_Format, 2> kFormats = {
+      FXDIB_Format::k8bppMask,
+      FXDIB_Format::kBgra,
+  };
+  for (FXDIB_Format format : kFormats) {
+    auto bitmap = pdfium::MakeRetain<CFX_DIBitmap>();
+    ASSERT_TRUE(bitmap->Create(2, 2, format));
+    bitmap->Clear(0xff112233);
+
+    int left = 0;
+    int top = 0;
+    RetainPtr<CFX_DIBitmap> result = bitmap->TransformTo(
+        CFX_Matrix(10.0f, 10.0f, 10.00001f, 10.0f, 0.0f, 0.0f), &left, &top);
+    ASSERT_TRUE(result);
+    EXPECT_EQ(0, left);
+    EXPECT_EQ(0, top);
+    EXPECT_EQ(21, result->GetWidth());
+    EXPECT_EQ(20, result->GetHeight());
+    EXPECT_EQ(format, result->GetFormat());
+  }
+}
+
+TEST(CFXImageTransformerTest, OverflowingDimensions) {
+  auto bitmap = pdfium::MakeRetain<CFX_DIBitmap>();
+  ASSERT_TRUE(bitmap->Create(2, 2, FXDIB_Format::kBgra));
+  bitmap->Clear(0xff112233);
+
+  static constexpr FX_RECT kClip(0, 0, 10, 10);
+  static constexpr std::array<CFX_Matrix, 6> kMatrices = {
+      // Normal stretch where -floorf(d) overflows int.
+      CFX_Matrix(10.0f, 0.0f, 0.0f, -2147483648.0f, 0.0f, 1000000000.0f),
+      // Normal stretch where -ceilf(d) equals INT_MIN.
+      CFX_Matrix(10.0f, 0.0f, 0.0f, 2147483648.0f, 0.0f, -1000000000.0f),
+      // Normal stretch where ceilf(a) overflows int.
+      CFX_Matrix(2147483648.0f, 0.0f, 0.0f, 10.0f, -1000000000.0f, 0.0f),
+      // Normal stretch where floorf(a) equals INT_MIN.
+      CFX_Matrix(-2147483648.0f, 0.0f, 0.0f, 10.0f, 1000000000.0f, 0.0f),
+      // Arbitrary transform where ceilf(hypotf(a, b)) overflows int.
+      CFX_Matrix(1.6e9f, 1.6e9f, 0.0f, 10.0f, 0.0f, 0.0f),
+      // Arbitrary transform where ceilf(hypotf(c, d)) overflows int.
+      CFX_Matrix(10.0f, 0.0f, 1.6e9f, 1.6e9f, 0.0f, 0.0f),
+  };
+  for (const CFX_Matrix& matrix : kMatrices) {
+    CFX_ImageTransformer transformer(bitmap, matrix, FXDIB_ResampleOptions(),
+                                     &kClip);
+    EXPECT_FALSE(transformer.Continue(nullptr));
+    EXPECT_FALSE(transformer.DetachBitmap());
+  }
 }
