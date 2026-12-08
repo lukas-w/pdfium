@@ -706,13 +706,14 @@ void CreateDataBinding(CXFA_Node* pFormNode,
     }
     case XFA_FFWidgetType::kChoiceList:
       if (pFormNode->IsChoiceListMultiSelect()) {
-        std::vector<CXFA_Node*> items = pDataNode->GetNodeListWithFilter(
-            {XFA_NodeFilter::kChildren, XFA_NodeFilter::kProperties});
-        if (!items.empty()) {
-          bool single = items.size() == 1;
+        cppgc::Persistent<GCedVector<CXFA_Node>> items =
+            pDataNode->GetNodeListWithFilter(
+                {XFA_NodeFilter::kChildren, XFA_NodeFilter::kProperties});
+        if (!items->storage.empty()) {
+          bool single = items->storage.size() == 1;
           wsNormalizeValue.clear();
 
-          for (CXFA_Node* pNode : items) {
+          for (CXFA_Node* pNode : items->storage) {
             WideString wsItem = pNode->JSObject()->GetContent(false);
             if (single) {
               wsItem += L"\n";

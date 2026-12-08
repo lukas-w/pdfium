@@ -23,6 +23,7 @@
 #include "core/fxcrt/unowned_ptr_exclusion.h"
 #include "core/fxcrt/widestring.h"
 #include "core/fxge/dib/fx_dib.h"
+#include "fxjs/gc/containers.h"
 #include "fxjs/gc/gced_tree_node_mixin.h"
 #include "v8/include/cppgc/member.h"
 #include "v8/include/cppgc/persistent.h"
@@ -220,7 +221,8 @@ class CXFA_Node : public CXFA_Object, public GCedTreeNodeMixin<CXFA_Node> {
   CXFA_Node* GetContainerParent() const;
 
   std::vector<CXFA_Node*> GetNodeListForType(XFA_Element eTypeFilter);
-  std::vector<CXFA_Node*> GetNodeListWithFilter(Mask<XFA_NodeFilter> dwFilter);
+  cppgc::Persistent<GCedVector<CXFA_Node>> GetNodeListWithFilter(
+      Mask<XFA_NodeFilter> dwFilter);
   CXFA_Node* CreateSamePacketNode(XFA_Element eType);
   CXFA_Node* CloneTemplateToForm(bool bRecursive);
   CXFA_Node* GetTemplateNodeIfExists() const;
@@ -259,7 +261,7 @@ class CXFA_Node : public CXFA_Object, public GCedTreeNodeMixin<CXFA_Node> {
   CXFA_Node* GetOneChildNamed(WideStringView wsName);
   CXFA_Node* GetOneChildOfClass(WideStringView wsClass);
 
-  std::vector<CXFA_Node*> GetSiblings(bool bIsClassName);
+  cppgc::Persistent<GCedVector<CXFA_Node>> GetSiblings(bool bIsClassName);
   size_t GetIndex(bool bIsProperty, bool bIsClassIndex);
   size_t GetIndexByName();
   size_t GetIndexByClassName();

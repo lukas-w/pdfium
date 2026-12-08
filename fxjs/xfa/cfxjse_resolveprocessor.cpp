@@ -12,13 +12,14 @@
 
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/containers/contains.h"
-#include "core/fxcrt/containers/to_vector.h"
 #include "core/fxcrt/fx_extension.h"
 #include "fxjs/fxv8.h"
+#include "fxjs/gc/containers.h"
 #include "fxjs/xfa/cfxjse_engine.h"
 #include "fxjs/xfa/cfxjse_isolatetracker.h"
 #include "fxjs/xfa/cfxjse_nodehelper.h"
 #include "fxjs/xfa/cjx_object.h"
+#include "v8/include/cppgc/allocation.h"
 #include "v8/include/cppgc/persistent.h"
 #include "xfa/fxfa/parser/cxfa_document.h"
 #include "xfa/fxfa/parser/cxfa_localemgr.h"
@@ -116,14 +117,11 @@ bool CFXJSE_ResolveProcessor::ResolveAnyChild(v8::Isolate* pIsolate,
     return true;
   }
 
-  std::vector<CXFA_Node*> nodes;
-  for (const auto& pObject : rnd.result_.objects) {
-    nodes.push_back(pObject->AsNode());
-  }
-
-  std::vector<CXFA_Node*> siblings = pChild->GetSiblings(bClassName);
-  nodes.insert(nodes.end(), siblings.begin(), siblings.end());
-  rnd.result_.objects = pdfium::ToVector<cppgc::Persistent<CXFA_Object>>(nodes);
+  cppgc::Persistent<GCedVector<CXFA_Node>> siblings =
+      pChild->GetSiblings(bClassName);
+  rnd.result_.objects.insert(rnd.result_.objects.end(),
+                             siblings->storage.begin(),
+                             siblings->storage.end());
   FilterCondition(pIsolate, wsCondition, &rnd);
   return !rnd.result_.objects.empty();
 }
@@ -256,8 +254,13 @@ bool CFXJSE_ResolveProcessor::ResolveNormal(v8::Isolate* pIsolate,
   rndFind.level_ = rnd.level_ + 1;
   rndFind.hash_name_ = uNameHash;
 
-  std::vector<CXFA_Node*> children;
-  std::vector<CXFA_Node*> properties;
+  auto* heap = engine_->GetDocument()->GetHeap();
+  cppgc::Persistent<GCedVector<CXFA_Node>> children =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_Node>>(
+          heap->GetAllocationHandle());
+  cppgc::Persistent<GCedVector<CXFA_Node>> properties =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_Node>>(
+          heap->GetAllocationHandle());
   CXFA_Node* pVariablesNode = nullptr;
   CXFA_Node* pPageSetNode = nullptr;
   for (CXFA_Node* pChild = curNode->GetFirstChild(); pChild;
@@ -271,9 +274,9 @@ bool CFXJSE_ResolveProcessor::ResolveNormal(v8::Isolate* pIsolate,
       continue;
     }
     if (curNode->HasProperty(pChild->GetElementType())) {
-      properties.push_back(pChild);
+      properties->storage.push_back(pChild);
     } else {
-      children.push_back(pChild);
+      children->storage.push_back(pChild);
     }
   }
   if ((dwStyles & XFA_ResolveFlag::kProperties) && pVariablesNode) {
@@ -299,10 +302,10 @@ bool CFXJSE_ResolveProcessor::ResolveNormal(v8::Isolate* pIsolate,
   if (dwStyles & XFA_ResolveFlag::kChildren) {
     bool bSetFlag = false;
     if (pPageSetNode && (dwStyles & XFA_ResolveFlag::kProperties)) {
-      children.push_back(pPageSetNode);
+      children->storage.push_back(pPageSetNode);
     }
 
-    for (CXFA_Node* child : children) {
+    for (CXFA_Node* child : children->storage) {
       if (dwStyles & XFA_ResolveFlag::kTagName) {
         if (child->GetClassHashCode() == uNameHash) {
           rnd.result_.objects.emplace_back(child);
@@ -330,7 +333,7 @@ bool CFXJSE_ResolveProcessor::ResolveNormal(v8::Isolate* pIsolate,
     }
     if (rnd.result_.objects.size() > nNum) {
       if (!(dwStyles & XFA_ResolveFlag::kALL)) {
-        std::vector<CXFA_Node*> upArrayNodes;
+        cppgc::Persistent<GCedVector<CXFA_Node>> upArrayNodes;
         if (curNode->IsTransparent()) {
           CXFA_Node* pCurrent = ToNode(rnd.result_.objects.front().Get());
           if (pCurrent) {
@@ -338,10 +341,11 @@ bool CFXJSE_ResolveProcessor::ResolveNormal(v8::Isolate* pIsolate,
                 pCurrent->GetSiblings(!!(dwStyles & XFA_ResolveFlag::kTagName));
           }
         }
-        if (upArrayNodes.size() > rnd.result_.objects.size()) {
+        if (upArrayNodes &&
+            upArrayNodes->storage.size() > rnd.result_.objects.size()) {
           CXFA_Object* pSaveObject = rnd.result_.objects.front().Get();
           rnd.result_.objects = std::vector<cppgc::Persistent<CXFA_Object>>(
-              upArrayNodes.begin(), upArrayNodes.end());
+              upArrayNodes->storage.begin(), upArrayNodes->storage.end());
           rnd.result_.objects.front() = pSaveObject;
         }
       }
@@ -355,7 +359,7 @@ bool CFXJSE_ResolveProcessor::ResolveNormal(v8::Isolate* pIsolate,
     }
   }
   if (dwStyles & XFA_ResolveFlag::kProperties) {
-    for (CXFA_Node* pChildProperty : properties) {
+    for (CXFA_Node* pChildProperty : properties->storage) {
       if (pChildProperty->IsUnnamed()) {
         if (pChildProperty->GetClassHashCode() == uNameHash) {
           rnd.result_.objects.emplace_back(pChildProperty);
@@ -474,16 +478,17 @@ bool CFXJSE_ResolveProcessor::ResolveNormal(v8::Isolate* pIsolate,
     }
     if (rnd.result_.objects.size() > nNum) {
       if (parentNode->IsTransparent()) {
-        std::vector<CXFA_Node*> upArrayNodes;
+        cppgc::Persistent<GCedVector<CXFA_Node>> upArrayNodes;
         CXFA_Node* pCurrent = ToNode(rnd.result_.objects.front().Get());
         if (pCurrent) {
           upArrayNodes =
               pCurrent->GetSiblings(!!(dwStyles & XFA_ResolveFlag::kTagName));
         }
-        if (upArrayNodes.size() > rnd.result_.objects.size()) {
+        if (upArrayNodes &&
+            upArrayNodes->storage.size() > rnd.result_.objects.size()) {
           CXFA_Object* pSaveObject = rnd.result_.objects.front().Get();
           rnd.result_.objects = std::vector<cppgc::Persistent<CXFA_Object>>(
-              upArrayNodes.begin(), upArrayNodes.end());
+              upArrayNodes->storage.begin(), upArrayNodes->storage.end());
           rnd.result_.objects.front() = pSaveObject;
         }
       }
@@ -520,10 +525,11 @@ bool CFXJSE_ResolveProcessor::ResolveNormal(v8::Isolate* pIsolate,
 
 bool CFXJSE_ResolveProcessor::ResolveAsterisk(NodeData& rnd) {
   CXFA_Node* curNode = ToNode(rnd.cur_object_);
-  std::vector<CXFA_Node*> array = curNode->GetNodeListWithFilter(
-      {XFA_NodeFilter::kChildren, XFA_NodeFilter::kProperties});
-  rnd.result_.objects.insert(rnd.result_.objects.end(), array.begin(),
-                             array.end());
+  cppgc::Persistent<GCedVector<CXFA_Node>> array =
+      curNode->GetNodeListWithFilter(
+          {XFA_NodeFilter::kChildren, XFA_NodeFilter::kProperties});
+  rnd.result_.objects.insert(rnd.result_.objects.end(), array->storage.begin(),
+                             array->storage.end());
   return !rnd.result_.objects.empty();
 }
 

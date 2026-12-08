@@ -479,11 +479,11 @@ void CJX_Node::oneOfChild(v8::Isolate* pIsolate,
     return;
   }
 
-  std::vector<CXFA_Node*> properties =
+  cppgc::Persistent<GCedVector<CXFA_Node>> properties =
       GetXFANode()->GetNodeListWithFilter(XFA_NodeFilter::kOneOfProperty);
-  if (!properties.empty()) {
+  if (!properties->storage.empty()) {
     *pValue = GetDocument()->GetScriptContext()->GetOrCreateJSBindingFromMap(
-        properties.front());
+        properties->storage.front());
   }
 }
 

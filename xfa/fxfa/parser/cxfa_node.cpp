@@ -704,7 +704,7 @@ CXFA_Node* FindFirstSiblingNamed(CXFA_Node* parent, uint32_t dwNameHash) {
 CXFA_Node* FindFirstSiblingNamedInList(CXFA_Node* parent,
                                        uint32_t dwNameHash,
                                        Mask<XFA_NodeFilter> dwFilter) {
-  for (CXFA_Node* child : parent->GetNodeListWithFilter(dwFilter)) {
+  for (CXFA_Node* child : parent->GetNodeListWithFilter(dwFilter)->storage) {
     if (child->GetNameHash() == dwNameHash) {
       return child;
     }
@@ -731,7 +731,7 @@ CXFA_Node* FindFirstSiblingOfClass(CXFA_Node* parent, XFA_Element element) {
 CXFA_Node* FindFirstSiblingOfClassInList(CXFA_Node* parent,
                                          XFA_Element element,
                                          Mask<XFA_NodeFilter> dwFilter) {
-  for (CXFA_Node* child : parent->GetNodeListWithFilter(dwFilter)) {
+  for (CXFA_Node* child : parent->GetNodeListWithFilter(dwFilter)->storage) {
     if (child->GetElementType() == element) {
       return child;
     }
@@ -766,23 +766,23 @@ WideString GetNameExpressionSinglePath(CXFA_Node* pNode) {
 
 void TraverseSiblings(CXFA_Node* parent,
                       uint32_t dwNameHash,
-                      std::vector<CXFA_Node*>* pSiblings,
+                      GCedVector<CXFA_Node>* pSiblings,
                       bool bIsClassName) {
   DCHECK(parent);
   DCHECK(pSiblings);
   for (CXFA_Node* child :
-       parent->GetNodeListWithFilter(XFA_NodeFilter::kChildren)) {
+       parent->GetNodeListWithFilter(XFA_NodeFilter::kChildren)->storage) {
     if (child->GetElementType() == XFA_Element::Variables) {
       continue;
     }
 
     if (bIsClassName) {
       if (child->GetClassHashCode() == dwNameHash) {
-        pSiblings->push_back(child);
+        pSiblings->storage.push_back(child);
       }
     } else {
       if (child->GetNameHash() == dwNameHash) {
-        pSiblings->push_back(child);
+        pSiblings->storage.push_back(child);
       }
     }
     if (child->IsTransparent() &&
@@ -794,22 +794,22 @@ void TraverseSiblings(CXFA_Node* parent,
 
 void TraversePropertiesOrSiblings(CXFA_Node* parent,
                                   uint32_t dwNameHash,
-                                  std::vector<CXFA_Node*>* pSiblings,
+                                  GCedVector<CXFA_Node>* pSiblings,
                                   bool bIsClassName) {
   DCHECK(parent);
   DCHECK(pSiblings);
   for (CXFA_Node* child :
-       parent->GetNodeListWithFilter(XFA_NodeFilter::kProperties)) {
+       parent->GetNodeListWithFilter(XFA_NodeFilter::kProperties)->storage) {
     if (bIsClassName) {
       if (child->GetClassHashCode() == dwNameHash) {
-        pSiblings->push_back(child);
+        pSiblings->storage.push_back(child);
       }
     } else {
       if (child->GetNameHash() == dwNameHash) {
         if (child->GetElementType() != XFA_Element::PageSet &&
             child->GetElementType() != XFA_Element::Extras &&
             child->GetElementType() != XFA_Element::Items) {
-          pSiblings->push_back(child);
+          pSiblings->storage.push_back(child);
         }
       }
     }
@@ -817,7 +817,7 @@ void TraversePropertiesOrSiblings(CXFA_Node* parent,
       TraverseSiblings(child, dwNameHash, pSiblings, bIsClassName);
     }
   }
-  if (pSiblings->empty()) {
+  if (pSiblings->storage.empty()) {
     TraverseSiblings(parent, dwNameHash, pSiblings, bIsClassName);
   }
 }
@@ -1252,10 +1252,13 @@ std::vector<CXFA_Node*> CXFA_Node::GetNodeListForType(XFA_Element eTypeFilter) {
   return nodes;
 }
 
-std::vector<CXFA_Node*> CXFA_Node::GetNodeListWithFilter(
+cppgc::Persistent<GCedVector<CXFA_Node>> CXFA_Node::GetNodeListWithFilter(
     Mask<XFA_NodeFilter> dwFilter) {
+  cppgc::Persistent<GCedVector<CXFA_Node>> nodes =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_Node>>(
+          document_->GetHeap()->GetAllocationHandle());
   if (!dwFilter) {
-    return std::vector<CXFA_Node*>();
+    return nodes;
   }
 
   const bool bFilterChildren = !!(dwFilter & XFA_NodeFilter::kChildren);
@@ -1263,11 +1266,10 @@ std::vector<CXFA_Node*> CXFA_Node::GetNodeListWithFilter(
   const bool bFilterOneOfProperties =
       !!(dwFilter & XFA_NodeFilter::kOneOfProperty);
 
-  std::vector<CXFA_Node*> nodes;
   if (bFilterChildren && bFilterProperties && !bFilterOneOfProperties) {
     for (CXFA_Node* pChild = GetFirstChild(); pChild;
          pChild = pChild->GetNextSibling()) {
-      nodes.push_back(pChild);
+      nodes->storage.push_back(pChild);
     }
     return nodes;
   }
@@ -1276,22 +1278,22 @@ std::vector<CXFA_Node*> CXFA_Node::GetNodeListWithFilter(
        pChild = pChild->GetNextSibling()) {
     if (HasProperty(pChild->GetElementType())) {
       if (bFilterProperties) {
-        nodes.push_back(pChild);
+        nodes->storage.push_back(pChild);
       } else if (bFilterOneOfProperties &&
                  HasPropertyFlag(pChild->GetElementType(),
                                  XFA_PropertyFlag::kOneOf)) {
-        nodes.push_back(pChild);
+        nodes->storage.push_back(pChild);
       } else if (bFilterChildren &&
                  (pChild->GetElementType() == XFA_Element::Variables ||
                   pChild->GetElementType() == XFA_Element::PageSet)) {
-        nodes.push_back(pChild);
+        nodes->storage.push_back(pChild);
       }
     } else if (bFilterChildren) {
-      nodes.push_back(pChild);
+      nodes->storage.push_back(pChild);
     }
   }
 
-  if (!bFilterOneOfProperties || !nodes.empty()) {
+  if (!bFilterOneOfProperties || !nodes->storage.empty()) {
     return nodes;
   }
 
@@ -1306,7 +1308,7 @@ std::vector<CXFA_Node*> CXFA_Node::GetNodeListWithFilter(
   if (pNewNode) {
     InsertChildAndNotify(pNewNode, nullptr);
     pNewNode->SetInitializedFlagAndNotify();
-    nodes.push_back(pNewNode);
+    nodes->storage.push_back(pNewNode);
   }
   return nodes;
 }
@@ -1814,8 +1816,11 @@ CXFA_Node* CXFA_Node::GetOneChildOfClass(WideStringView wsClass) {
   return FindFirstSiblingOfClass(this, element);
 }
 
-std::vector<CXFA_Node*> CXFA_Node::GetSiblings(bool bIsClassName) {
-  std::vector<CXFA_Node*> siblings;
+cppgc::Persistent<GCedVector<CXFA_Node>> CXFA_Node::GetSiblings(
+    bool bIsClassName) {
+  cppgc::Persistent<GCedVector<CXFA_Node>> siblings =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_Node>>(
+          document_->GetHeap()->GetAllocationHandle());
   CXFA_Node* parent = GetParent();
   if (!parent) {
     return siblings;
@@ -1828,7 +1833,8 @@ std::vector<CXFA_Node*> CXFA_Node::GetSiblings(bool bIsClassName) {
   }
 
   uint32_t dwNameHash = bIsClassName ? GetClassHashCode() : GetNameHash();
-  TraversePropertiesOrSiblings(parent, dwNameHash, &siblings, bIsClassName);
+  TraversePropertiesOrSiblings(parent, dwNameHash, siblings.Get(),
+                               bIsClassName);
   return siblings;
 }
 
@@ -1845,10 +1851,13 @@ size_t CXFA_Node::GetIndex(bool bIsProperty, bool bIsClassIndex) {
     }
   }
   uint32_t dwHashName = bIsClassIndex ? GetClassHashCode() : GetNameHash();
-  std::vector<CXFA_Node*> siblings;
-  TraversePropertiesOrSiblings(parent, dwHashName, &siblings, bIsClassIndex);
-  for (size_t i = 0; i < siblings.size(); ++i) {
-    if (siblings[i] == this) {
+  cppgc::Persistent<GCedVector<CXFA_Node>> siblings =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_Node>>(
+          document_->GetHeap()->GetAllocationHandle());
+  TraversePropertiesOrSiblings(parent, dwHashName, siblings.Get(),
+                               bIsClassIndex);
+  for (size_t i = 0; i < siblings->storage.size(); ++i) {
+    if (siblings->storage[i] == this) {
       return i;
     }
   }
