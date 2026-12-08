@@ -6,16 +6,17 @@
 
 #include "fxjs/xfa/cjx_layoutpseudomodel.h"
 
-#include <set>
 #include <utility>
 
 #include "core/fxcrt/containers/contains.h"
 #include "core/fxcrt/fx_coordinates.h"
 #include "fxjs/fxv8.h"
+#include "fxjs/gc/containers.h"
 #include "fxjs/js_resources.h"
 #include "fxjs/xfa/cfxjse_class.h"
 #include "fxjs/xfa/cfxjse_engine.h"
 #include "v8/include/cppgc/allocation.h"
+#include "v8/include/cppgc/persistent.h"
 #include "v8/include/v8-object.h"
 #include "xfa/fxfa/cxfa_ffnotify.h"
 #include "xfa/fxfa/layout/cxfa_contentlayoutitem.h"
@@ -227,42 +228,45 @@ CJS_Result CJX_LayoutPseudoModel::page(
   return PageInternals(runtime, params, false);
 }
 
-std::vector<CXFA_Node*> CJX_LayoutPseudoModel::GetObjArray(
+void CJX_LayoutPseudoModel::AppendObjectsToArrayNodeList(
     CXFA_LayoutProcessor* pDocLayout,
     int32_t iPageNo,
     const WideString& wsType,
-    bool bOnPageArea) {
+    bool bOnPageArea,
+    CXFA_ArrayNodeList* pArrayNodeList) {
   CXFA_ViewLayoutItem* pLayoutPage = pDocLayout->GetPage(iPageNo);
   if (!pLayoutPage) {
-    return std::vector<CXFA_Node*>();
+    return;
   }
 
-  std::vector<CXFA_Node*> retArray;
   if (wsType.EqualsASCII("pageArea")) {
     if (pLayoutPage->GetFormNode()) {
-      retArray.push_back(pLayoutPage->GetFormNode());
+      pArrayNodeList->Append(pLayoutPage->GetFormNode());
     }
-    return retArray;
+    return;
   }
   if (wsType.EqualsASCII("contentArea")) {
     for (CXFA_LayoutItem* pItem = pLayoutPage->GetFirstChild(); pItem;
          pItem = pItem->GetNextSibling()) {
       if (pItem->GetFormNode()->GetElementType() == XFA_Element::ContentArea) {
-        retArray.push_back(pItem->GetFormNode());
+        pArrayNodeList->Append(pItem->GetFormNode());
       }
     }
-    return retArray;
+    return;
   }
-  std::set<CXFA_Node*> formItems;
+
+  cppgc::Persistent<GCedSet<CXFA_Node>> formItems =
+      cppgc::MakeGarbageCollected<GCedSet<CXFA_Node>>(
+          GetDocument()->GetHeap()->GetAllocationHandle());
   if (wsType.IsEmpty()) {
     if (pLayoutPage->GetFormNode()) {
-      retArray.push_back(pLayoutPage->GetFormNode());
+      pArrayNodeList->Append(pLayoutPage->GetFormNode());
     }
 
     for (CXFA_LayoutItem* pItem = pLayoutPage->GetFirstChild(); pItem;
          pItem = pItem->GetNextSibling()) {
       if (pItem->GetFormNode()->GetElementType() == XFA_Element::ContentArea) {
-        retArray.push_back(pItem->GetFormNode());
+        pArrayNodeList->Append(pItem->GetFormNode());
         if (!bOnPageArea) {
           CXFA_LayoutItemIterator iterator(pItem->GetFirstChild());
           for (CXFA_LayoutItem* pChild = iterator.GetCurrent(); pChild;
@@ -277,12 +281,13 @@ std::vector<CXFA_Node*> CJX_LayoutPseudoModel::GetObjArray(
                 eType != XFA_Element::Subform && eType != XFA_Element::Area) {
               continue;
             }
-            if (pdfium::Contains(formItems, pItemChild->GetFormNode())) {
+            if (pdfium::Contains(formItems->storage,
+                                 pItemChild->GetFormNode())) {
               continue;
             }
 
-            formItems.insert(pItemChild->GetFormNode());
-            retArray.push_back(pItemChild->GetFormNode());
+            formItems->storage.insert(pItemChild->GetFormNode());
+            pArrayNodeList->Append(pItemChild->GetFormNode());
           }
         }
       } else {
@@ -300,17 +305,18 @@ std::vector<CXFA_Node*> CJX_LayoutPseudoModel::GetObjArray(
                 eType != XFA_Element::Subform && eType != XFA_Element::Area) {
               continue;
             }
-            if (pdfium::Contains(formItems, pItemChild->GetFormNode())) {
+            if (pdfium::Contains(formItems->storage,
+                                 pItemChild->GetFormNode())) {
               continue;
             }
 
-            formItems.insert(pItemChild->GetFormNode());
-            retArray.push_back(pItemChild->GetFormNode());
+            formItems->storage.insert(pItemChild->GetFormNode());
+            pArrayNodeList->Append(pItemChild->GetFormNode());
           }
         }
       }
     }
-    return retArray;
+    return;
   }
 
   XFA_Element eType = XFA_Element::Unknown;
@@ -339,12 +345,13 @@ std::vector<CXFA_Node*> CJX_LayoutPseudoModel::GetObjArray(
             if (pItemChild->GetFormNode()->GetElementType() != eType) {
               continue;
             }
-            if (pdfium::Contains(formItems, pItemChild->GetFormNode())) {
+            if (pdfium::Contains(formItems->storage,
+                                 pItemChild->GetFormNode())) {
               continue;
             }
 
-            formItems.insert(pItemChild->GetFormNode());
-            retArray.push_back(pItemChild->GetFormNode());
+            formItems->storage.insert(pItemChild->GetFormNode());
+            pArrayNodeList->Append(pItemChild->GetFormNode());
           }
         }
       } else {
@@ -359,18 +366,18 @@ std::vector<CXFA_Node*> CJX_LayoutPseudoModel::GetObjArray(
             if (pItemChild->GetFormNode()->GetElementType() != eType) {
               continue;
             }
-            if (pdfium::Contains(formItems, pItemChild->GetFormNode())) {
+            if (pdfium::Contains(formItems->storage,
+                                 pItemChild->GetFormNode())) {
               continue;
             }
 
-            formItems.insert(pItemChild->GetFormNode());
-            retArray.push_back(pItemChild->GetFormNode());
+            formItems->storage.insert(pItemChild->GetFormNode());
+            pArrayNodeList->Append(pItemChild->GetFormNode());
           }
         }
       }
     }
   }
-  return retArray;
 }
 
 CJS_Result CJX_LayoutPseudoModel::pageContent(
@@ -405,8 +412,8 @@ CJS_Result CJX_LayoutPseudoModel::pageContent(
   auto* pArrayNodeList = cppgc::MakeGarbageCollected<CXFA_ArrayNodeList>(
       doc->GetHeap()->GetAllocationHandle(), doc);
   doc->GetNodeOwner()->PersistList(pArrayNodeList);
-  pArrayNodeList->SetArrayNodeList(
-      GetObjArray(pDocLayout, index, wsType, bOnPageArea));
+  AppendObjectsToArrayNodeList(pDocLayout, index, wsType, bOnPageArea,
+                               pArrayNodeList);
   return CJS_Result::Success(runtime->NewNormalXFAObject(pArrayNodeList));
 }
 

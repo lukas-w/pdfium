@@ -30,8 +30,6 @@ class CXFA_ArrayNodeList final : public CXFA_TreeList {
   void Remove(CXFA_Node* pNode) override;
   CXFA_Node* Item(size_t index) override;
 
-  void SetArrayNodeList(const std::vector<CXFA_Node*>& srcArray);
-
  private:
   explicit CXFA_ArrayNodeList(CXFA_Document* document);
 

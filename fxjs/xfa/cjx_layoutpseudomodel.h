@@ -7,15 +7,13 @@
 #ifndef FXJS_XFA_CJX_LAYOUTPSEUDOMODEL_H_
 #define FXJS_XFA_CJX_LAYOUTPSEUDOMODEL_H_
 
-#include <vector>
-
 #include "core/fxcrt/span.h"
 #include "fxjs/xfa/cjx_object.h"
 #include "fxjs/xfa/jse_define.h"
 
 class CScript_LayoutPseudoModel;
+class CXFA_ArrayNodeList;
 class CXFA_LayoutProcessor;
-class CXFA_Node;
 
 class CJX_LayoutPseudoModel final : public CJX_Object {
  public:
@@ -63,10 +61,11 @@ class CJX_LayoutPseudoModel final : public CJX_Object {
   CJS_Result DoHWXYInternal(CFXJSE_Engine* runtime,
                             pdfium::span<v8::Local<v8::Value>> params,
                             HWXY layoutModel);
-  std::vector<CXFA_Node*> GetObjArray(CXFA_LayoutProcessor* pDocLayout,
-                                      int32_t iPageNo,
-                                      const WideString& wsType,
-                                      bool bOnPageArea);
+  void AppendObjectsToArrayNodeList(CXFA_LayoutProcessor* pDocLayout,
+                                    int32_t iPageNo,
+                                    const WideString& wsType,
+                                    bool bOnPageArea,
+                                    CXFA_ArrayNodeList* pArrayNodeList);
   CJS_Result PageInternals(CFXJSE_Engine* runtime,
                            pdfium::span<v8::Local<v8::Value>> params,
                            bool bAbsPage);

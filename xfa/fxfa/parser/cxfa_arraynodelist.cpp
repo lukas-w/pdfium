@@ -9,7 +9,6 @@
 #include <utility>
 #include <vector>
 
-#include "core/fxcrt/containers/to_vector.h"
 #include "fxjs/gc/container_trace.h"
 #include "xfa/fxfa/parser/cxfa_node.h"
 
@@ -21,13 +20,6 @@ CXFA_ArrayNodeList::~CXFA_ArrayNodeList() = default;
 void CXFA_ArrayNodeList::Trace(cppgc::Visitor* visitor) const {
   CXFA_TreeList::Trace(visitor);
   ContainerTrace(visitor, array_);
-}
-
-void CXFA_ArrayNodeList::SetArrayNodeList(
-    const std::vector<CXFA_Node*>& srcArray) {
-  if (!srcArray.empty()) {
-    array_ = pdfium::ToVector<cppgc::Member<CXFA_Node>>(srcArray);
-  }
 }
 
 size_t CXFA_ArrayNodeList::GetLength() {
