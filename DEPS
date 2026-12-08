@@ -142,7 +142,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling freetype
   # and whatever else without interference from each other.
-  'freetype_revision': '4ba7c3d82ab8b3cc80b869337d2c2b1913c5e415',
+  'freetype_revision': 'bc3f61f410d19c9acd274f0068c292046fce0cb1',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling GN CIPD package version
   # and whatever else without interference from each other.
