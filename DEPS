@@ -142,7 +142,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling freetype
   # and whatever else without interference from each other.
-  'freetype_revision': '2b01fa2d6723bf12490822268c9627697ed89643',
+  'freetype_revision': '4ba7c3d82ab8b3cc80b869337d2c2b1913c5e415',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling GN CIPD package version
   # and whatever else without interference from each other.
@@ -224,7 +224,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling pdfium_tests
   # and whatever else without interference from each other.
-  'pdfium_tests_revision': '2bcc4fdc9abe4c4c115c82c486ac4c46f1d474c5',
+  'pdfium_tests_revision': '0c0508abcde2b9a24e6272e80ff87859a4de68ed',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling result_adapter_revision
   # and whatever else without interference from each other.
