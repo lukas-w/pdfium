@@ -6,7 +6,6 @@
 
 #include "fxjs/xfa/cjx_object.h"
 
-#include <set>
 #include <tuple>
 #include <utility>
 
@@ -899,69 +898,63 @@ std::optional<CXFA_Measurement> CJX_Object::GetMapModuleMeasurement(
   return pModule->GetMeasurement(key);
 }
 
-std::optional<int32_t> CJX_Object::GetMapModuleValueFollowingChain(
-    uint32_t key) const {
-  std::set<const CXFA_Node*> visited;
-  for (const CXFA_Node* pNode = GetXFANode(); pNode;
-       pNode = pNode->GetTemplateNodeIfExists()) {
-    if (!visited.insert(pNode).second) {
-      break;
-    }
+namespace {
 
-    std::optional<int32_t> result = pNode->JSObject()->GetMapModuleValue(key);
+template <typename T, typename Getter>
+std::optional<T> GetMapModuleFollowingChain(const CXFA_Node* head,
+                                            Getter getter) {
+  // Use the standard fast/slow two-pointer cycle detection algorithm.
+  const CXFA_Node* node = head;
+  const CXFA_Node* fast = head;
+  const CXFA_Node* stop_node = nullptr;
+  while (node) {
+    std::optional<T> result = getter(node->JSObject());
     if (result.has_value()) {
       return result;
     }
-
-    if (pNode->GetPacketType() == XFA_PacketType::Datasets) {
-      break;
+    if (node->GetPacketType() == XFA_PacketType::Datasets) {
+      return std::nullopt;
     }
+    const CXFA_Node* next = node->GetTemplateNodeIfExists();
+    if (!next || next == stop_node) {
+      return std::nullopt;
+    }
+    if (!stop_node && fast) {
+      fast = fast->GetTemplateNodeIfExists();
+      if (fast) {
+        fast = fast->GetTemplateNodeIfExists();
+      }
+      if (next == fast) {
+        stop_node = next;
+      }
+    }
+    node = next;
   }
   return std::nullopt;
+}
+
+}  // namespace
+
+std::optional<int32_t> CJX_Object::GetMapModuleValueFollowingChain(
+    uint32_t key) const {
+  return GetMapModuleFollowingChain<int32_t>(
+      GetXFANode(),
+      [key](const CJX_Object* obj) { return obj->GetMapModuleValue(key); });
 }
 
 std::optional<WideString> CJX_Object::GetMapModuleStringFollowingChain(
     uint32_t key) const {
-  std::set<const CXFA_Node*> visited;
-  for (const CXFA_Node* pNode = GetXFANode(); pNode;
-       pNode = pNode->GetTemplateNodeIfExists()) {
-    if (!visited.insert(pNode).second) {
-      break;
-    }
-
-    std::optional<WideString> result =
-        pNode->JSObject()->GetMapModuleString(key);
-    if (result.has_value()) {
-      return result;
-    }
-
-    if (pNode->GetPacketType() == XFA_PacketType::Datasets) {
-      break;
-    }
-  }
-  return std::nullopt;
+  return GetMapModuleFollowingChain<WideString>(
+      GetXFANode(),
+      [key](const CJX_Object* obj) { return obj->GetMapModuleString(key); });
 }
 
 std::optional<CXFA_Measurement>
 CJX_Object::GetMapModuleMeasurementFollowingChain(uint32_t key) const {
-  std::set<const CXFA_Node*> visited;
-  for (const CXFA_Node* pNode = GetXFANode(); pNode;
-       pNode = pNode->GetTemplateNodeIfExists()) {
-    if (!visited.insert(pNode).second) {
-      break;
-    }
-
-    std::optional<CXFA_Measurement> result =
-        pNode->JSObject()->GetMapModuleMeasurement(key);
-    if (result.has_value()) {
-      return result;
-    }
-
-    if (pNode->GetPacketType() == XFA_PacketType::Datasets) {
-      break;
-    }
-  }
-  return std::nullopt;
+  return GetMapModuleFollowingChain<CXFA_Measurement>(
+      GetXFANode(), [key](const CJX_Object* obj) {
+        return obj->GetMapModuleMeasurement(key);
+      });
 }
 
 bool CJX_Object::HasMapModuleKey(uint32_t key) const {
