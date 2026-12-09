@@ -11,9 +11,11 @@
 
 #include "core/fxcrt/mask.h"
 #include "core/fxcrt/widestring.h"
+#include "fxjs/gc/containers.h"
 #include "fxjs/gc/heap.h"
 #include "v8/include/cppgc/garbage-collected.h"
 #include "v8/include/cppgc/member.h"
+#include "v8/include/cppgc/persistent.h"
 #include "v8/include/cppgc/visitor.h"
 #include "xfa/fxfa/cxfa_ffwidget.h"
 #include "xfa/fxfa/layout/cxfa_contentlayoutitem.h"
@@ -97,7 +99,8 @@ class CXFA_FFTabOrderPageWidgetIterator final
   CXFA_FFWidget* FindWidgetByName(const WideString& wsWidgetName,
                                   CXFA_FFWidget* pRefWidget);
   void CreateTabOrderWidgetArray();
-  std::vector<CXFA_ContentLayoutItem*> CreateSpaceOrderLayoutItems();
+  cppgc::Persistent<GCedVector<CXFA_ContentLayoutItem>>
+  CreateSpaceOrderLayoutItems();
 
   cppgc::Member<CXFA_ViewLayoutItem> const page_view_layout_;
   std::vector<cppgc::Member<CXFA_ContentLayoutItem>> tab_order_widget_array_;

@@ -449,22 +449,24 @@ CXFA_FFWidget* CXFA_FFTabOrderPageWidgetIterator::FindWidgetByName(
 void CXFA_FFTabOrderPageWidgetIterator::CreateTabOrderWidgetArray() {
   tab_order_widget_array_.clear();
 
-  const std::vector<CXFA_ContentLayoutItem*> items =
+  const cppgc::Persistent<GCedVector<CXFA_ContentLayoutItem>> items =
       CreateSpaceOrderLayoutItems();
-  if (items.empty()) {
+  if (items->storage.empty()) {
     return;
   }
 
-  CXFA_ContentLayoutItem* item = items[0];
-  while (tab_order_widget_array_.size() < items.size()) {
+  CXFA_ContentLayoutItem* item = items->storage[0];
+  while (tab_order_widget_array_.size() < items->storage.size()) {
     if (!pdfium::Contains(tab_order_widget_array_, item)) {
       tab_order_widget_array_.emplace_back(item);
       CXFA_Node* node = item->GetFFWidget()->GetNode();
       if (node->GetFFWidgetType() == XFA_FFWidgetType::kExclGroup) {
-        auto it = std::ranges::find(items, item);
-        size_t index = it != items.end() ? it - items.begin() + 1 : 0;
+        auto it = std::ranges::find(items->storage, item);
+        size_t index =
+            it != items->storage.end() ? it - items->storage.begin() + 1 : 0;
         while (true) {
-          CXFA_FFWidget* radio = items[index % items.size()]->GetFFWidget();
+          CXFA_FFWidget* radio =
+              items->storage[index % items->storage.size()]->GetFFWidget();
           if (radio->GetNode()->GetExclGroupIfExists() != node) {
             break;
           }
@@ -480,24 +482,30 @@ void CXFA_FFTabOrderPageWidgetIterator::CreateTabOrderWidgetArray() {
         continue;
       }
     }
-    auto it = std::ranges::find(items, item);
-    size_t index = it != items.end() ? it - items.begin() + 1 : 0;
-    item = items[index % items.size()];
+    auto it = std::ranges::find(items->storage, item);
+    size_t index =
+        it != items->storage.end() ? it - items->storage.begin() + 1 : 0;
+    item = items->storage[index % items->storage.size()];
   }
 }
 
-std::vector<CXFA_ContentLayoutItem*>
+cppgc::Persistent<GCedVector<CXFA_ContentLayoutItem>>
 CXFA_FFTabOrderPageWidgetIterator::CreateSpaceOrderLayoutItems() {
-  std::vector<CXFA_ContentLayoutItem*> items;
+  cppgc::Persistent<GCedVector<CXFA_ContentLayoutItem>> items =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_ContentLayoutItem>>(
+          page_view_layout_->GetFormNode()
+              ->GetDocument()
+              ->GetHeap()
+              ->GetAllocationHandle());
   CXFA_LayoutItemIterator sIterator(page_view_layout_.Get());
   CXFA_TabParam tabparam;
   bool bCurrentItem = false;
   bool bContentArea = false;
   OrderContainer(&sIterator, nullptr, &tabparam, &bCurrentItem, &bContentArea,
                  false);
-  items.reserve(tabparam.GetChildren().size());
+  items->storage.reserve(tabparam.GetChildren().size());
   for (const auto& layout_item : tabparam.GetChildren()) {
-    items.push_back(layout_item);
+    items->storage.push_back(layout_item);
   }
 
   sIterator.Reset();
@@ -507,7 +515,7 @@ CXFA_FFTabOrderPageWidgetIterator::CreateSpaceOrderLayoutItems() {
   OrderContainer(&sIterator, nullptr, &tabparam, &bCurrentItem, &bContentArea,
                  true);
   for (const auto& layout_item : tabparam.GetChildren()) {
-    items.push_back(layout_item);
+    items->storage.push_back(layout_item);
   }
 
   return items;
