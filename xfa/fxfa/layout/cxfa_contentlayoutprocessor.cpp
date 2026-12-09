@@ -792,16 +792,21 @@ void CXFA_ContentLayoutProcessor::SplitLayoutItem(
     bOrphanedItem = true;
   }
 
-  std::vector<CXFA_ContentLayoutItem*> children;
+  auto* heap = pLayoutItem->GetFormNode()->GetDocument()->GetHeap();
+  cppgc::Persistent<GCedVector<CXFA_ContentLayoutItem>> children =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_ContentLayoutItem>>(
+          heap->GetAllocationHandle());
   while (auto* pFirst = ToContentLayoutItem(pLayoutItem->GetFirstChild())) {
-    children.push_back(pFirst);
-    pLayoutItem->RemoveChild(children.back());
+    children->storage.push_back(pFirst);
+    pLayoutItem->RemoveChild(children->storage.back());
   }
 
   float lHeightForKeep = 0;
   float fAddMarginHeight = 0;
-  std::vector<CXFA_ContentLayoutItem*> keepLayoutItems;
-  for (CXFA_ContentLayoutItem* pChildItem : children) {
+  cppgc::Persistent<GCedVector<CXFA_ContentLayoutItem>> keepLayoutItems =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_ContentLayoutItem>>(
+          heap->GetAllocationHandle());
+  for (CXFA_ContentLayoutItem* pChildItem : children->storage) {
     if (fSplitPos <= fCurTopMargin + pChildItem->s_pos_.y + fCurBottomMargin +
                          kXFALayoutPrecision) {
       if (!ExistContainerKeep(pChildItem->GetFormNode(), true)) {
@@ -812,7 +817,7 @@ void CXFA_ContentLayoutProcessor::SplitLayoutItem(
         continue;
       }
       if (lHeightForKeep < kXFALayoutPrecision) {
-        for (CXFA_ContentLayoutItem* pPreItem : keepLayoutItems) {
+        for (CXFA_ContentLayoutItem* pPreItem : keepLayoutItems->storage) {
           pLayoutItem->RemoveChild(pPreItem);
           pPreItem->s_pos_.y -= fSplitPos;
           if (pPreItem->s_pos_.y < 0) {
@@ -840,9 +845,9 @@ void CXFA_ContentLayoutProcessor::SplitLayoutItem(
                                                pChildItem->s_size_.height) {
       pLayoutItem->AppendLastChild(pChildItem);
       if (ExistContainerKeep(pChildItem->GetFormNode(), false)) {
-        keepLayoutItems.push_back(pChildItem);
+        keepLayoutItems->storage.push_back(pChildItem);
       } else {
-        keepLayoutItems.clear();
+        keepLayoutItems->storage.clear();
       }
       continue;
     }
@@ -1296,7 +1301,9 @@ void CXFA_ContentLayoutProcessor::DoLayoutTableContainer(
   int32_t iRowCount = 0;
   int32_t iColCount = 0;
   {
-    std::vector<CXFA_ContentLayoutItem*> rgRowItems;
+    cppgc::Persistent<GCedVector<CXFA_ContentLayoutItem>> rgRowItems =
+        cppgc::MakeGarbageCollected<GCedVector<CXFA_ContentLayoutItem>>(
+            GetFormNode()->GetDocument()->GetHeap()->GetAllocationHandle());
     std::vector<int32_t> rgRowItemsSpan;
     std::vector<float> rgRowItemsWidth;
     for (CXFA_LayoutItem* pIter = layout_item_->GetFirstChild(); pIter;
@@ -1323,7 +1330,7 @@ void CXFA_ContentLayoutProcessor::DoLayoutTableContainer(
       CXFA_ContentLayoutItem* pRowLayoutCell =
           ToContentLayoutItem(pLayoutChild->GetFirstChild());
       if (pRowLayoutCell) {
-        rgRowItems.push_back(pRowLayoutCell);
+        rgRowItems->storage.push_back(pRowLayoutCell);
         int32_t iColSpan =
             pRowLayoutCell->GetFormNode()->JSObject()->GetInteger(
                 XFA_Attribute::ColSpan);
@@ -1332,30 +1339,31 @@ void CXFA_ContentLayoutProcessor::DoLayoutTableContainer(
       }
     }
 
-    iRowCount = fxcrt::CollectionSize<int32_t>(rgRowItems);
+    iRowCount = fxcrt::CollectionSize<int32_t>(rgRowItems->storage);
     iColCount = 0;
     bool bMoreColumns = true;
     while (bMoreColumns) {
       bMoreColumns = false;
       bool bAutoCol = false;
       for (int32_t i = 0; i < iRowCount; i++) {
-        while (rgRowItems[i] &&
-               (rgRowItemsSpan[i] <= 0 ||
-                !rgRowItems[i]->GetFormNode()->PresenceRequiresSpace())) {
+        while (
+            rgRowItems->storage[i] &&
+            (rgRowItemsSpan[i] <= 0 ||
+             !rgRowItems->storage[i]->GetFormNode()->PresenceRequiresSpace())) {
           CXFA_ContentLayoutItem* pNewCell =
-              ToContentLayoutItem(rgRowItems[i]->GetNextSibling());
+              ToContentLayoutItem(rgRowItems->storage[i]->GetNextSibling());
           if (rgRowItemsSpan[i] < 0 &&
-              rgRowItems[i]->GetFormNode()->PresenceRequiresSpace()) {
+              rgRowItems->storage[i]->GetFormNode()->PresenceRequiresSpace()) {
             pNewCell = nullptr;
           }
-          rgRowItems[i] = pNewCell;
+          rgRowItems->storage[i] = pNewCell;
           rgRowItemsSpan[i] =
               pNewCell ? pNewCell->GetFormNode()->JSObject()->GetInteger(
                              XFA_Attribute::ColSpan)
                        : 0;
           rgRowItemsWidth[i] = pNewCell ? pNewCell->s_size_.width : 0;
         }
-        CXFA_ContentLayoutItem* pCell = rgRowItems[i];
+        CXFA_ContentLayoutItem* pCell = rgRowItems->storage[i];
         if (!pCell) {
           continue;
         }
@@ -1392,7 +1400,7 @@ void CXFA_ContentLayoutProcessor::DoLayoutTableContainer(
       }
 
       for (int32_t i = 0; i < iRowCount; ++i) {
-        if (!rgRowItems[i]) {
+        if (!rgRowItems->storage[i]) {
           continue;
         }
         --rgRowItemsSpan[i];
@@ -1522,11 +1530,13 @@ bool CXFA_ContentLayoutProcessor::ProcessKeepForSplit(
   }
 
   CFX_SizeF childSize = pChildProcessor->GetCurrentComponentSize();
-  std::vector<CXFA_ContentLayoutItem*> keepLayoutItems;
+  cppgc::Persistent<GCedVector<CXFA_ContentLayoutItem>> keepLayoutItems =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_ContentLayoutItem>>(
+          GetFormNode()->GetDocument()->GetHeap()->GetAllocationHandle());
   if (JudgePutNextPage(layout_item_.Get(), childSize.height,
-                       &keepLayoutItems)) {
+                       keepLayoutItems.Get())) {
     array_keep_items_.clear();
-    for (CXFA_ContentLayoutItem* item : keepLayoutItems) {
+    for (CXFA_ContentLayoutItem* item : keepLayoutItems->storage) {
       layout_item_->RemoveChild(item);
       *fContentCurRowY -= item->s_size_.height;
       array_keep_items_.push_back(item);
@@ -1548,7 +1558,7 @@ bool CXFA_ContentLayoutProcessor::ProcessKeepForSplit(
 bool CXFA_ContentLayoutProcessor::JudgePutNextPage(
     CXFA_ContentLayoutItem* pParentLayoutItem,
     float fChildHeight,
-    std::vector<CXFA_ContentLayoutItem*>* pKeepItems) {
+    GCedVector<CXFA_ContentLayoutItem>* pKeepItems) {
   if (!pParentLayoutItem) {
     return false;
   }
@@ -1562,10 +1572,10 @@ bool CXFA_ContentLayoutProcessor::JudgePutNextPage(
     }
 
     if (ExistContainerKeep(pChildLayoutItem->GetFormNode(), false)) {
-      pKeepItems->push_back(pChildLayoutItem);
+      pKeepItems->storage.push_back(pChildLayoutItem);
       fItemsHeight += pChildLayoutItem->s_size_.height;
     } else {
-      pKeepItems->clear();
+      pKeepItems->storage.clear();
       fItemsHeight = 0;
     }
   }

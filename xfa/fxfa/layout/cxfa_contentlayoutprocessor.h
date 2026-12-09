@@ -18,6 +18,7 @@
 
 #include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/unowned_ptr.h"
+#include "fxjs/gc/containers.h"
 #include "fxjs/gc/heap.h"
 #include "v8/include/cppgc/garbage-collected.h"
 #include "v8/include/cppgc/macros.h"
@@ -135,7 +136,7 @@ class CXFA_ContentLayoutProcessor
   void ProcessUnUseBinds(CXFA_Node* pFormNode);
   bool JudgePutNextPage(CXFA_ContentLayoutItem* pParentLayoutItem,
                         float fChildHeight,
-                        std::vector<CXFA_ContentLayoutItem*>* pKeepItems);
+                        GCedVector<CXFA_ContentLayoutItem>* pKeepItems);
 
   void DoLayoutPositionedContainer(Context* context);
   void DoLayoutTableContainer(CXFA_Node* pLayoutNode);
