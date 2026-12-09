@@ -628,6 +628,11 @@ RetainPtr<CFX_Face> CFX_Face::New(RetainPtr<Retainable> cache_entry,
 
 #if defined(PDF_ENABLE_FREETYPE)
   if (CFX_GEModule::IsFreetype()) {
+    // TODO(crbug.com/583538888): Remove this temporary size cap.
+    constexpr size_t kMaxFreeTypeFontSize = 512 * 1024 * 1024;
+    if (data.size() > kMaxFreeTypeFontSize) {
+      return nullptr;
+    }
     CFX_FontMgr* font_mgr = CFX_GEModule::Get()->GetFontMgr();
     FT_FaceRec* face_rec = nullptr;
     if (FT_New_Memory_Face(font_mgr->GetFTLibrary(), data.data(),
