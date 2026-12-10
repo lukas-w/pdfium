@@ -7,6 +7,7 @@
 #ifndef CORE_FXCODEC_FX_CODEC_H_
 #define CORE_FXCODEC_FX_CODEC_H_
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "core/fxcrt/span.h"
@@ -36,7 +37,7 @@ class CFX_DIBAttribute {
 
 void ReverseRGB(pdfium::span<uint8_t> pDestBuf,
                 pdfium::span<const uint8_t> pSrcBuf,
-                int pixels);
+                size_t pixels);
 
 // Can be called only after CFX_GEModule::Create().
 void RegisterEncoders();

@@ -17,7 +17,6 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/notreached.h"
-#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/dib/cfx_cmyk_to_srgb.h"
 
 namespace {
@@ -111,8 +110,7 @@ void CPDF_DeviceCS::TranslateImageLine(pdfium::span<uint8_t> dest_span,
     case Family::kDeviceRGB:
       // Transparency masks are only used with CMYK colorspaces, not DeviceRGB.
       CHECK(!is_transparency_mask);
-      fxcodec::ReverseRGB(dest_span, src_span,
-                          pdfium::checked_cast<int>(pixels));
+      fxcodec::ReverseRGB(dest_span, src_span, pixels);
       break;
     case Family::kDeviceCMYK: {
       auto cmyk_in =

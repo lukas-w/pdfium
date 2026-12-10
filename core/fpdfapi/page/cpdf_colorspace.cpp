@@ -792,7 +792,7 @@ void CPDF_CalRGB::TranslateImageLine(pdfium::span<uint8_t> dest_span,
                                      bool is_transparency_mask) const {
   // Transparency masks are only used with CMYK colorspaces, not CalRGB.
   CHECK(!is_transparency_mask);
-  fxcodec::ReverseRGB(dest_span, src_span, pdfium::checked_cast<int>(pixels));
+  fxcodec::ReverseRGB(dest_span, src_span, pixels);
 }
 
 CPDF_LabCS::CPDF_LabCS() : CPDF_ColorSpace(Family::kLab) {}
@@ -973,7 +973,7 @@ void CPDF_ICCBasedCS::TranslateImageLine(pdfium::span<uint8_t> dest_span,
   CHECK(!is_transparency_mask);
 
   if (profile_->IsSRGB()) {
-    fxcodec::ReverseRGB(dest_span, src_span, pdfium::checked_cast<int>(pixels));
+    fxcodec::ReverseRGB(dest_span, src_span, pixels);
     return;
   }
   if (!profile_->IsSupported()) {

@@ -303,7 +303,8 @@ void CPDF_Image::SetImage(const RetainPtr<CFX_DIBitmap>& pBitmap) {
     }
   } else if (bpp == 24) {
     for (int32_t row = 0; row < BitmapHeight; row++) {
-      fxcodec::ReverseRGB(dest_span, src_span, BitmapWidth);
+      fxcodec::ReverseRGB(dest_span, src_span,
+                          pdfium::checked_cast<size_t>(BitmapWidth));
       dest_span = dest_span.subspan(dest_pitch);
       src_span = src_span.subspan(static_cast<size_t>(src_pitch));
     }
