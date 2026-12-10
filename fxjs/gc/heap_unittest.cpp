@@ -31,17 +31,17 @@ class PseudoCollectible : public cppgc::GarbageCollected<PseudoCollectible> {
     s_dead_.insert(this);
   }
 
-  bool IsLive() const { return pdfium::Contains(s_live_, this); }
+  bool IsLive() { return pdfium::Contains(s_live_, this); }
 
   virtual void Trace(cppgc::Visitor* visitor) const {}
 
  private:
-  static std::set<const PseudoCollectible*> s_live_;
-  static std::set<const PseudoCollectible*> s_dead_;
+  static std::set<void*> s_live_;
+  static std::set<void*> s_dead_;
 };
 
-std::set<const PseudoCollectible*> PseudoCollectible::s_live_;
-std::set<const PseudoCollectible*> PseudoCollectible::s_dead_;
+std::set<void*> PseudoCollectible::s_live_;
+std::set<void*> PseudoCollectible::s_dead_;
 
 class CollectibleHolder {
  public:
@@ -103,6 +103,7 @@ TEST_F(HeapUnitTest, NoReferences) {
     EXPECT_EQ(1u, PseudoCollectible::LiveCount());
     EXPECT_EQ(0u, PseudoCollectible::DeadCount());
   }
+
   FXGC_ForceGarbageCollection(heap1.get());
   EXPECT_EQ(0u, PseudoCollectible::LiveCount());
   EXPECT_EQ(1u, PseudoCollectible::DeadCount());

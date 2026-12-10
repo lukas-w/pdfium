@@ -623,7 +623,9 @@ void CJX_Object::SetContent(const WideString& wsContent,
                                                       wsSaveTextArray[i]);
             i++;
           }
-          for (auto* pArrayNode : pBind->GetBindItemsCopy()) {
+          cppgc::Persistent<GCedVector<CXFA_Node>> items_copy =
+              pBind->GetBindItemsCopy();
+          for (auto& pArrayNode : items_copy->storage) {
             if (pArrayNode != GetXFANode()) {
               pArrayNode->JSObject()->SetContent(wsContent, wsContent, bNotify,
                                                  bScriptModify, false);
@@ -651,7 +653,9 @@ void CJX_Object::SetContent(const WideString& wsContent,
       if (pBindNode && bSyncData) {
         pBindNode->JSObject()->SetContent(wsContent, wsXMLValue, bNotify,
                                           bScriptModify, false);
-        for (auto* pArrayNode : pBindNode->GetBindItemsCopy()) {
+        cppgc::Persistent<GCedVector<CXFA_Node>> items_copy =
+            pBindNode->GetBindItemsCopy();
+        for (auto& pArrayNode : items_copy->storage) {
           if (pArrayNode != GetXFANode()) {
             pArrayNode->JSObject()->SetContent(wsContent, wsContent, bNotify,
                                                true, false);
@@ -722,7 +726,9 @@ void CJX_Object::SetContent(const WideString& wsContent,
 
   SetAttributeValueImpl(wsContent, wsXMLValue, bNotify, bScriptModify);
   if (pBindNode && bSyncData) {
-    for (auto* pArrayNode : pBindNode->GetBindItemsCopy()) {
+    cppgc::Persistent<GCedVector<CXFA_Node>> items_copy =
+        pBindNode->GetBindItemsCopy();
+    for (auto& pArrayNode : items_copy->storage) {
       pArrayNode->JSObject()->SetContent(wsContent, wsContent, bNotify,
                                          bScriptModify, false);
     }
@@ -1348,21 +1354,18 @@ void CJX_Object::ScriptSomDefaultValue(v8::Isolate* pIsolate,
     WideString wsFormatValue = wsNewValue;
     CXFA_Node* pContainerNode = nullptr;
     if (GetXFANode()->GetPacketType() == XFA_PacketType::Datasets) {
-      WideString wsPicture;
-      for (auto* pFormNode : GetXFANode()->GetBindItemsCopy()) {
+      cppgc::Persistent<GCedVector<CXFA_Node>> items_copy =
+          GetXFANode()->GetBindItemsCopy();
+      for (auto& pFormNode : items_copy->storage) {
         if (!pFormNode || pFormNode->HasRemovedChildren()) {
           continue;
         }
-
         pContainerNode = pFormNode->GetContainerNode();
-        if (pContainerNode) {
-          wsPicture =
-              pContainerNode->GetPictureContent(XFA_ValuePicture::kDataBind);
-        }
-        if (!wsPicture.IsEmpty()) {
+        if (pContainerNode &&
+            !pContainerNode->GetPictureContent(XFA_ValuePicture::kDataBind)
+                 .IsEmpty()) {
           break;
         }
-
         pContainerNode = nullptr;
       }
     } else if (GetXFANode()->GetPacketType() == XFA_PacketType::Form) {

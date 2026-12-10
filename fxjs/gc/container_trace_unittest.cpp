@@ -11,8 +11,11 @@
 #include <set>
 #include <vector>
 
+#include "fxjs/gc/containers.h"
+#include "testing/fxgc_unittest.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "v8/include/cppgc/member.h"
+#include "v8/include/cppgc/persistent.h"
 
 namespace {
 
@@ -32,9 +35,11 @@ class CountingVisitor {
   int call_count_ = 0;
 };
 
+class ContainerTraceTest : public FXGCUnitTest {};
+
 }  // namespace
 
-TEST(ContainerTrace, ActualListTrace) {
+TEST_F(ContainerTraceTest, ActualListTrace) {
   std::list<cppgc::Member<Thing>> thing;
   thing.emplace_back(nullptr);
 
@@ -43,47 +48,62 @@ TEST(ContainerTrace, ActualListTrace) {
   EXPECT_EQ(1, cv.call_count());
 }
 
-TEST(ContainerTrace, ActualMapTraceFirst) {
-  std::map<cppgc::Member<Thing>, int> thing;
-  thing[nullptr] = 42;
+TEST_F(ContainerTraceTest, ActualMapTraceFirst) {
+  cppgc::Persistent<GCedMap<Thing, int>> thing =
+      cppgc::MakeGarbageCollected<GCedMap<Thing, int>>(
+          heap()->GetAllocationHandle());
+
+  thing->storage[nullptr] = 42;
 
   CountingVisitor cv;
-  ContainerTrace(&cv, thing);
+  ContainerTrace(&cv, thing->storage);
   EXPECT_EQ(1, cv.call_count());
 }
 
-TEST(ContainerTrace, ActualMapTraceSecond) {
-  std::map<int, cppgc::Member<Thing>> thing;
-  thing[42] = nullptr;
+TEST_F(ContainerTraceTest, ActualMapTraceSecond) {
+  cppgc::Persistent<GCedMap<int, Thing>> thing =
+      cppgc::MakeGarbageCollected<GCedMap<int, Thing>>(
+          heap()->GetAllocationHandle());
+
+  thing->storage[42] = nullptr;
 
   CountingVisitor cv;
-  ContainerTrace(&cv, thing);
+  ContainerTrace(&cv, thing->storage);
   EXPECT_EQ(1, cv.call_count());
 }
 
-TEST(ContainerTrace, ActualMapTraceBoth) {
-  std::map<cppgc::Member<Thing>, cppgc::Member<Thing>> thing;
-  thing[nullptr] = nullptr;
+TEST_F(ContainerTraceTest, ActualMapTraceBoth) {
+  cppgc::Persistent<GCedMap<Thing, Thing>> thing =
+      cppgc::MakeGarbageCollected<GCedMap<Thing, Thing>>(
+          heap()->GetAllocationHandle());
+
+  thing->storage[nullptr] = nullptr;
 
   CountingVisitor cv;
-  ContainerTrace(&cv, thing);
+  ContainerTrace(&cv, thing->storage);
   EXPECT_EQ(2, cv.call_count());
 }
 
-TEST(ContainerTrace, ActualSetTrace) {
-  std::set<cppgc::Member<Thing>> thing;
-  thing.insert(nullptr);
+TEST_F(ContainerTraceTest, ActualSetTrace) {
+  cppgc::Persistent<GCedSet<Thing>> thing =
+      cppgc::MakeGarbageCollected<GCedSet<Thing>>(
+          heap()->GetAllocationHandle());
+
+  thing->storage.insert(nullptr);
 
   CountingVisitor cv;
-  ContainerTrace(&cv, thing);
+  ContainerTrace(&cv, thing->storage);
   EXPECT_EQ(1, cv.call_count());
 }
 
-TEST(ContainerTrace, ActualVectorTrace) {
-  std::vector<cppgc::Member<Thing>> thing;
-  thing.emplace_back(nullptr);
+TEST_F(ContainerTraceTest, ActualVectorTrace) {
+  cppgc::Persistent<GCedVector<Thing>> thing =
+      cppgc::MakeGarbageCollected<GCedVector<Thing>>(
+          heap()->GetAllocationHandle());
+
+  thing->storage.emplace_back(nullptr);
 
   CountingVisitor cv;
-  ContainerTrace(&cv, thing);
+  ContainerTrace(&cv, thing->storage);
   EXPECT_EQ(1, cv.call_count());
 }

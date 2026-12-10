@@ -105,8 +105,8 @@ config("pdfium_common_config") {
       defines += [ "PDF_ENABLE_UNOWNED_PTR_EXCLUSION" ]
     }
 
-    # Catch misuse of cppgc in XFA.
     if (pdf_enable_xfa) {
+      # Catch general misuse of cppgc in XFA.
       cflags += [
         "-Xclang",
         "-add-plugin",
@@ -114,12 +114,20 @@ config("pdfium_common_config") {
         "blink-gc-plugin",
       ]
 
-      # Disable GC plugin forbidding off-heap collections of GCed:
+      # Disable GC plugin forbidding off-heap collections of GCed.
       cflags += [
         "-Xclang",
         "-plugin-arg-blink-gc-plugin",
         "-Xclang",
         "disable-off-heap-collections-of-gced-check",
+      ]
+
+      # Enable a subset of the above for STL containers
+      cflags += [
+        "-Xclang",
+        "-plugin-arg-blink-gc-plugin",
+        "-Xclang",
+        "enable-off-heap-collections-of-gced-on-stack-check",
       ]
     }
   }

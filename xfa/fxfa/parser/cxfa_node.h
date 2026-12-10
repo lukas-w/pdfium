@@ -232,7 +232,7 @@ class CXFA_Node : public CXFA_Object, public GCedTreeNodeMixin<CXFA_Node> {
   void SetDataDescriptionNode(CXFA_Node* pDataDescriptionNode);
   CXFA_Node* GetBindData();
   bool HasBindItems() const { return !binding_nodes_.empty(); }
-  std::vector<CXFA_Node*> GetBindItemsCopy() const;
+  cppgc::Persistent<GCedVector<CXFA_Node>> GetBindItemsCopy() const;
   void AddBindItem(CXFA_Node* pFormNode);
   // Returns true if there are still more items.
   bool RemoveBindItem(CXFA_Node* pFormNode);

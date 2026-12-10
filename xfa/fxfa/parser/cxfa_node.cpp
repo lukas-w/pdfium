@@ -734,11 +734,12 @@ CXFA_Node* FindFirstSiblingNamed(CXFA_Node* parent, uint32_t dwNameHash) {
 CXFA_Node* FindFirstSiblingNamedInList(CXFA_Node* parent,
                                        uint32_t dwNameHash,
                                        Mask<XFA_NodeFilter> dwFilter) {
-  for (CXFA_Node* child : parent->GetNodeListWithFilter(dwFilter)->storage) {
+  cppgc::Persistent<GCedVector<CXFA_Node>> node_list =
+      parent->GetNodeListWithFilter(dwFilter);
+  for (auto& child : node_list->storage) {
     if (child->GetNameHash() == dwNameHash) {
       return child;
     }
-
     CXFA_Node* result = FindFirstSiblingNamed(child, dwNameHash);
     if (result) {
       return result;
@@ -761,11 +762,12 @@ CXFA_Node* FindFirstSiblingOfClass(CXFA_Node* parent, XFA_Element element) {
 CXFA_Node* FindFirstSiblingOfClassInList(CXFA_Node* parent,
                                          XFA_Element element,
                                          Mask<XFA_NodeFilter> dwFilter) {
-  for (CXFA_Node* child : parent->GetNodeListWithFilter(dwFilter)->storage) {
+  cppgc::Persistent<GCedVector<CXFA_Node>> node_list =
+      parent->GetNodeListWithFilter(dwFilter);
+  for (auto& child : node_list->storage) {
     if (child->GetElementType() == element) {
       return child;
     }
-
     CXFA_Node* result = FindFirstSiblingOfClass(child, element);
     if (result) {
       return result;
@@ -800,12 +802,12 @@ void TraverseSiblings(CXFA_Node* parent,
                       bool bIsClassName) {
   DCHECK(parent);
   DCHECK(pSiblings);
-  for (CXFA_Node* child :
-       parent->GetNodeListWithFilter(XFA_NodeFilter::kChildren)->storage) {
+  cppgc::Persistent<GCedVector<CXFA_Node>> node_list =
+      parent->GetNodeListWithFilter(XFA_NodeFilter::kChildren);
+  for (auto& child : node_list->storage) {
     if (child->GetElementType() == XFA_Element::Variables) {
       continue;
     }
-
     if (bIsClassName) {
       if (child->GetClassHashCode() == dwNameHash) {
         pSiblings->storage.push_back(child);
@@ -828,8 +830,9 @@ void TraversePropertiesOrSiblings(CXFA_Node* parent,
                                   bool bIsClassName) {
   DCHECK(parent);
   DCHECK(pSiblings);
-  for (CXFA_Node* child :
-       parent->GetNodeListWithFilter(XFA_NodeFilter::kProperties)->storage) {
+  cppgc::Persistent<GCedVector<CXFA_Node>> node_list =
+      parent->GetNodeListWithFilter(XFA_NodeFilter::kProperties);
+  for (auto& child : node_list->storage) {
     if (bIsClassName) {
       if (child->GetClassHashCode() == dwNameHash) {
         pSiblings->storage.push_back(child);
@@ -1394,8 +1397,15 @@ CXFA_Node* CXFA_Node::GetBindData() {
   return GetBindingNode();
 }
 
-std::vector<CXFA_Node*> CXFA_Node::GetBindItemsCopy() const {
-  return pdfium::ToVector<CXFA_Node*>(binding_nodes_);
+cppgc::Persistent<GCedVector<CXFA_Node>> CXFA_Node::GetBindItemsCopy() const {
+  cppgc::Persistent<GCedVector<CXFA_Node>> nodes =
+      cppgc::MakeGarbageCollected<GCedVector<CXFA_Node>>(
+          document_->GetHeap()->GetAllocationHandle());
+  nodes->storage.reserve(binding_nodes_.size());
+  for (auto& node : binding_nodes_) {
+    nodes->storage.push_back(node);
+  }
+  return nodes;
 }
 
 void CXFA_Node::AddBindItem(CXFA_Node* pFormNode) {
@@ -1479,7 +1489,9 @@ CXFA_Node* CXFA_Node::GetContainerNode() {
     }
 
     CXFA_Node* pFieldNode = nullptr;
-    for (auto* pFormNode : pDataNode->GetBindItemsCopy()) {
+    cppgc::Persistent<GCedVector<CXFA_Node>> items_copy =
+        pDataNode->GetBindItemsCopy();
+    for (auto& pFormNode : items_copy->storage) {
       if (!pFormNode || pFormNode->HasRemovedChildren()) {
         continue;
       }
@@ -3041,11 +3053,12 @@ CXFA_Node::BoolScriptResult CXFA_Node::ExecuteBoolScript(
         }
       }
       if (context->GetScriptNodeArray()) {
-        for (CXFA_Node* pRefNode : context->GetScriptNodeArray()->storage) {
+        cppgc::Persistent<GCedVector<CXFA_Node>> node_array =
+            context->GetScriptNodeArray();
+        for (auto& pRefNode : node_array->storage) {
           if (pRefNode == this) {
             continue;
           }
-
           CJX_Object::CalcData* pGlobalData =
               pRefNode->JSObject()->GetOrCreateCalcData(doc->GetHeap());
           if (!pdfium::Contains(pGlobalData->globals_, this)) {
