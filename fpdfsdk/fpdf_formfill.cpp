@@ -1016,7 +1016,10 @@ FORM_SetTextDirection(FPDF_FORMHANDLE handle,
   auto* form_fill_env = CPDFSDKFormFillEnvironmentFromFPDFFormHandle(handle);
   CFFL_InteractiveFormFiller* form_filler =
       form_fill_env->GetInteractiveFormFiller();
-  form_filler->UpdateFormFieldTextDirection(widget, paragraph_direction);
+
+  ObservedPtr<CPDFSDK_Widget> observed_widget(widget);
+  form_filler->UpdateFormFieldTextDirection(observed_widget,
+                                            paragraph_direction);
 
   return true;
 }

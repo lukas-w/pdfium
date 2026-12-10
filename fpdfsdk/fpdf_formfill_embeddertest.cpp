@@ -3850,3 +3850,75 @@ TEST_F(FPDFFormFillTextFormEmbedderTest, CutAllTextUndoRestoresAllCharacters) {
   EXPECT_TRUE(CanUndo());
   EXPECT_TRUE(CanRedo());
 }
+
+class UnloadPage0Delegate final : public EmbedderTest::Delegate {
+ public:
+  UnloadPage0Delegate(EmbedderTest* test, FPDF_PAGE page0, bool close_page0)
+      : test_(test), page0_(page0), close_page0_(close_page0) {}
+
+  FPDF_PAGE GetPage(FPDF_FORMFILLINFO* info,
+                    FPDF_DOCUMENT document,
+                    int page_index) override {
+    if (page_index != 1) {
+      return EmbedderTest::Delegate::GetPage(info, document, page_index);
+    }
+    if (page0_) {
+      FPDF_PAGE page = page0_;
+      page0_ = nullptr;
+      if (close_page0_) {
+        test_->UnloadPage(page);
+      } else {
+        FORM_OnBeforeClosePage(page, test_->form_handle());
+      }
+    }
+    if (!page1_) {
+      page1_ = test_->LoadPage(1);
+    }
+    return page1_;
+  }
+
+  bool page0_is_loaded() const { return !!page0_; }
+  FPDF_PAGE page1() const { return page1_; }
+
+ private:
+  UnownedPtr<EmbedderTest> const test_;
+  FPDF_PAGE page0_;
+  const bool close_page0_;
+  FPDF_PAGE page1_ = nullptr;
+};
+
+#ifdef PDF_ENABLE_V8
+TEST_F(FPDFFormFillEmbedderTest, SetFocusUnloadsCurrentPage) {
+  ASSERT_TRUE(OpenDocument("bug_589943113.pdf"));
+  FPDF_PAGE page0 = LoadPage(0);
+  ASSERT_TRUE(page0);
+
+  auto& delegate =
+      SetOwnedDelegate<UnloadPage0Delegate>(this, page0, /*close_page0=*/true);
+  DoOpenActions();
+
+  EXPECT_FALSE(delegate.page0_is_loaded());
+  ASSERT_TRUE(delegate.page1());
+  UnloadPage(delegate.page1());
+}
+#endif  // PDF_ENABLE_V8
+
+TEST_F(FPDFFormFillEmbedderTest, SetTextDirectionUnloadsPage) {
+  ASSERT_TRUE(OpenDocument("bug_589943113.pdf"));
+  FPDF_PAGE page0 = LoadPage(0);
+  ASSERT_TRUE(page0);
+
+  ScopedFPDFAnnotation annot(FPDFPage_GetAnnot(page0, 0));
+  ASSERT_TRUE(annot);
+
+  auto& delegate =
+      SetOwnedDelegate<UnloadPage0Delegate>(this, page0, /*close_page0=*/false);
+  EXPECT_TRUE(
+      FORM_SetTextDirection(form_handle(), annot.get(), FPDF_TEXTDIR_RTL));
+
+  EXPECT_FALSE(delegate.page0_is_loaded());
+  ASSERT_TRUE(delegate.page1());
+  annot.reset();
+  UnloadPageNoEvents(page0);
+  UnloadPage(delegate.page1());
+}
