@@ -220,7 +220,8 @@ class CXFA_Node : public CXFA_Object, public GCedTreeNodeMixin<CXFA_Node> {
   CXFA_Node* GetFirstContainerChild() const;
   CXFA_Node* GetContainerParent() const;
 
-  std::vector<CXFA_Node*> GetNodeListForType(XFA_Element eTypeFilter);
+  cppgc::Persistent<GCedVector<CXFA_Node>> GetNodeListForType(
+      XFA_Element eTypeFilter);
   cppgc::Persistent<GCedVector<CXFA_Node>> GetNodeListWithFilter(
       Mask<XFA_NodeFilter> dwFilter);
   CXFA_Node* CreateSamePacketNode(XFA_Element eType);

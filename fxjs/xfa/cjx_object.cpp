@@ -12,7 +12,6 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/containers/contains.h"
-#include "core/fxcrt/containers/to_vector.h"
 #include "core/fxcrt/fx_extension.h"
 #include "core/fxcrt/fx_memory.h"
 #include "core/fxcrt/span.h"
@@ -588,10 +587,7 @@ void CJX_Object::SetContent(const WideString& wsContent,
           std::vector<WideString> wsSaveTextArray =
               fxcrt::Split(wsContent, L'\n');
           cppgc::Persistent<GCedVector<CXFA_Node>> value_nodes =
-              cppgc::MakeGarbageCollected<GCedVector<CXFA_Node>>(
-                  GetDocument()->GetHeap()->GetAllocationHandle());
-          value_nodes->storage = pdfium::ToVector<cppgc::Member<CXFA_Node>>(
-              pBind->GetNodeListForType(XFA_Element::DataValue));
+              pBind->GetNodeListForType(XFA_Element::DataValue);
 
           // Adusting node count might have side effects, do not trust that
           // we'll ever actually get there.
@@ -618,8 +614,7 @@ void CJX_Object::SetContent(const WideString& wsContent,
                 pBind->RemoveChildAndNotify(value_nodes->storage[i], true);
               }
             }
-            value_nodes->storage = pdfium::ToVector<cppgc::Member<CXFA_Node>>(
-                pBind->GetNodeListForType(XFA_Element::DataValue));
+            value_nodes = pBind->GetNodeListForType(XFA_Element::DataValue);
           }
           DCHECK_EQ(value_nodes->storage.size(), wsSaveTextArray.size());
           size_t i = 0;
