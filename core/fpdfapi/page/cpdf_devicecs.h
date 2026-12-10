@@ -26,9 +26,7 @@ class CPDF_DeviceCS final : public CPDF_ColorSpace {
                        float* max) const override;
   void TranslateImageLine(pdfium::span<uint8_t> dest_span,
                           pdfium::span<const uint8_t> src_span,
-                          int pixels,
-                          int image_width,
-                          int image_height,
+                          size_t pixels,
                           bool is_transparency_mask) const override;
   uint32_t v_Load(CPDF_Document* doc,
                   const CPDF_Array* pArray,

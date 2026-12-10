@@ -1097,8 +1097,9 @@ bool CPDF_DIB::TranslateScanline24bppDefaultDecode(
     }
 
     if (ComponentCountMatchesColorSpace()) {
-      color_space_->TranslateImageLine(dest_scan, src_scan, GetWidth(),
-                                       GetWidth(), GetHeight(), TransMask());
+      color_space_->TranslateImageLine(dest_scan, src_scan,
+                                       pdfium::checked_cast<size_t>(GetWidth()),
+                                       TransMask());
     }
     return true;
   }

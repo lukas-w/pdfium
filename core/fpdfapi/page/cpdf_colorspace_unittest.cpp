@@ -23,7 +23,7 @@ TEST(CPDFCalGrayTest, TranslateImageLine) {
   uint8_t dst[12];
   std::ranges::fill(dst, 0xbd);
   // Transparency masks are only used with CMYK colorspaces, not CalGray.
-  pCal->TranslateImageLine(dst, kSrc, 4, 4, 1, /*is_transparency_mask=*/false);
+  pCal->TranslateImageLine(dst, kSrc, 4, /*is_transparency_mask=*/false);
   EXPECT_THAT(dst, ElementsAre(255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0));
 }
 
@@ -35,6 +35,6 @@ TEST(CPDFCalRGBTest, TranslateImageLine) {
   uint8_t dst[12];
   std::ranges::fill(dst, 0xbd);
   // Transparency masks are only used with CMYK colorspaces, not CalRGB.
-  pCal->TranslateImageLine(dst, kSrc, 4, 4, 1, /*is_transparency_mask=*/false);
+  pCal->TranslateImageLine(dst, kSrc, 4, /*is_transparency_mask=*/false);
   EXPECT_THAT(dst, ElementsAre(0, 0, 255, 0, 255, 0, 255, 0, 0, 128, 128, 128));
 }

@@ -120,9 +120,7 @@ class CPDF_ColorSpace : public Retainable, public Observable {
 
   virtual void TranslateImageLine(pdfium::span<uint8_t> dest_span,
                                   pdfium::span<const uint8_t> src_span,
-                                  int pixels,
-                                  int image_width,
-                                  int image_height,
+                                  size_t pixels,
                                   bool is_transparency_mask) const;
   virtual bool IsNormal() const;
 
