@@ -8,9 +8,11 @@
 #include <stdint.h>
 
 #include <memory>
+#include <optional>
 
 #include "core/fpdfapi/page/cpdf_colorspace.h"
 #include "core/fpdfapi/page/jpx_decode_conversion.h"
+#include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/fx_safe_types.h"
 #include "core/fxcrt/retain_ptr.h"
 #include "core/fxge/dib/cfx_dibitmap.h"
@@ -18,36 +20,44 @@
 
 namespace {
 
-bool CheckImageSize(const CJPX_Decoder::JpxImageInfo& image_info,
+bool CheckImageSize(const CJPX_Decoder& decoder,
                     uint8_t resolution_levels_to_skip) {
   static constexpr uint32_t kMaxDimension = 4096;
   static constexpr uint32_t kMaxChannels = 16;
   static constexpr size_t kMaxOpenJpegMemBytes = 64 * 1024 * 1024;  // 64 MiB.
 
-  if (image_info.channels > kMaxChannels || resolution_levels_to_skip >= 32) {
+  const uint32_t channels = decoder.GetInfo().channels;
+  if (channels > kMaxChannels || resolution_levels_to_skip >= 32) {
     return false;
   }
 
-  // `image_info.width` and `image_info.height` are already scaled down by
+  // Component dimensions are already scaled down by
   // `resolution_levels_to_skip`, whereas OpenJPEG allocates tile structures for
   // all resolution levels up to full resolution.
   const uint32_t scale = 1u << resolution_levels_to_skip;
-  FX_SAFE_UINT32 full_width = image_info.width;
-  full_width *= scale;
-  FX_SAFE_UINT32 full_height = image_info.height;
-  full_height *= scale;
-  if (!full_width.IsValid() || !full_height.IsValid() ||
-      full_width.ValueOrDie() > kMaxDimension ||
-      full_height.ValueOrDie() > kMaxDimension) {
-    return false;
-  }
+  FX_SAFE_SIZE_T total_mem = 0;
+  for (uint32_t i = 0; i < channels; ++i) {
+    const std::optional<CFX_Size> size = decoder.GetComponentSizeForTesting(i);
+    if (!size.has_value()) {
+      return false;
+    }
+    FX_SAFE_UINT32 full_width = size.value().width;
+    full_width *= scale;
+    FX_SAFE_UINT32 full_height = size.value().height;
+    full_height *= scale;
+    if (!full_width.IsValid() || !full_height.IsValid() ||
+        full_width.ValueOrDie() > kMaxDimension ||
+        full_height.ValueOrDie() > kMaxDimension) {
+      return false;
+    }
 
-  // OpenJPEG stores each sample as a 32-bit int.
-  FX_SAFE_SIZE_T mem = full_width;
-  mem *= full_height;
-  mem *= image_info.channels;
-  mem *= sizeof(int32_t);
-  return mem.IsValid() && mem.ValueOrDie() <= kMaxOpenJpegMemBytes;
+    // OpenJPEG stores each sample as a 32-bit int.
+    FX_SAFE_SIZE_T comp_mem = full_width;
+    comp_mem *= full_height;
+    comp_mem *= sizeof(int32_t);
+    total_mem += comp_mem;
+  }
+  return total_mem.IsValid() && total_mem.ValueOrDie() <= kMaxOpenJpegMemBytes;
 }
 
 }  // namespace
@@ -70,8 +80,7 @@ void DecodeJpxForFuzzing(pdfium::span<const uint8_t> data,
 
   // A call to StartDecode() could be too expensive if image size is very big,
   // so check size before calling StartDecode().
-  CJPX_Decoder::JpxImageInfo image_info = decoder->GetInfo();
-  if (!CheckImageSize(image_info, resolution_levels_to_skip)) {
+  if (!CheckImageSize(*decoder, resolution_levels_to_skip)) {
     return;
   }
 
@@ -80,10 +89,11 @@ void DecodeJpxForFuzzing(pdfium::span<const uint8_t> data,
   }
 
   // StartDecode() could change image size, so check again.
-  image_info = decoder->GetInfo();
-  if (!CheckImageSize(image_info, resolution_levels_to_skip)) {
+  if (!CheckImageSize(*decoder, resolution_levels_to_skip)) {
     return;
   }
+
+  CJPX_Decoder::JpxImageInfo image_info = decoder->GetInfo();
 
   // TODO(thestig): Add colorspace support.
   RetainPtr<CPDF_ColorSpace> color_space;

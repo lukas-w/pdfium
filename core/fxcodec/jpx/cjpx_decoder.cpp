@@ -17,6 +17,7 @@
 #include "core/fxcodec/jpx/jpx_decode_utils.h"
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/fx_ceil_div.h"
+#include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/fx_safe_types.h"
 #include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/ptr_util.h"
@@ -460,6 +461,17 @@ void CJPX_Decoder::Sycc444ToRgbForTesting(opj_image_t* img) {
 // static
 void CJPX_Decoder::ColorSyccToRgbForTesting(opj_image_t* img) {
   color_sycc_to_rgb(img);
+}
+
+std::optional<CFX_Size> CJPX_Decoder::GetComponentSizeForTesting(
+    uint32_t index) const {
+  const opj_image_comp_t& comp = components_span(image_.get())[index];
+  std::optional<int32_t> width = pdfium::try_cast<int32_t>(comp.w);
+  std::optional<int32_t> height = pdfium::try_cast<int32_t>(comp.h);
+  if (!width.has_value() || !height.has_value()) {
+    return std::nullopt;
+  }
+  return CFX_Size(width.value(), height.value());
 }
 
 CJPX_Decoder::CJPX_Decoder(ColorSpaceOption option)

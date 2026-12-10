@@ -10,7 +10,9 @@
 #include <stdint.h>
 
 #include <memory>
+#include <optional>
 
+#include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/raw_span.h"
 #include "core/fxcrt/span.h"
 
@@ -53,6 +55,7 @@ class CJPX_Decoder {
   static void Sycc422ToRgbForTesting(opj_image_t* img);
   static void Sycc444ToRgbForTesting(opj_image_t* img);
   static void ColorSyccToRgbForTesting(opj_image_t* img);
+  std::optional<CFX_Size> GetComponentSizeForTesting(uint32_t index) const;
 
   ~CJPX_Decoder();
 
