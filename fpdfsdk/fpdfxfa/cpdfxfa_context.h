@@ -113,6 +113,7 @@ class CPDFXFA_Context final : public CPDF_Document::Extension,
 
  private:
   CJS_Runtime* GetCJSRuntime() const;
+  void CloseXFADoc();
   bool SavePackage(const RetainPtr<IFX_SeekableStream>& pStream,
                    XFA_HashCode code);
 

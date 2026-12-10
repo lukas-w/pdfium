@@ -139,13 +139,7 @@ CPDFXFA_Context::CPDFXFA_Context(CPDF_Document* pPDFDoc)
 
 CPDFXFA_Context::~CPDFXFA_Context() {
   load_status_ = LoadStatus::kClosing;
-  if (xfadoc_ && xfadoc_->GetXFADoc()) {
-    xfadoc_->GetXFADoc()->ClearLayoutData();
-    xfadoc_view_.Clear();
-    xfadoc_.Clear();
-    xfaapp_.Clear();
-    FXGC_ForceGarbageCollection(gc_heap_.get());
-  }
+  CloseXFADoc();
   if (form_fill_env_) {
     form_fill_env_->OnDetachFromDocument();
   }
@@ -161,18 +155,26 @@ void CPDFXFA_Context::SetFormFillEnv(
   // happen here, while the outgoing environment and its CJS_Runtime are
   // still alive for the finalizers to reach; waiting until context teardown
   // comes far too late because the environment may be long gone by then.
-  if (xfadoc_ && xfadoc_->GetXFADoc()) {
-    xfadoc_->GetXFADoc()->ClearLayoutData();
-    xfadoc_view_.Clear();
-    xfadoc_.Clear();
-    xfaapp_.Clear();
-    FXGC_ForceGarbageCollection(gc_heap_.get());
-  }
+  CloseXFADoc();
   form_fill_env_.Reset(pFormFillEnv);
   if (form_fill_env_ && gc_heap_ && !xfaapp_) {
     xfaapp_ = cppgc::MakeGarbageCollected<CXFA_FFApp>(
         gc_heap_->GetAllocationHandle(), this);
   }
+}
+
+void CPDFXFA_Context::CloseXFADoc() {
+  if (!xfadoc_ || !xfadoc_->GetXFADoc()) {
+    return;
+  }
+  if (xfadoc_view_) {
+    xfadoc_view_->RunDocClose();
+  }
+  xfadoc_->GetXFADoc()->ClearLayoutData();
+  xfadoc_view_.Clear();
+  xfadoc_.Clear();
+  xfaapp_.Clear();
+  FXGC_ForceGarbageCollection(gc_heap_.get());
 }
 
 bool CPDFXFA_Context::LoadXFADoc() {

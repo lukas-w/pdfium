@@ -76,10 +76,6 @@ CXFA_FFDoc::CXFA_FFDoc(CXFA_FFApp* pApp,
 CXFA_FFDoc::~CXFA_FFDoc() = default;
 
 void CXFA_FFDoc::PreFinalize() {
-  if (doc_view_) {
-    doc_view_->RunDocClose();
-  }
-
   if (document_) {
     document_->ClearLayoutData();
   }
