@@ -2767,3 +2767,23 @@ TEST_F(FPDFTextEmbedderTest, OverflowingPageDimensions) {
                 ElementsAreArray(kExpectedText));
   }
 }
+
+TEST_F(FPDFTextEmbedderTest, Bug588752146) {
+  ASSERT_TRUE(OpenDocument("bug_588752146.pdf"));
+  ScopedPage page = LoadScopedPage(0);
+  ASSERT_TRUE(page);
+
+  ScopedFPDFTextPage text_page(FPDFText_LoadPage(page.get()));
+  ASSERT_TRUE(text_page);
+
+  // TODO(crbug.com/588752146): FPDFText_GetText() should extract "Foo Bar Qux".
+  static constexpr char kExpectedText[] = "Foo Qux";
+  static constexpr int kExpectedTextSize = std::size(kExpectedText);
+  std::array<FPDF_WCHAR, 32> buffer = {};
+  ASSERT_EQ(kExpectedTextSize,
+            FPDFText_GetText(text_page.get(), 0,
+                             pdfium::checked_cast<int>(buffer.size() - 1),
+                             buffer.data()));
+  EXPECT_THAT(pdfium::span(buffer).first<kExpectedTextSize>(),
+              ElementsAreArray(kExpectedText));
+}
