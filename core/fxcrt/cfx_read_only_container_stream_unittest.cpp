@@ -26,6 +26,7 @@ TEST(CFX_ReadOnlyContainerStreamTest, FromDataVector) {
   auto stream =
       pdfium::MakeRetain<CFX_ReadOnlyDataVectorStream>(std::move(data));
   EXPECT_EQ(4, stream->GetSize());
+  EXPECT_TRUE(stream->IsReadOnlySpanStream());
 
   uint8_t buffer[2];
   EXPECT_TRUE(stream->ReadBlockAtOffset(buffer, 1));

@@ -11,9 +11,9 @@
 
 #include <memory>
 #include <set>
-#include <variant>
 
 #include "core/fpdfapi/parser/cpdf_object.h"
+#include "core/fxcrt/cfx_read_only_span_stream.h"
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_string_wrappers.h"
 #include "core/fxcrt/retain_ptr.h"
@@ -35,16 +35,16 @@ class CPDF_Stream final : public CPDF_Object {
                const CPDF_Encryptor* encryptor) const override;
 
   size_t GetRawSize() const;
-  // Can only be called when stream is memory-based.
-  // This is meant to be used by CPDF_StreamAcc only.
-  // Other callers should use CPDF_StreamAcc to access data in all cases.
-  pdfium::span<const uint8_t> GetInMemoryRawData() const;
 
   // Copies span or stream into internally-owned buffer.
   void SetData(pdfium::span<const uint8_t> pData);
   void SetDataFromStringstream(fxcrt::ostringstream* stream);
 
   void TakeData(DataVector<uint8_t> data);
+
+  // Creates a read only snapshot of the full stream data. If either the stream
+  // is empty or cannot be read, then this function returns nullptr.
+  RetainPtr<CFX_ReadOnlySpanStream> SnapshotData() const;
 
   // Set data and remove "Filter" and "DecodeParms" fields from stream
   // dictionary. Copies span or stream into internally-owned buffer.
@@ -53,15 +53,6 @@ class CPDF_Stream final : public CPDF_Object {
 
   void InitStreamFromFile(RetainPtr<IFX_SeekableReadStream> file);
 
-  // Can only be called when a stream is not memory-based.
-  DataVector<uint8_t> ReadAllRawData() const;
-
-  bool IsFileBased() const {
-    return std::holds_alternative<RetainPtr<IFX_SeekableReadStream>>(data_);
-  }
-  bool IsMemoryBased() const {
-    return std::holds_alternative<DataVector<uint8_t>>(data_);
-  }
   bool HasFilter() const;
 
  private:
@@ -93,7 +84,7 @@ class CPDF_Stream final : public CPDF_Object {
 
   void SetLengthInDict(int length);
 
-  std::variant<RetainPtr<IFX_SeekableReadStream>, DataVector<uint8_t>> data_;
+  RetainPtr<IFX_SeekableReadStream> data_;
   RetainPtr<CPDF_Dictionary> dict_;
 };
 

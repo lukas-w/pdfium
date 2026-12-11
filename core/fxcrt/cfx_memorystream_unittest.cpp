@@ -93,3 +93,8 @@ TEST(CFXMemoryStreamTest, ReadBlockAtOffsetInvalid) {
   EXPECT_FALSE(stream->ReadBlockAtOffset(buf, 3));
   EXPECT_FALSE(stream->ReadBlockAtOffset(buf, 10));
 }
+
+TEST(CFXMemoryStreamTest, IsReadOnlySpanStreamReturnsFalse) {
+  auto stream = pdfium::MakeRetain<CFX_MemoryStream>();
+  EXPECT_FALSE(stream->IsReadOnlySpanStream());
+}

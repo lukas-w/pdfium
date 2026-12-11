@@ -27,7 +27,9 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/numerics/safe_conversions.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "testing/invalid_seekable_read_stream.h"
 
 namespace {
 
@@ -332,6 +334,39 @@ TEST_F(PDFObjectsTest, Clone) {
   for (const auto& it : ref_objs_) {
     RetainPtr<CPDF_Object> obj = it->Clone();
     EXPECT_TRUE(Equal(it.Get(), obj.Get()));
+  }
+}
+
+TEST(PDFStreamTest, CloneMutationIndependenceAndSnapshots) {
+  // In-memory stream clone stays independent across mutations on both ends.
+  static constexpr auto kInitial = std::to_array<uint8_t>({'a', 'b', 'c'});
+  static constexpr auto kReplacement = std::to_array<uint8_t>({'x', 'y'});
+  auto mem_stream = pdfium::MakeRetain<CPDF_Stream>(kInitial);
+  RetainPtr<CPDF_Stream> mem_clone = ToStream(mem_stream->Clone());
+  ASSERT_TRUE(mem_clone);
+
+  mem_stream->TakeData({'x', 'y'});
+  auto clone_acc = pdfium::MakeRetain<CPDF_StreamAcc>(mem_clone);
+  clone_acc->LoadAllDataRaw();
+  EXPECT_THAT(clone_acc->GetSpan(), testing::ElementsAre('a', 'b', 'c'));
+
+  mem_clone->SetData({'1'});
+  auto orig_acc = pdfium::MakeRetain<CPDF_StreamAcc>(mem_stream);
+  orig_acc->LoadAllDataRaw();
+  EXPECT_EQ(kReplacement.size(), orig_acc->GetSize());
+  EXPECT_THAT(orig_acc->GetSpan(), testing::ElementsAre('x', 'y'));
+
+  // Empty and failing non-span streams clone cleanly to empty streams.
+  for (FX_FILESIZE size : {0, 16}) {
+    auto empty_or_bad = pdfium::MakeRetain<CPDF_Stream>(
+        pdfium::MakeRetain<InvalidSeekableReadStream>(size),
+        pdfium::MakeRetain<CPDF_Dictionary>());
+    RetainPtr<CPDF_Stream> cloned = ToStream(empty_or_bad->Clone());
+    ASSERT_TRUE(cloned);
+    EXPECT_EQ(0u, cloned->GetRawSize());
+    auto acc = pdfium::MakeRetain<CPDF_StreamAcc>(cloned);
+    acc->LoadAllDataRaw();
+    EXPECT_TRUE(acc->GetSpan().empty());
   }
 }
 

@@ -53,6 +53,8 @@ class IFX_SeekableReadStream : virtual public Retainable,
  public:
   virtual bool IsEOF();
   virtual FX_FILESIZE GetPosition();
+  // Returns true if this instance is a CFX_ReadOnlySpanStream instance.
+  virtual bool IsReadOnlySpanStream();
   [[nodiscard]] virtual bool ReadBlockAtOffset(pdfium::span<uint8_t> buffer,
                                                FX_FILESIZE offset) = 0;
 };

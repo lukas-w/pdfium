@@ -7,12 +7,12 @@
 #include "core/fpdfapi/parser/cpdf_stream_acc.h"
 
 #include <utility>
-#include <variant>
 
 #include "core/fdrm/fx_crypt.h"
 #include "core/fpdfapi/parser/cpdf_dictionary.h"
 #include "core/fpdfapi/parser/cpdf_stream.h"
 #include "core/fpdfapi/parser/fpdf_parser_decode.h"
+#include "core/fxcrt/cfx_read_only_container_stream.h"
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/data_vector.h"
@@ -76,13 +76,7 @@ uint32_t CPDF_StreamAcc::GetSize() const {
 }
 
 pdfium::span<const uint8_t> CPDF_StreamAcc::GetSpan() const {
-  if (is_owned()) {
-    return std::get<DataVector<uint8_t>>(data_);
-  }
-  if (stream_ && stream_->IsMemoryBased()) {
-    return stream_->GetInMemoryRawData();
-  }
-  return {};
+  return data_ ? data_->span() : pdfium::span<const uint8_t>();
 }
 
 uint64_t CPDF_StreamAcc::KeyForCache() const {
@@ -93,65 +87,26 @@ DataVector<uint8_t> CPDF_StreamAcc::ComputeDigest() const {
   return CryptSha1Generate(GetSpan());
 }
 
-DataVector<uint8_t> CPDF_StreamAcc::DetachData() {
-  if (is_owned()) {
-    return std::move(std::get<DataVector<uint8_t>>(data_));
-  }
-  return ToDataVector(std::get<pdfium::raw_span<const uint8_t>>(data_));
-}
-
 void CPDF_StreamAcc::ProcessRawData() {
-  uint32_t dwSrcSize = stream_->GetRawSize();
-  if (dwSrcSize == 0) {
-    return;
-  }
-
-  if (stream_->IsMemoryBased()) {
-    data_ = stream_->GetInMemoryRawData();
-    return;
-  }
-
-  DataVector<uint8_t> data = ReadRawStream();
-  if (data.empty()) {
-    return;
-  }
-
-  data_ = std::move(data);
+  data_ = stream_->SnapshotData();
 }
 
 void CPDF_StreamAcc::ProcessFilteredData(uint32_t estimated_size,
                                          bool bImageAcc) {
-  uint32_t dwSrcSize = stream_->GetRawSize();
-  if (dwSrcSize == 0) {
+  data_ = stream_->SnapshotData();
+  if (!data_) {
     return;
-  }
-
-  std::variant<pdfium::raw_span<const uint8_t>, DataVector<uint8_t>> src_data;
-  pdfium::span<const uint8_t> src_span;
-  if (stream_->IsMemoryBased()) {
-    src_span = stream_->GetInMemoryRawData();
-    src_data = src_span;
-  } else {
-    DataVector<uint8_t> temp_src_data = ReadRawStream();
-    if (temp_src_data.empty()) {
-      return;
-    }
-
-    src_span = pdfium::span(temp_src_data);
-    src_data = std::move(temp_src_data);
   }
 
   std::optional<DecoderArray> decoder_array =
       GetDecoderArray(stream_->GetDict());
   if (!decoder_array.has_value() || decoder_array.value().empty()) {
-    data_ = std::move(src_data);
     return;
   }
 
   std::optional<PDFDataDecodeResult> result = PDF_DataDecode(
-      src_span, estimated_size, bImageAcc, decoder_array.value());
+      GetSpan(), estimated_size, bImageAcc, decoder_array.value());
   if (!result.has_value()) {
-    data_ = std::move(src_data);
     return;
   }
 
@@ -159,15 +114,9 @@ void CPDF_StreamAcc::ProcessFilteredData(uint32_t estimated_size,
   image_param_ = std::move(result.value().image_params);
 
   if (result.value().data.empty()) {
-    data_ = std::move(src_data);
     return;
   }
 
-  data_ = std::move(result.value().data);
-}
-
-DataVector<uint8_t> CPDF_StreamAcc::ReadRawStream() const {
-  DCHECK(stream_);
-  DCHECK(stream_->IsFileBased());
-  return stream_->ReadAllRawData();
+  data_ = pdfium::MakeRetain<CFX_ReadOnlyDataVectorStream>(
+      std::move(result.value().data));
 }

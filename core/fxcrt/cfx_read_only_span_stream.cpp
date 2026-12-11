@@ -37,3 +37,7 @@ bool CFX_ReadOnlySpanStream::ReadBlockAtOffset(pdfium::span<uint8_t> buffer,
 
   return true;
 }
+
+bool CFX_ReadOnlySpanStream::IsReadOnlySpanStream() {
+  return true;
+}

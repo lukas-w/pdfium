@@ -10,7 +10,6 @@
 
 #include <sstream>
 #include <utility>
-#include <variant>
 
 #include "constants/stream_dict_common.h"
 #include "core/fpdfapi/parser/cpdf_dictionary.h"
@@ -21,6 +20,7 @@
 #include "core/fpdfapi/parser/fpdf_parser_decode.h"
 #include "core/fpdfapi/parser/fpdf_parser_utility.h"
 #include "core/fxcrt/cfx_memorystream.h"
+#include "core/fxcrt/cfx_read_only_container_stream.h"
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/containers/contains.h"
 #include "core/fxcrt/data_vector.h"
@@ -55,16 +55,15 @@ CPDF_Stream::CPDF_Stream(RetainPtr<IFX_SeekableReadStream> file,
                          RetainPtr<CPDF_Dictionary> dict)
     : data_(std::move(file)), dict_(std::move(dict)) {
   CHECK(dict_->IsInline());
-  SetLengthInDict(pdfium::checked_cast<int>(
-      std::get<RetainPtr<IFX_SeekableReadStream>>(data_)->GetSize()));
+  SetLengthInDict(pdfium::checked_cast<int>(data_->GetSize()));
 }
 
 CPDF_Stream::CPDF_Stream(DataVector<uint8_t> data,
                          RetainPtr<CPDF_Dictionary> dict)
-    : data_(std::move(data)), dict_(std::move(dict)) {
+    : data_(pdfium::MakeRetain<CFX_ReadOnlyDataVectorStream>(std::move(data))),
+      dict_(std::move(dict)) {
   CHECK(dict_->IsInline());
-  SetLengthInDict(
-      pdfium::checked_cast<int>(std::get<DataVector<uint8_t>>(data_).size()));
+  SetLengthInDict(pdfium::checked_cast<int>(data_->GetSize()));
 }
 
 CPDF_Stream::~CPDF_Stream() {
@@ -98,20 +97,22 @@ RetainPtr<CPDF_Object> CPDF_Stream::Clone() const {
 }
 
 RetainPtr<CPDF_Object> CPDF_Stream::CloneNonCyclic(
-    bool bDirect,
-    std::set<const CPDF_Object*>* pVisited) const {
-  pVisited->insert(this);
-  auto pAcc = pdfium::MakeRetain<CPDF_StreamAcc>(pdfium::WrapRetain(this));
-  pAcc->LoadAllDataRaw();
+    bool direct,
+    std::set<const CPDF_Object*>* visited) const {
+  visited->insert(this);
 
   RetainPtr<const CPDF_Dictionary> dict = GetDict();
-  RetainPtr<CPDF_Dictionary> pNewDict;
-  if (!pdfium::Contains(*pVisited, dict.Get())) {
-    pNewDict = ToDictionary(static_cast<const CPDF_Object*>(dict.Get())
-                                ->CloneNonCyclic(bDirect, pVisited));
+  RetainPtr<CPDF_Dictionary> new_dict;
+  if (!pdfium::Contains(*visited, dict.Get())) {
+    new_dict = ToDictionary(static_cast<const CPDF_Object*>(dict.Get())
+                                ->CloneNonCyclic(direct, visited));
   }
-  return pdfium::MakeRetain<CPDF_Stream>(pAcc->DetachData(),
-                                         std::move(pNewDict));
+  RetainPtr<CFX_ReadOnlySpanStream> snapshot = SnapshotData();
+  if (!snapshot) {
+    return pdfium::MakeRetain<CPDF_Stream>(std::move(new_dict));
+  }
+  return pdfium::MakeRetain<CPDF_Stream>(std::move(snapshot),
+                                         std::move(new_dict));
 }
 
 void CPDF_Stream::SetDataAndRemoveFilter(pdfium::span<const uint8_t> pData) {
@@ -137,8 +138,23 @@ void CPDF_Stream::SetData(pdfium::span<const uint8_t> pData) {
 
 void CPDF_Stream::TakeData(DataVector<uint8_t> data) {
   const int size = pdfium::checked_cast<int>(data.size());
-  data_ = std::move(data);
+  data_ = pdfium::MakeRetain<CFX_ReadOnlyDataVectorStream>(std::move(data));
   SetLengthInDict(size);
+}
+
+RetainPtr<CFX_ReadOnlySpanStream> CPDF_Stream::SnapshotData() const {
+  FX_FILESIZE size = data_->GetSize();
+  if (size <= 0) {
+    return nullptr;
+  }
+  if (data_->IsReadOnlySpanStream()) {
+    return data_.As<CFX_ReadOnlySpanStream>();
+  }
+  DataVector<uint8_t> result(pdfium::checked_cast<size_t>(size));
+  if (!data_->ReadBlockAtOffset(result, 0)) {
+    return nullptr;
+  }
+  return pdfium::MakeRetain<CFX_ReadOnlyDataVectorStream>(std::move(result));
 }
 
 void CPDF_Stream::SetDataFromStringstream(fxcrt::ostringstream* stream) {
@@ -148,20 +164,6 @@ void CPDF_Stream::SetDataFromStringstream(fxcrt::ostringstream* stream) {
   }
   SetData(pdfium::as_byte_span(stream->str())
               .first(static_cast<size_t>(stream->tellp())));
-}
-
-DataVector<uint8_t> CPDF_Stream::ReadAllRawData() const {
-  CHECK(IsFileBased());
-
-  DataVector<uint8_t> result(GetRawSize());
-  DCHECK(!result.empty());
-
-  auto underlying_stream = std::get<RetainPtr<IFX_SeekableReadStream>>(data_);
-  if (!underlying_stream->ReadBlockAtOffset(result, 0)) {
-    return DataVector<uint8_t>();
-  }
-
-  return result;
 }
 
 bool CPDF_Stream::HasFilter() const {
@@ -203,16 +205,7 @@ bool CPDF_Stream::WriteTo(IFX_ArchiveStream* archive,
 }
 
 size_t CPDF_Stream::GetRawSize() const {
-  if (IsFileBased()) {
-    return pdfium::checked_cast<size_t>(
-        std::get<RetainPtr<IFX_SeekableReadStream>>(data_)->GetSize());
-  }
-  return std::get<DataVector<uint8_t>>(data_).size();
-}
-
-pdfium::span<const uint8_t> CPDF_Stream::GetInMemoryRawData() const {
-  DCHECK(IsMemoryBased());
-  return std::get<DataVector<uint8_t>>(data_);
+  return pdfium::checked_cast<size_t>(data_->GetSize());
 }
 
 void CPDF_Stream::SetLengthInDict(int length) {
