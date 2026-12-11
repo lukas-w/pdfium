@@ -51,8 +51,3 @@ pdf_enable_rust_bmp_override = false
 
 # Build PDFium with Skia/Rust-based JPEG decoder.
 pdf_enable_rust_jpeg_override = false
-
-# Build PDFium with Rust-based PNG decoder and encoder.
-# If enabled, it ensures that PDFium doesn't depend on `libpng`.
-# Note that `pdf_enable_rust_png` requires Rust support.
-pdf_enable_rust_png_override = enable_rust

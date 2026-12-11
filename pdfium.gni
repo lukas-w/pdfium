@@ -68,7 +68,8 @@ declare_args() {
 
   # Build PDFium with Rust-based PNG decoder and encoder.
   # If enabled, it ensures that PDFium doesn't depend on `libpng`.
-  pdf_enable_rust_png = pdf_enable_rust_png_override
+  # TODO(crbug.com/458078747) Remove this variable and libpng support.
+  pdf_enable_rust_png = true
 
   # Build PDFium standalone. Now only controls whether the test binaries
   # are built. Most logic is conditioned by build_with_chromium.
@@ -112,18 +113,5 @@ assert(!pdf_bundle_freetype || pdf_enable_freetype,
 assert(pdf_use_skia || pdf_enable_freetype,
        "pdf_enable_freetype=true is required when building without Skia")
 
-assert(
-    !pdf_enable_fontations || (enable_rust && enable_rust_cxx),
-    "pdf_enable_fontations=true requires enable_rust=true and enable_rust_cxx=true")
-
-assert(
-    !pdf_enable_rust_bmp || (enable_rust && enable_rust_cxx),
-    "pdf_enable_rust_bmp=true requires enable_rust=true and enable_rust_cxx=true")
-
-assert(
-    !pdf_enable_rust_jpeg || (enable_rust && enable_rust_cxx),
-    "pdf_enable_rust_jpeg=true requires enable_rust=true and enable_rust_cxx=true")
-
-assert(
-    !pdf_enable_rust_png || (enable_rust && enable_rust_cxx),
-    "pdf_enable_rust_png=true requires enable_rust=true and enable_rust_cxx=true")
+assert(enable_rust, "enable_rust=true is required to build PDFium")
+assert(enable_rust_cxx, "enable_rust_cxx=true is required to build PDFium")
