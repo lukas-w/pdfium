@@ -532,7 +532,18 @@ bool CJPX_Decoder::Init(pdfium::span<const uint8_t> src_data,
     return false;
   }
 
-  image_.reset(pTempImage);
+  std::unique_ptr<opj_image_t, ImageDeleter> temp_image(pTempImage);
+  // TODO(crbug.com/582092741): Remove once upstream OpenJPEG widens inverse
+  // DWT index arithmetic to OPJ_SIZE_T.
+  constexpr uint32_t kMaxDimension = 64 * 1024 * 1024 - 1;
+  if (!temp_image || temp_image->x0 >= temp_image->x1 ||
+      temp_image->y0 >= temp_image->y1 ||
+      temp_image->x1 - temp_image->x0 > kMaxDimension ||
+      temp_image->y1 - temp_image->y0 > kMaxDimension) {
+    return false;
+  }
+
+  image_ = std::move(temp_image);
   return true;
 }
 
