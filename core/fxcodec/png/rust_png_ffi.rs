@@ -17,6 +17,13 @@ mod ffi {
     }
 }
 
+// Match libpng's `PNG_USER_WIDTH_MAX` and `PNG_USER_HEIGHT_MAX` defaults.
+const MAX_DIMENSION: u32 = 1_000_000;
+
+fn are_dimensions_valid(width: u32, height: u32) -> bool {
+    width > 0 && height > 0 && width <= MAX_DIMENSION && height <= MAX_DIMENSION
+}
+
 fn read_png_info(src: &[u8], info: &mut ffi::PngHeaderInfo) -> bool {
     if src.len() >= 24
         && &src[0..8] == b"\x89PNG\r\n\x1a\n"
@@ -25,11 +32,12 @@ fn read_png_info(src: &[u8], info: &mut ffi::PngHeaderInfo) -> bool {
     {
         let width = u32::from_be_bytes(w);
         let height = u32::from_be_bytes(h);
-        if width > 0 && height > 0 {
-            info.width = width;
-            info.height = height;
-            return true;
+        if !are_dimensions_valid(width, height) {
+            return false;
         }
+        info.width = width;
+        info.height = height;
+        return true;
     }
 
     let cursor = Cursor::new(src);
@@ -39,7 +47,7 @@ fn read_png_info(src: &[u8], info: &mut ffi::PngHeaderInfo) -> bool {
         Err(_) => return false,
     };
     let header = reader.info();
-    if header.width == 0 || header.height == 0 {
+    if !are_dimensions_valid(header.width, header.height) {
         return false;
     }
     info.width = header.width;
@@ -55,6 +63,10 @@ fn decode_png_to_buf(src: &[u8], dst: &mut [u8], dst_pitch: usize) -> bool {
         Ok(r) => r,
         Err(_) => return false,
     };
+    let header = reader.info();
+    if !are_dimensions_valid(header.width, header.height) {
+        return false;
+    }
     let buf_size = match reader.output_buffer_size() {
         Some(s) => s,
         None => return false,

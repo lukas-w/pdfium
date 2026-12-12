@@ -30,6 +30,19 @@ mod ffi {
     }
 }
 
+// Match libpng's `PNG_USER_WIDTH_MAX` and `PNG_USER_HEIGHT_MAX` defaults and
+// the pixel cap in testing/png_codec/png_codec_libpng.cpp.
+const MAX_DIMENSION: u32 = 1_000_000;
+const MAX_PIXELS: u64 = (1 << 29) - 1;
+
+fn are_dimensions_valid(width: u32, height: u32) -> bool {
+    width > 0
+        && height > 0
+        && width <= MAX_DIMENSION
+        && height <= MAX_DIMENSION
+        && u64::from(width) * u64::from(height) <= MAX_PIXELS
+}
+
 fn decode_png(
     src: &[u8],
     reverse_byte_order: bool,
@@ -46,6 +59,10 @@ fn decode_png(
         Ok(r) => r,
         Err(_) => return Vec::new(),
     };
+    let info = reader.info();
+    if !are_dimensions_valid(info.width, info.height) {
+        return Vec::new();
+    }
     let buf_size = match reader.output_buffer_size() {
         Some(s) => s,
         None => return Vec::new(),
