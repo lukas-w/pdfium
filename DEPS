@@ -150,7 +150,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling goldctl CIPD package version
   # and whatever else without interference from each other.
-  'goldctl_version': 'git_revision:bcc67c5b5447ca23aa2771884031fa18ac6176ac',
+  'goldctl_version': 'git_revision:524e8139bbe97f5f38471efd0aa43afee75ae670',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling gtest
   # and whatever else without interference from each other.
