@@ -19,6 +19,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_codepage.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/stl_util.h"
 #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
@@ -867,13 +868,13 @@ float CPVT_VariableText::GetAutoFontSize() {
       [this](uint8_t font_size, bool) { return !IsBigger(font_size); });
 
   if (it == font_span.end()) {
-    return static_cast<float>(font_span.back());
+    return pdfium::strict_cast<float>(font_span.back());
   }
 
   if (it == font_span.begin()) {
-    return static_cast<float>(*it);
+    return pdfium::strict_cast<float>(*it);
   }
-  return static_cast<float>(font_span[it - font_span.begin() - 1]);
+  return pdfium::strict_cast<float>(font_span[it - font_span.begin() - 1]);
 }
 
 bool CPVT_VariableText::IsBigger(float fFontSize) const {
