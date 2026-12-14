@@ -2060,8 +2060,7 @@ void CFX_ScanlineCompositor::InitSourcePalette(
 
   src_palette_.Reset();
   const bool bIsDestBpp8 = dest_format_ == FXDIB_Format::k8bppRgb;
-  const size_t pal_count = static_cast<size_t>(1)
-                           << GetBppFromFormat(src_format_);
+  const size_t pal_count = size_t{1} << GetBppFromFormat(src_format_);
 
   if (!src_palette.empty()) {
     if (bIsDestBpp8) {

@@ -41,8 +41,7 @@ TEST(FXCodePageTest, GetCodePageFromCharset) {
             FX_GetCodePageFromCharset(FX_Charset::kMSWin_EasternEuropean));
 
   // Invalid charset returns kFailure.
-  EXPECT_EQ(FX_CodePage::kFailure,
-            FX_GetCodePageFromCharset(static_cast<FX_Charset>(253)));
+  EXPECT_EQ(FX_CodePage::kFailure, FX_GetCodePageFromCharset(FX_Charset{253}));
 }
 
 TEST(FXCodePageTest, GetCharsetFromCodePage) {
@@ -132,8 +131,7 @@ TEST(FXCodePageTest, CharsetFlagForCharset) {
   EXPECT_EQ(FX_CharsetFlag::kNone,
             FX_CharsetFlagForCharset(FX_Charset::kDefault));
   EXPECT_EQ(FX_CharsetFlag::kNone, FX_CharsetFlagForCharset(FX_Charset::kUS));
-  EXPECT_EQ(FX_CharsetFlag::kNone,
-            FX_CharsetFlagForCharset(static_cast<FX_Charset>(253)));
+  EXPECT_EQ(FX_CharsetFlag::kNone, FX_CharsetFlagForCharset(FX_Charset{253}));
 }
 
 TEST(FXCodePageTest, CharSetIsCJK) {

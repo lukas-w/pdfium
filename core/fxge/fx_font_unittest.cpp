@@ -14,13 +14,13 @@
 #include "testing/utils/path_service.h"
 
 TEST(FXFontTest, UnicodeFromAdobeName) {
-  EXPECT_EQ(static_cast<wchar_t>(0x0000), UnicodeFromAdobeName("nonesuch"));
-  EXPECT_EQ(static_cast<wchar_t>(0x0000), UnicodeFromAdobeName(""));
-  EXPECT_EQ(static_cast<wchar_t>(0x00b6), UnicodeFromAdobeName("paragraph"));
-  EXPECT_EQ(static_cast<wchar_t>(0x00d3), UnicodeFromAdobeName("Oacute"));
-  EXPECT_EQ(static_cast<wchar_t>(0x00fe), UnicodeFromAdobeName("thorn"));
-  EXPECT_EQ(static_cast<wchar_t>(0x0384), UnicodeFromAdobeName("tonos"));
-  EXPECT_EQ(static_cast<wchar_t>(0x2022), UnicodeFromAdobeName("bullet"));
+  EXPECT_EQ(wchar_t{0x0000}, UnicodeFromAdobeName("nonesuch"));
+  EXPECT_EQ(wchar_t{0x0000}, UnicodeFromAdobeName(""));
+  EXPECT_EQ(wchar_t{0x00b6}, UnicodeFromAdobeName("paragraph"));
+  EXPECT_EQ(wchar_t{0x00d3}, UnicodeFromAdobeName("Oacute"));
+  EXPECT_EQ(wchar_t{0x00fe}, UnicodeFromAdobeName("thorn"));
+  EXPECT_EQ(wchar_t{0x0384}, UnicodeFromAdobeName("tonos"));
+  EXPECT_EQ(wchar_t{0x2022}, UnicodeFromAdobeName("bullet"));
 }
 
 TEST(FXFontTest, AdobeNameFromUnicode) {

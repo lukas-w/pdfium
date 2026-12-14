@@ -8,7 +8,6 @@
 
 #include <algorithm>
 #include <array>
-#include <limits>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -368,7 +367,7 @@ bool CPDF_Font::IsStandardFont() const {
 
 bool CPDF_Font::ShouldUseFont(uint32_t glyph_id, bool has_to_unicode) const {
   // Check for invalid glyph ID.
-  if (glyph_id == std::numeric_limits<uint32_t>::max()) {
+  if (glyph_id == CFX_Font::kInvalidGlyphIndex) {
     return false;
   }
   if (IsEmbedded()) {
@@ -419,7 +418,7 @@ std::vector<TextCharPos> CPDF_Font::GetCharPosList(
     uint32_t glyph_id = text_char_pos.glyph_index_;
 #if BUILDFLAG(IS_APPLE)
     text_char_pos.ext_gid_ = GlyphFromCharCodeExt(char_code);
-    glyph_id = text_char_pos.ext_gid_ != std::numeric_limits<uint32_t>::max()
+    glyph_id = text_char_pos.ext_gid_ != CFX_Font::kInvalidGlyphIndex
                    ? text_char_pos.ext_gid_
                    : text_char_pos.glyph_index_;
 #endif

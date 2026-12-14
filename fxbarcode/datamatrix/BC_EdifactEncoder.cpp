@@ -159,6 +159,6 @@ bool CBC_EdifactEncoder::Encode(CBC_EncoderContext* context) {
       }
     }
   }
-  buffer += static_cast<wchar_t>(31);
+  buffer += wchar_t{31};
   return HandleEOD(context, buffer);
 }

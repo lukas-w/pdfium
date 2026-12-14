@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 
+#include <limits>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -45,6 +46,9 @@ class CFX_Font {
     kUnknown,
     kCIDTrueType,
   };
+
+  static constexpr uint32_t kInvalidGlyphIndex =
+      std::numeric_limits<uint32_t>::max();
 
   // Used when the font name is empty.
   static const char kUntitledFontName[];

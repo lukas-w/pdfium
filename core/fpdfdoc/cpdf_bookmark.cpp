@@ -38,7 +38,7 @@ WideString CPDF_Bookmark::GetTitle() const {
   WideString result;
   result.Reserve(title.GetLength());
   for (const wchar_t wc : title) {
-    result += std::max(wc, static_cast<wchar_t>(0x20));
+    result += std::max(wc, wchar_t{0x20});
   }
   return result;
 }

@@ -25,12 +25,12 @@ OPJ_SIZE_T opj_read_from_memory(void* p_buffer,
                                 void* p_user_data) {
   DecodeData* srcData = static_cast<DecodeData*>(p_user_data);
   if (!srcData || !srcData->src_data || srcData->src_size == 0) {
-    return std::numeric_limits<OPJ_SIZE_T>::max();
+    return kOpjReadError;
   }
 
   // Reads at EOF return an error code.
   if (srcData->offset >= srcData->src_size) {
-    return std::numeric_limits<OPJ_SIZE_T>::max();
+    return kOpjReadError;
   }
 
   UNSAFE_TODO({
@@ -45,7 +45,7 @@ OPJ_SIZE_T opj_read_from_memory(void* p_buffer,
 OPJ_OFF_T opj_skip_from_memory(OPJ_OFF_T nb_bytes, void* p_user_data) {
   DecodeData* srcData = static_cast<DecodeData*>(p_user_data);
   if (!srcData || !srcData->src_data || srcData->src_size == 0) {
-    return -1;
+    return kOpjSkipError;
   }
 
   // Offsets are signed and may indicate a negative skip. Do not support this
@@ -53,7 +53,7 @@ OPJ_OFF_T opj_skip_from_memory(OPJ_OFF_T nb_bytes, void* p_user_data) {
   // -1 is returned. Following that convention, a successful relative seek of
   // -1 bytes would be required to to give the same result as the error case.
   if (nb_bytes < 0) {
-    return -1;
+    return kOpjSkipError;
   }
 
   auto unsigned_nb_bytes =

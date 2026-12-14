@@ -469,7 +469,7 @@ void CPDF_CMap::AppendChar(ByteString* str, uint32_t charcode) const {
             GetFourByteCharSizeImpl(charcode, mixed_four_byte_leading_ranges_));
         int pad = iSize != 0 ? iSize - 1 : 0;
         for (int i = 0; i < pad; ++i) {
-          *str += static_cast<char>(0);
+          *str += char{0};
         }
         *str += static_cast<char>(charcode);
         return;

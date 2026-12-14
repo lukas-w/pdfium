@@ -9,6 +9,8 @@
 
 #include <stdint.h>
 
+#include <limits>
+
 #include "core/fxcrt/span.h"
 
 #if defined(USE_SYSTEM_LIBOPENJPEG2)
@@ -18,6 +20,10 @@
 #endif
 
 namespace fxcodec {
+
+inline constexpr OPJ_OFF_T kOpjSkipError = -1;
+inline constexpr OPJ_SIZE_T kOpjReadError =
+    std::numeric_limits<OPJ_SIZE_T>::max();
 
 struct DecodeData {
   DecodeData() = default;

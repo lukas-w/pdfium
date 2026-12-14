@@ -710,7 +710,7 @@ void CFDE_TextEditEngine::SetVisibleLineCount(size_t count) {
     return;
   }
 
-  visible_line_count_ = std::max(static_cast<size_t>(1), count);
+  visible_line_count_ = std::max(size_t{1}, count);
   is_dirty_ = true;
 }
 

@@ -21,9 +21,6 @@ namespace fxcodec {
 
 namespace {
 
-constexpr OPJ_OFF_T kSkipError = -1;
-constexpr OPJ_SIZE_T kReadError = std::numeric_limits<OPJ_SIZE_T>::max();
-
 constexpr auto kStreamData = std::to_array<const uint8_t>({
     // clang-format off
     0x00, 0x01, 0x02, 0x03,
@@ -38,8 +35,8 @@ TEST(fxcodec, DecodeDataNullDecodeData) {
   DecodeData* ptr = nullptr;
 
   // Error codes, not segvs, should callers pass us a nullptr pointer.
-  EXPECT_EQ(kReadError, opj_read_from_memory(buffer, sizeof(buffer), ptr));
-  EXPECT_EQ(kSkipError, opj_skip_from_memory(1, ptr));
+  EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, sizeof(buffer), ptr));
+  EXPECT_EQ(kOpjSkipError, opj_skip_from_memory(1, ptr));
   EXPECT_FALSE(opj_seek_from_memory(1, ptr));
 }
 
@@ -49,19 +46,19 @@ TEST(fxcodec, DecodeDataNullStream) {
 
   // Reads of size 0 do nothing but return an error code.
   std::ranges::fill(buffer, 0xbd);
-  EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 0, &dd));
+  EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 0, &dd));
   EXPECT_EQ(0xbd, buffer[0]);
 
   // Reads of nonzero size do nothing but return an error code.
   std::ranges::fill(buffer, 0xbd);
-  EXPECT_EQ(kReadError, opj_read_from_memory(buffer, sizeof(buffer), &dd));
+  EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, sizeof(buffer), &dd));
   EXPECT_EQ(0xbd, buffer[0]);
 
   // Skips of size 0 always return an error code.
-  EXPECT_EQ(kSkipError, opj_skip_from_memory(0, &dd));
+  EXPECT_EQ(kOpjSkipError, opj_skip_from_memory(0, &dd));
 
   // Skips of nonzero size always return an error code.
-  EXPECT_EQ(kSkipError, opj_skip_from_memory(1, &dd));
+  EXPECT_EQ(kOpjSkipError, opj_skip_from_memory(1, &dd));
 
   // Seeks to 0 offset return in error.
   EXPECT_FALSE(opj_seek_from_memory(0, &dd));
@@ -77,19 +74,19 @@ TEST(fxcodec, DecodeDataZeroSize) {
 
   // Reads of size 0 do nothing but return an error code.
   std::ranges::fill(buffer, 0xbd);
-  EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 0, &dd));
+  EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 0, &dd));
   EXPECT_EQ(0xbd, buffer[0]);
 
   // Reads of nonzero size do nothing but return an error code.
   std::ranges::fill(buffer, 0xbd);
-  EXPECT_EQ(kReadError, opj_read_from_memory(buffer, sizeof(buffer), &dd));
+  EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, sizeof(buffer), &dd));
   EXPECT_EQ(0xbd, buffer[0]);
 
   // Skips of size 0 always return an error code.
-  EXPECT_EQ(kSkipError, opj_skip_from_memory(0, &dd));
+  EXPECT_EQ(kOpjSkipError, opj_skip_from_memory(0, &dd));
 
   // Skips of nonzero size always return an error code.
-  EXPECT_EQ(kSkipError, opj_skip_from_memory(1, &dd));
+  EXPECT_EQ(kOpjSkipError, opj_skip_from_memory(1, &dd));
 
   // Seeks to 0 offset return in error.
   EXPECT_FALSE(opj_seek_from_memory(0, &dd));
@@ -144,7 +141,7 @@ TEST(fxcodec, DecodeDataReadInBounds) {
 
     // Read of size 0 at EOF is still an error.
     std::ranges::fill(buffer, 0xbd);
-    EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 0, &dd));
+    EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 0, &dd));
     EXPECT_EQ(0xbd, buffer[0]);
   }
 }
@@ -208,7 +205,7 @@ TEST(fxcodec, DecodeDataReadBeyondBounds) {
 
     // Read of 6 more gets nothing and leaves rest of buffer intact.
     std::ranges::fill(buffer, 0xbd);
-    EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 6, &dd));
+    EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 6, &dd));
     EXPECT_EQ(0xbd, buffer[0]);
   }
 }
@@ -243,7 +240,7 @@ TEST(fxcodec, DecodeDataSkip) {
 
     // Next read fails.
     std::ranges::fill(buffer, 0xbd);
-    EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 1, &dd));
+    EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 1, &dd));
     EXPECT_EQ(0xbd, buffer[0]);
   }
   {
@@ -254,7 +251,7 @@ TEST(fxcodec, DecodeDataSkip) {
     EXPECT_EQ(8u, opj_skip_from_memory(8, &dd));
 
     // Next read fails.
-    EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 1, &dd));
+    EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 1, &dd));
     EXPECT_EQ(0xbd, buffer[0]);
   }
   {
@@ -265,7 +262,7 @@ TEST(fxcodec, DecodeDataSkip) {
     EXPECT_EQ(9u, opj_skip_from_memory(9, &dd));
 
     // Next read fails.
-    EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 1, &dd));
+    EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 1, &dd));
     EXPECT_EQ(0xbd, buffer[0]);
   }
   {
@@ -279,7 +276,7 @@ TEST(fxcodec, DecodeDataSkip) {
               opj_skip_from_memory(std::numeric_limits<OPJ_OFF_T>::max(), &dd));
 
     // Next read fails. If it succeeds, it may mean we wrapped.
-    EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 1, &dd));
+    EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 1, &dd));
     EXPECT_EQ(0xbd, buffer[0]);
   }
   {
@@ -288,7 +285,7 @@ TEST(fxcodec, DecodeDataSkip) {
     // Negative skip within buffer not is allowed, position unchanged.
     std::ranges::fill(buffer, 0xbd);
     EXPECT_EQ(4u, opj_skip_from_memory(4, &dd));
-    EXPECT_EQ(kSkipError, opj_skip_from_memory(-2, &dd));
+    EXPECT_EQ(kOpjSkipError, opj_skip_from_memory(-2, &dd));
 
     // Next read succeeds as if nothing has happenned.
     EXPECT_EQ(1u, opj_read_from_memory(buffer, 1, &dd));
@@ -297,7 +294,7 @@ TEST(fxcodec, DecodeDataSkip) {
 
     // Negative skip before buffer is not allowed, position unchanged.
     std::ranges::fill(buffer, 0xbd);
-    EXPECT_EQ(kSkipError, opj_skip_from_memory(-4, &dd));
+    EXPECT_EQ(kOpjSkipError, opj_skip_from_memory(-4, &dd));
 
     // Next read succeeds as if nothing has happenned.
     EXPECT_EQ(1u, opj_read_from_memory(buffer, 1, &dd));
@@ -310,7 +307,7 @@ TEST(fxcodec, DecodeDataSkip) {
     // Negative skip way before buffer is not allowed, doesn't wrap
     std::ranges::fill(buffer, 0xbd);
     EXPECT_EQ(4u, opj_skip_from_memory(4, &dd));
-    EXPECT_EQ(kSkipError,
+    EXPECT_EQ(kOpjSkipError,
               opj_skip_from_memory(std::numeric_limits<OPJ_OFF_T>::min(), &dd));
 
     // Next read succeeds. If it fails, it may mean we wrapped.
@@ -324,10 +321,10 @@ TEST(fxcodec, DecodeDataSkip) {
     // Negative skip after EOS isn't alowed, still EOS.
     std::ranges::fill(buffer, 0xbd);
     EXPECT_EQ(8u, opj_skip_from_memory(8, &dd));
-    EXPECT_EQ(kSkipError, opj_skip_from_memory(-4, &dd));
+    EXPECT_EQ(kOpjSkipError, opj_skip_from_memory(-4, &dd));
 
     // Next read fails.
-    EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 1, &dd));
+    EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 1, &dd));
     EXPECT_EQ(0xbd, buffer[0]);
   }
 }
@@ -361,7 +358,7 @@ TEST(fxcodec, DecodeDataSeek) {
   // Seeking exactly to EOS is allowed but read fails.
   std::ranges::fill(buffer, 0xbd);
   EXPECT_TRUE(opj_seek_from_memory(8, &dd));
-  EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 1, &dd));
+  EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 1, &dd));
   EXPECT_EQ(0xbd, buffer[0]);
 
   // Seeking back to zero offset is allowed and read succeeds.
@@ -374,7 +371,7 @@ TEST(fxcodec, DecodeDataSeek) {
   // Seeking beyond end of stream is allowed but read fails.
   std::ranges::fill(buffer, 0xbd);
   EXPECT_TRUE(opj_seek_from_memory(16, &dd));
-  EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 1, &dd));
+  EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 1, &dd));
   EXPECT_EQ(0xbd, buffer[0]);
 
   // Seeking within buffer after seek past EOF restores good state.
@@ -387,7 +384,7 @@ TEST(fxcodec, DecodeDataSeek) {
   // Seeking way beyond EOS is allowed, doesn't wrap, and read fails.
   std::ranges::fill(buffer, 0xbd);
   EXPECT_TRUE(opj_seek_from_memory(std::numeric_limits<OPJ_OFF_T>::max(), &dd));
-  EXPECT_EQ(kReadError, opj_read_from_memory(buffer, 1, &dd));
+  EXPECT_EQ(kOpjReadError, opj_read_from_memory(buffer, 1, &dd));
   EXPECT_EQ(0xbd, buffer[0]);
 }
 

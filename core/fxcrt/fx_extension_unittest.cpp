@@ -53,7 +53,7 @@ TEST(fxcrt, FXSYSIsLowerASCII) {
   EXPECT_FALSE(FXSYS_IsLowerASCII('7'));
   EXPECT_FALSE(FXSYS_IsLowerASCII(L'7'));
   EXPECT_FALSE(FXSYS_IsLowerASCII(static_cast<char>(-78)));
-  EXPECT_FALSE(FXSYS_IsLowerASCII(static_cast<wchar_t>(0xb2)));
+  EXPECT_FALSE(FXSYS_IsLowerASCII(wchar_t{0xb2}));
 }
 
 TEST(fxcrt, FXSYSIsUpperASCII) {
@@ -74,7 +74,7 @@ TEST(fxcrt, FXSYSIsUpperASCII) {
   EXPECT_FALSE(FXSYS_IsUpperASCII('7'));
   EXPECT_FALSE(FXSYS_IsUpperASCII(L'7'));
   EXPECT_FALSE(FXSYS_IsUpperASCII(static_cast<char>(-78)));
-  EXPECT_FALSE(FXSYS_IsUpperASCII(static_cast<wchar_t>(0xb2)));
+  EXPECT_FALSE(FXSYS_IsUpperASCII(wchar_t{0xb2}));
 }
 
 TEST(fxcrt, FXSYSHexCharToInt) {
@@ -90,7 +90,7 @@ TEST(fxcrt, FXSYSDecimalCharToInt) {
   EXPECT_EQ(7, FXSYS_DecimalCharToInt(L'7'));
   EXPECT_EQ(0, FXSYS_DecimalCharToInt(L'a'));
   EXPECT_EQ(0, FXSYS_DecimalCharToInt(static_cast<char>(-78)));
-  EXPECT_EQ(0, FXSYS_DecimalCharToInt(static_cast<wchar_t>(0xb2)));
+  EXPECT_EQ(0, FXSYS_DecimalCharToInt(wchar_t{0xb2}));
 }
 
 TEST(fxcrt, FXSYSIsDecimalDigit) {
@@ -99,7 +99,7 @@ TEST(fxcrt, FXSYSIsDecimalDigit) {
   EXPECT_FALSE(FXSYS_IsDecimalDigit('a'));
   EXPECT_FALSE(FXSYS_IsDecimalDigit(L'a'));
   EXPECT_FALSE(FXSYS_IsDecimalDigit(static_cast<char>(-78)));
-  EXPECT_FALSE(FXSYS_IsDecimalDigit(static_cast<wchar_t>(0xb2)));
+  EXPECT_FALSE(FXSYS_IsDecimalDigit(wchar_t{0xb2}));
 }
 
 TEST(fxcrt, FXSYSIntToTwoHexChars) {

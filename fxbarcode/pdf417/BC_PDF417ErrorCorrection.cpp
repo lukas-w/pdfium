@@ -165,7 +165,7 @@ std::optional<WideString> CBC_PDF417ErrorCorrection::GenerateErrorCorrection(
   result.Reserve(k);
   for (int32_t j = k - 1; j >= 0; j--) {
     if (ech[j] != 0) {
-      ech[j] = static_cast<wchar_t>(929) - ech[j];
+      ech[j] = wchar_t{929} - ech[j];
     }
     result += ech[j];
   }

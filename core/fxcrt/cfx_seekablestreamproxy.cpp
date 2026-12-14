@@ -160,7 +160,7 @@ void CFX_SeekableStreamProxy::Seek(From eSeek, FX_FILESIZE iOffset) {
           new_pos.ValueOrDefault(std::numeric_limits<FX_FILESIZE>::max());
     } break;
   }
-  position_ = std::clamp(position_, static_cast<FX_FILESIZE>(0), GetSize());
+  position_ = std::clamp(position_, FX_FILESIZE{0}, GetSize());
 }
 
 void CFX_SeekableStreamProxy::SetCodePage(FX_CodePage wCodePage) {

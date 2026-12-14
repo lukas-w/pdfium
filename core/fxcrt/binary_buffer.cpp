@@ -86,8 +86,8 @@ void BinaryBuffer::ExpandBuf(size_t add_size) {
     return;
   }
 
-  size_t alloc_step = std::max(static_cast<size_t>(128),
-                               alloc_step_ ? alloc_step_ : buffer_.size() / 4);
+  size_t alloc_step =
+      std::max(size_t{128}, alloc_step_ ? alloc_step_ : buffer_.size() / 4);
   new_size += alloc_step - 1;  // Quantize, don't combine these lines.
   new_size /= alloc_step;
   new_size *= alloc_step;

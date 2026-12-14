@@ -163,7 +163,7 @@ class StringViewTemplate {
     }
 
     uint32_t strid = 0;
-    size_t size = std::min(static_cast<size_t>(4), span_.size());
+    size_t size = std::min(size_t{4}, span_.size());
     for (size_t i = 0; i < size; i++) {
       strid = strid * 256 + static_cast<UnsignedType>(span_[i]);
     }

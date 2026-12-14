@@ -1381,7 +1381,7 @@ TEST(ByteStringView, FromVector) {
 
   std::vector<uint8_t> lower_a_vec(10, static_cast<uint8_t>('a'));
   ByteStringView lower_a_string(lower_a_vec);
-  EXPECT_EQ(static_cast<size_t>(10), lower_a_string.GetLength());
+  EXPECT_EQ(10u, lower_a_string.GetLength());
   EXPECT_EQ("aaaaaaaaaa", lower_a_string);
 
   std::vector<uint8_t> cleared_vec;

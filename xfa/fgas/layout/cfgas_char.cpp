@@ -375,12 +375,12 @@ void ResolveWeak(std::vector<CFGAS_Char>* chars, size_t iCount) {
 
     FX_BIDIWEAKACTION eAction = GetWeakAction(eState, eClsCur);
     eClsRun = GetDeferredType(eAction);
-    if (eClsRun != static_cast<BidiClass>(0x0F) && iNum > 0) {
+    if (eClsRun != BidiClass{0x0F} && iNum > 0) {
       SetDeferredRunClass(chars, i, iNum, eClsRun);
       iNum = 0;
     }
     eClsNew = GetResolvedType(eAction);
-    if (eClsNew != static_cast<BidiClass>(0x0F)) {
+    if (eClsNew != BidiClass{0x0F}) {
       pTC->bidi_class_ = eClsNew;
     }
     if (FX_BWAIX & eAction) {
@@ -395,7 +395,7 @@ void ResolveWeak(std::vector<CFGAS_Char>* chars, size_t iCount) {
 
   eClsCur = Direction(0);
   eClsRun = GetDeferredType(GetWeakAction(eState, eClsCur));
-  if (eClsRun != static_cast<BidiClass>(0x0F)) {
+  if (eClsRun != BidiClass{0x0F}) {
     SetDeferredRunClass(chars, i, iNum, eClsRun);
   }
 }
