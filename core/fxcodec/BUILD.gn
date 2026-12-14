@@ -5,14 +5,10 @@
 import("../../pdfium.gni")
 import("../../testing/test.gni")
 
-if (pdf_enable_rust_bmp || pdf_enable_rust_jpeg || pdf_enable_rust_png) {
-  import("//build/rust/rust_static_library.gni")
-}
+import("//build/rust/rust_static_library.gni")
 
-if (pdf_enable_rust_bmp || pdf_enable_rust_jpeg || pdf_enable_rust_png) {
-  config("pdfium_rust_ffi_config") {
-    include_dirs = [ "$target_gen_dir/../.." ]
-  }
+config("pdfium_rust_ffi_config") {
+  include_dirs = [ "$target_gen_dir/../.." ]
 }
 
 if (pdf_enable_rust_bmp) {
@@ -45,19 +41,17 @@ if (pdf_enable_rust_jpeg) {
   }
 }
 
-if (pdf_enable_rust_png) {
-  rust_static_library("pdfium_rust_png_ffi") {
-    crate_name = "pdfium_rust_png_ffi"
-    allow_unsafe = true
-    crate_root = "png/rust_png_ffi.rs"
-    sources = [ crate_root ]
-    cxx_bindings = [ crate_root ]
-    public_configs = [ ":pdfium_rust_ffi_config" ]
-    deps = [
-      "//build/rust:cxx_cppdeps",
-      "//third_party/rust/png/v0_18:lib",
-    ]
-  }
+rust_static_library("pdfium_rust_png_ffi") {
+  crate_name = "pdfium_rust_png_ffi"
+  allow_unsafe = true
+  crate_root = "png/rust_png_ffi.rs"
+  sources = [ crate_root ]
+  cxx_bindings = [ crate_root ]
+  public_configs = [ ":pdfium_rust_ffi_config" ]
+  deps = [
+    "//build/rust:cxx_cppdeps",
+    "//third_party/rust/png/v0_18:lib",
+  ]
 }
 
 source_set("fxcodec") {
@@ -155,6 +149,8 @@ source_set("fxcodec") {
       "gif/cfx_gifcontext.h",
       "gif/lzw_decompressor.cpp",
       "gif/lzw_decompressor.h",
+      "png/rust_png_context.cpp",
+      "png/rust_png_context.h",
       "progressive_decoder.cpp",
       "progressive_decoder.h",
       "progressive_decoder_context.cpp",
@@ -164,16 +160,17 @@ source_set("fxcodec") {
       "tiff/libtiff_tiff_context.h",
     ]
     public_deps += [ "../fxge" ]
-    deps += [ "../../third_party:tiff" ]
+    deps += [
+      ":pdfium_rust_png_ffi",
+      "../../third_party:tiff",
+      "//build/rust:cxx_cppdeps",
+    ]
     if (pdf_enable_rust_bmp) {
       sources += [
         "bmp/rust_bmp_context.cpp",
         "bmp/rust_bmp_context.h",
       ]
-      deps += [
-        ":rust_bmp_ffi",
-        "//build/rust:cxx_cppdeps",
-      ]
+      deps += [ ":rust_bmp_ffi" ]
     } else {
       sources += [
         "bmp/cfx_bmpcontext.cpp",
@@ -188,10 +185,7 @@ source_set("fxcodec") {
         "jpeg/rust_jpeg_context.cpp",
         "jpeg/rust_jpeg_context.h",
       ]
-      deps += [
-        ":rust_jpeg_ffi",
-        "//build/rust:cxx_cppdeps",
-      ]
+      deps += [ ":rust_jpeg_ffi" ]
     } else {
       sources += [
         "jpeg/libjpeg_jpeg_context.cpp",
@@ -199,22 +193,6 @@ source_set("fxcodec") {
       ]
     }
 
-    if (pdf_enable_rust_png) {
-      sources += [
-        "png/rust_png_context.cpp",
-        "png/rust_png_context.h",
-      ]
-      deps += [
-        ":pdfium_rust_png_ffi",
-        "//build/rust:cxx_cppdeps",
-      ]
-    } else {
-      sources += [
-        "png/libpng_png_context.cpp",
-        "png/libpng_png_context.h",
-      ]
-      deps += [ "../../third_party:png" ]
-    }
     if (pdf_use_skia) {
       sources += [
         "codec_memory_sk_stream.cpp",

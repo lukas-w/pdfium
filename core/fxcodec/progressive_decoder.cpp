@@ -13,6 +13,7 @@
 #include "build/build_config.h"
 #include "core/fxcodec/fx_codec.h"
 #include "core/fxcodec/gif/cfx_gifcontext.h"
+#include "core/fxcodec/png/rust_png_context.h"
 #include "core/fxcodec/progressive_decoder_context.h"
 #include "core/fxcodec/tiff/libtiff_tiff_context.h"
 #include "core/fxcrt/check.h"
@@ -47,12 +48,6 @@
 #include "core/fxcodec/jpeg/libjpeg_jpeg_context.h"
 #endif
 
-#if defined(PDF_ENABLE_RUST_PNG)
-#include "core/fxcodec/png/rust_png_context.h"
-#else
-#include "core/fxcodec/png/libpng_png_context.h"
-#endif
-
 namespace fxcodec {
 
 namespace {
@@ -83,17 +78,7 @@ std::unique_ptr<ProgressiveDecoderContext> CreateDecoderContext(
 #endif
     }
     case FXCODEC_IMAGE_PNG:
-#if defined(PDF_ENABLE_RUST_PNG)
       return std::make_unique<RustPngContext>(delegate);
-#else
-    {
-      auto context = std::make_unique<LibpngPngContext>(delegate);
-      if (!context->png_ || !context->info_) {
-        return nullptr;
-      }
-      return context;
-    }
-#endif
     default:
       return nullptr;
   }
@@ -522,7 +507,6 @@ bool ProgressiveDecoder::PngDetectImageTypeInBuffer() {
   src_width_ = 0;
   src_height_ = 0;
 
-#if defined(PDF_ENABLE_RUST_PNG)
   context_->Input(codec_memory_);
   auto* ctx = static_cast<RustPngContext*>(context_.get());
   FXCODEC_STATUS status = FXCODEC_STATUS::kError;
@@ -534,17 +518,6 @@ bool ProgressiveDecoder::PngDetectImageTypeInBuffer() {
       break;
     }
   }
-#else
-  auto* ctx = static_cast<LibpngPngContext*>(context_.get());
-  if (ctx->ReadHeader(codec_memory_)) {
-    FXCODEC_STATUS status = FXCODEC_STATUS::kError;
-    while (src_width_ == 0 && ReadMoreData(std::nullopt, &status)) {
-      if (!ctx->ReadHeader(codec_memory_)) {
-        break;
-      }
-    }
-  }
-#endif
 
   bool got_metadata = (src_width_ > 0 && src_height_ > 0);
   if (!got_metadata) {
@@ -563,21 +536,13 @@ FXCODEC_STATUS ProgressiveDecoder::PngStartDecode() {
     return status_;
   }
   context_->Input(codec_memory_);
-#if defined(PDF_ENABLE_RUST_PNG)
   auto* ctx = static_cast<RustPngContext*>(context_.get());
-#else
-  auto* ctx = static_cast<LibpngPngContext*>(context_.get());
-#endif
   status_ = ctx->StartDecode(device_bitmap_);
   return status_;
 }
 
 FXCODEC_STATUS ProgressiveDecoder::PngContinueDecode() {
-#if defined(PDF_ENABLE_RUST_PNG)
   auto* ctx = static_cast<RustPngContext*>(context_.get());
-#else
-  auto* ctx = static_cast<LibpngPngContext*>(context_.get());
-#endif
   status_ = ctx->ContinueDecode();
   if (status_ != FXCODEC_STATUS::kDecodeToBeContinued) {
     device_bitmap_ = nullptr;

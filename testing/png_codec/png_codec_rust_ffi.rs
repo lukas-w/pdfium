@@ -31,7 +31,7 @@ mod ffi {
 }
 
 // Match libpng's `PNG_USER_WIDTH_MAX` and `PNG_USER_HEIGHT_MAX` defaults and
-// the pixel cap in testing/png_codec/png_codec_libpng.cpp.
+// the pixel cap that used to be in testing/png_codec/png_codec_libpng.cpp.
 const MAX_DIMENSION: u32 = 1_000_000;
 const MAX_PIXELS: u64 = (1 << 29) - 1;
 

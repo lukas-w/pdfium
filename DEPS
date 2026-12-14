@@ -5,7 +5,6 @@ gclient_gn_args = [
   'android_ndk_version',
   'build_with_chromium',
   'checkout_android',
-  'checkout_libpng',
   'checkout_skia',
 ]
 
@@ -47,8 +46,6 @@ vars = {
   'checkout_android_native_support': 'checkout_android',
 
   'checkout_instrumented_libraries': 'checkout_linux and checkout_configuration != "small" and checkout_configuration != "minimal"',
-
-  'checkout_libpng': True,
 
   # Fetch the rust toolchain.
   #
@@ -189,10 +186,6 @@ vars = {
   # the commit queue can handle CLs rolling libc++abi
   # and whatever else without interference from each other.
   'libcxxabi_revision': 'ce814c994055b107c631c310b1c668e3714c0704',
-  # Three lines of non-changing comments so that
-  # the commit queue can handle CLs rolling libpng
-  # and whatever else without interference from each other.
-  'libpng_revision': '0179a807421cf96731cdfa10008bba04fda243c1',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling libunwind
   # and whatever else without interference from each other.
@@ -474,12 +467,6 @@ deps = {
   'third_party/libjpeg_turbo':
     Var('chromium_git') + '/chromium/deps/libjpeg_turbo.git@' +
         Var('jpeg_turbo_revision'),
-
-  'third_party/libpng': {
-    'url': Var('chromium_git') + '/chromium/src/third_party/libpng.git@' +
-        Var('libpng_revision'),
-    'condition': 'checkout_libpng',
-  },
 
   'third_party/libyuv':
     Var('chromium_git') + '/libyuv/libyuv.git@' + Var('libyuv_revision'),

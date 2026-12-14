@@ -1,5 +1,4 @@
 include_rules = [
-  '+third_party/libpng',
   '+third_party/rust/png',
   '+third_party/zlib',
 ]

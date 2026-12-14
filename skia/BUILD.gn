@@ -5,6 +5,7 @@
 import("//build/config/features.gni")
 import("//build/config/freetype/freetype.gni")
 import("//build/config/ui.gni")
+import("//build/rust/rust_static_library.gni")
 import("//testing/test.gni")
 import("//third_party/skia/gn/codec.gni")
 import("//third_party/skia/gn/shared_sources.gni")
@@ -17,10 +18,6 @@ if (current_cpu == "arm") {
 }
 if (current_cpu == "mipsel" || current_cpu == "mips64el") {
   import("//build/config/mips.gni")
-}
-
-if (pdf_enable_fontations || pdf_enable_rust_png) {
-  import("//build/rust/rust_static_library.gni")
 }
 
 if (pdf_use_partition_alloc) {
@@ -54,20 +51,55 @@ if (pdf_enable_fontations) {
   }
 }
 
-if (pdf_enable_rust_bmp || pdf_enable_rust_png) {
-  # TODO(https://crbug.com/448663461): Deduplicate `rust_png_ffi` and
-  # `rust_png_ffi_cpp` target definitions (the exact same target definitions
-  # are present in Chromium's //skia/BUILD.gn` and here in PDFium's
-  # `//skia/BUILD.gn`).
+# TODO(https://crbug.com/448663461): Deduplicate `rust_png_ffi` and
+# `rust_png_ffi_cpp` target definitions (the exact same target definitions
+# are present in Chromium's //skia/BUILD.gn` and here in PDFium's
+# `//skia/BUILD.gn`).
 
-  rust_static_library("rust_common_ffi") {
+rust_static_library("rust_common_ffi") {
+  visibility = [ ":*" ]
+  crate_name = "skia_rust_common"
+  allow_unsafe = true  # For FFI
+  crate_root = skia_rust_common_ffi_crate_root
+  sources = skia_rust_common_ffi_rs_srcs
+  cxx_bindings = skia_rust_common_ffi_cxx_bridge_srcs
+  public_deps = [ ":rust_common_ffi_cpp" ]
+  configs -= [ "//build/config/compiler:chromium_code" ]
+  configs += [
+    ":skia_config",
+    "//build/config/compiler:no_chromium_code",
+  ]
+}
+
+source_set("rust_common_ffi_cpp") {
+  visibility = [ ":*" ]
+  sources = skia_rust_common_ffi_cpp_srcs
+  public = skia_rust_common_ffi_cpp_hdrs
+  public_deps = [ "//build/rust:cxx_cppdeps" ]
+  configs -= [ "//build/config/compiler:chromium_code" ]
+  configs += [
+    ":skia_config",
+    ":skia_library_config",
+    "//build/config/compiler:no_chromium_code",
+  ]
+
+  # This uses Skia files, but can't depend on :skia w/o introducing a cycle
+  check_includes = false
+}
+
+if (pdf_enable_rust_bmp) {
+  rust_static_library("rust_bmp_ffi") {
     visibility = [ ":*" ]
-    crate_name = "skia_rust_common"
     allow_unsafe = true  # For FFI
-    crate_root = skia_rust_common_ffi_crate_root
-    sources = skia_rust_common_ffi_rs_srcs
-    cxx_bindings = skia_rust_common_ffi_cxx_bridge_srcs
-    public_deps = [ ":rust_common_ffi_cpp" ]
+    crate_root = skia_codec_rust_bmp_ffi_crate_root
+    sources = skia_codec_rust_bmp_ffi_rs_srcs
+    cxx_bindings = skia_codec_rust_bmp_ffi_cxx_bridge_srcs
+    public_deps = [ ":rust_bmp_ffi_cpp" ]
+    deps = [
+      ":rust_common_ffi",
+      "//third_party/rust/image/v0_25:lib",
+    ]
+    edition = "2021"
     configs -= [ "//build/config/compiler:chromium_code" ]
     configs += [
       ":skia_config",
@@ -75,90 +107,58 @@ if (pdf_enable_rust_bmp || pdf_enable_rust_png) {
     ]
   }
 
-  source_set("rust_common_ffi_cpp") {
+  source_set("rust_bmp_ffi_cpp") {
     visibility = [ ":*" ]
-    sources = skia_rust_common_ffi_cpp_srcs
-    public = skia_rust_common_ffi_cpp_hdrs
-    public_deps = [ "//build/rust:cxx_cppdeps" ]
     configs -= [ "//build/config/compiler:chromium_code" ]
     configs += [
       ":skia_config",
-      ":skia_library_config",
       "//build/config/compiler:no_chromium_code",
     ]
-
-    # This uses Skia files, but can't depend on :skia w/o introducing a cycle
-    check_includes = false
   }
+}
 
-  if (pdf_enable_rust_bmp) {
-    rust_static_library("rust_bmp_ffi") {
-      visibility = [ ":*" ]
-      allow_unsafe = true  # For FFI
-      crate_root = skia_codec_rust_bmp_ffi_crate_root
-      sources = skia_codec_rust_bmp_ffi_rs_srcs
-      cxx_bindings = skia_codec_rust_bmp_ffi_cxx_bridge_srcs
-      public_deps = [ ":rust_bmp_ffi_cpp" ]
-      deps = [
-        ":rust_common_ffi",
-        "//third_party/rust/image/v0_25:lib",
-      ]
-      edition = "2021"
-      configs -= [ "//build/config/compiler:chromium_code" ]
-      configs += [
-        ":skia_config",
-        "//build/config/compiler:no_chromium_code",
-      ]
-    }
+rust_static_library("rust_png_ffi") {
+  visibility = [ ":*" ]
+  allow_unsafe = true  # For FFI
+  crate_root = skia_codec_rust_png_ffi_crate_root
+  sources = skia_codec_rust_png_ffi_rs_srcs
+  cxx_bindings = skia_codec_rust_png_ffi_cxx_bridge_srcs
+  public_deps = [ ":rust_png_ffi_cpp" ]
+  deps = [
+    ":rust_common_ffi",
+    "//third_party/rust/png/v0_18:lib",
+  ]
+  edition = "2021"
+  configs -= [ "//build/config/compiler:chromium_code" ]
+  configs += [
+    ":skia_config",
+    "//build/config/compiler:no_chromium_code",
+  ]
+}
 
-    source_set("rust_bmp_ffi_cpp") {
-      visibility = [ ":*" ]
-      configs -= [ "//build/config/compiler:chromium_code" ]
-      configs += [
-        ":skia_config",
-        "//build/config/compiler:no_chromium_code",
-      ]
-    }
-  }
-
-  if (pdf_enable_rust_png) {
-    rust_static_library("rust_png_ffi") {
-      visibility = [ ":*" ]
-      allow_unsafe = true  # For FFI
-      crate_root = skia_codec_rust_png_ffi_crate_root
-      sources = skia_codec_rust_png_ffi_rs_srcs
-      cxx_bindings = skia_codec_rust_png_ffi_cxx_bridge_srcs
-      public_deps = [ ":rust_png_ffi_cpp" ]
-      deps = [
-        ":rust_common_ffi",
-        "//third_party/rust/png/v0_18:lib",
-      ]
-      edition = "2021"
-      configs -= [ "//build/config/compiler:chromium_code" ]
-      configs += [
-        ":skia_config",
-        "//build/config/compiler:no_chromium_code",
-      ]
-    }
-
-    source_set("rust_png_ffi_cpp") {
-      visibility = [ ":*" ]
-      public = skia_codec_rust_png_ffi_cpp_hdrs
-      configs -= [ "//build/config/compiler:chromium_code" ]
-      configs += [
-        ":skia_config",
-        "//build/config/compiler:no_chromium_code",
-      ]
-    }
-  }
+source_set("rust_png_ffi_cpp") {
+  visibility = [ ":*" ]
+  public = skia_codec_rust_png_ffi_cpp_hdrs
+  configs -= [ "//build/config/compiler:chromium_code" ]
+  configs += [
+    ":skia_config",
+    "//build/config/compiler:no_chromium_code",
+  ]
 }
 
 # External-facing config for dependent code.
 config("skia_config") {
-  include_dirs = [ "//third_party/skia" ]
+  include_dirs = [
+    "//third_party/skia",
+    "$root_gen_dir/third_party/skia",
+  ]
 
   defines = [
     "SK_USER_CONFIG_HEADER=\"../../skia/config/SkPdfiumUserConfig.h\"",
+    "SK_CODEC_DECODES_PNG",
+    "SK_CODEC_DECODES_PNG_WITH_RUST",
+    "SK_CODEC_ENCODES_PNG",
+    "SK_CODEC_ENCODES_PNG_WITH_RUST",
     "SK_DISABLE_LEGACY_INIT_DECODERS",
     "SK_DISABLE_LEGACY_PNG_WRITEBUFFER",
     "SK_DISABLE_LEGACY_XPS_FACTORIES",
@@ -206,21 +206,8 @@ config("skia_config") {
     defines += [ "GR_GL_FUNCTION_TYPE=__stdcall" ]
   }
 
-  if (pdf_enable_fontations || pdf_enable_rust_png) {
-    include_dirs += [ "$root_gen_dir/third_party/skia" ]
-  }
-
   if (pdf_enable_rust_bmp) {
     defines += [ "SK_CODEC_DECODES_BMP_WITH_RUST" ]
-  }
-
-  if (pdf_enable_rust_png) {
-    defines += [
-      "SK_CODEC_DECODES_PNG",
-      "SK_CODEC_DECODES_PNG_WITH_RUST",
-      "SK_CODEC_ENCODES_PNG",
-      "SK_CODEC_ENCODES_PNG_WITH_RUST",
-    ]
   }
 }
 
@@ -295,7 +282,10 @@ config("skia_library_config") {
 }
 
 component("skia") {
-  deps = []
+  deps = [
+    ":rust_common_ffi",
+    ":rust_png_ffi",
+  ]
 
   sources = [
     # PDFium sources.
@@ -490,22 +480,10 @@ component("skia") {
   sources += skia_encode_png_base
   sources += skia_encode_public
   sources += skia_encode_srcs
-
-  if (pdf_enable_rust_png) {
-    sources += skia_codec_rust_png
-    sources += skia_codec_rust_png_public
-    sources += skia_encode_rust_png_public
-    sources += skia_encode_rust_png_srcs
-    deps += [
-      ":rust_common_ffi",
-      ":rust_png_ffi",
-    ]
-  } else {
-    sources += skia_codec_libpng_srcs
-    sources += skia_encode_libpng_srcs
-    sources += skia_encode_png_public
-    deps += [ "../third_party:png" ]
-  }
+  sources += skia_codec_rust_png
+  sources += skia_codec_rust_png_public
+  sources += skia_encode_rust_png_public
+  sources += skia_encode_rust_png_srcs
 }
 
 # Template for things that are logically part of :skia, but need to be split out

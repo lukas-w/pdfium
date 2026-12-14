@@ -40,10 +40,6 @@ config("pdfium_common_config") {
     defines += [ "PDF_ENABLE_RUST_JPEG" ]
   }
 
-  if (pdf_enable_rust_png) {
-    defines += [ "PDF_ENABLE_RUST_PNG" ]
-  }
-
   if (pdf_use_partition_alloc) {
     defines += [ "PDF_USE_PARTITION_ALLOC" ]
   }

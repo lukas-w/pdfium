@@ -31,11 +31,7 @@
 #include "third_party/skia/include/core/SkPicture.h"      // nogncheck
 #include "third_party/skia/include/core/SkSerialProcs.h"  // nogncheck
 #include "third_party/skia/include/core/SkStream.h"       // nogncheck
-#ifdef PDF_ENABLE_RUST_PNG
 #include "third_party/skia/include/encode/SkPngRustEncoder.h"  // nogncheck
-#else
-#include "third_party/skia/include/encode/SkPngEncoder.h"  // nogncheck
-#endif  // PDF_ENABLE_RUST_PNG
 #endif  // PDF_USE_SKIA
 
 namespace {
@@ -653,11 +649,7 @@ std::string WriteSkp(const char* pdf_name, int num, const SkPicture& picture) {
   }
   SkSerialProcs procs;
   procs.fImageProc = [](SkImage* img, void*) -> SkSerialReturnType {
-#ifdef PDF_ENABLE_RUST_PNG
     return SkPngRustEncoder::Encode(nullptr, img, /*options=*/{});
-#else
-    return SkPngEncoder::Encode(nullptr, img, /*options=*/{});
-#endif
   };
 
   picture.serialize(stream.get(), &procs);

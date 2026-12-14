@@ -66,11 +66,6 @@ declare_args() {
   # PDFium doesn't depend on `libjpeg`.
   pdf_enable_rust_jpeg = pdf_enable_rust_jpeg_override
 
-  # Build PDFium with Rust-based PNG decoder and encoder.
-  # If enabled, it ensures that PDFium doesn't depend on `libpng`.
-  # TODO(crbug.com/458078747) Remove this variable and libpng support.
-  pdf_enable_rust_png = true
-
   # Build PDFium standalone. Now only controls whether the test binaries
   # are built. Most logic is conditioned by build_with_chromium.
   pdf_is_standalone = false
@@ -86,9 +81,6 @@ declare_args() {
 
   # Don't build against bundled libopenjpeg2.
   use_system_libopenjpeg2 = false
-
-  # Don't build against bundled libpng.
-  use_system_libpng = false
 
   # Don't build against bundled libtiff.
   use_system_libtiff = false

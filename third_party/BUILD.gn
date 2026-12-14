@@ -483,25 +483,6 @@ source_set("fx_libopenjpeg") {
   deps = [ "../core/fxcrt" ]
 }
 
-if (!pdf_enable_rust_png) {
-  assert(
-      use_system_libpng || checkout_libpng,
-      "Cannot use bundled libpng without checkout_libpng. Enable pdf_enable_rust_png or use_system_libpng.")
-
-  config("system_libpng_config") {
-    libs = [ "png" ]
-    defines = [ "USE_SYSTEM_LIBPNG" ]
-  }
-
-  group("png") {
-    if (use_system_libpng) {
-      public_configs = [ ":system_libpng_config" ]
-    } else {
-      public_deps = [ "//third_party/libpng" ]
-    }
-  }
-}
-
 if (pdf_enable_xfa) {
   if (use_system_libtiff) {
     config("system_tiff_config") {
