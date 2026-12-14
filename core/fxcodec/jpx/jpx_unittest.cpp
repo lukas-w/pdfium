@@ -21,8 +21,8 @@ namespace fxcodec {
 
 namespace {
 
-constexpr OPJ_OFF_T kSkipError = static_cast<OPJ_OFF_T>(-1);
-constexpr OPJ_SIZE_T kReadError = static_cast<OPJ_SIZE_T>(-1);
+constexpr OPJ_OFF_T kSkipError = -1;
+constexpr OPJ_SIZE_T kReadError = std::numeric_limits<OPJ_SIZE_T>::max();
 
 constexpr auto kStreamData = std::to_array<const uint8_t>({
     // clang-format off

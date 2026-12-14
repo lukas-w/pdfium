@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <type_traits>
 #include <utility>
@@ -315,6 +316,8 @@ const FX_FONTDESCRIPTOR* CFGAS_FontMgr::FindFont(const wchar_t* pszFontFamily,
 
 namespace {
 
+constexpr uint16_t kNoCodePageBit = std::numeric_limits<uint16_t>::max();
+
 constexpr auto kCodePages =
     std::to_array<const FX_CodePage>({FX_CodePage::kMSWin_WesternEuropean,
                                       FX_CodePage::kMSWin_EasternEuropean,
@@ -387,7 +390,7 @@ uint16_t FX_GetCodePageBit(FX_CodePage wCodePage) {
       return static_cast<uint16_t>(i);
     }
   }
-  return static_cast<uint16_t>(-1);
+  return kNoCodePageBit;
 }
 
 uint16_t FX_GetUnicodeBit(wchar_t wcUnicode) {
@@ -489,9 +492,9 @@ int32_t CalcPenalty(CFGAS_FontDescriptor* pInstalled,
 
   uint16_t wBit =
       (wCodePage == FX_CodePage::kDefANSI || wCodePage == FX_CodePage::kFailure)
-          ? static_cast<uint16_t>(-1)
+          ? kNoCodePageBit
           : FX_GetCodePageBit(wCodePage);
-  if (wBit != static_cast<uint16_t>(-1)) {
+  if (wBit != kNoCodePageBit) {
     DCHECK_LT(wBit, 64);
     if ((pInstalled->csb_[wBit / 32] & (1 << (wBit % 32))) == 0) {
       nPenalty += 0xFFFF;

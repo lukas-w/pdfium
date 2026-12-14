@@ -4,6 +4,7 @@
 
 #include "core/fxge/cfx_font.h"
 
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -38,7 +39,7 @@ TEST(CfxFontTest, GetCharBBox) {
   EXPECT_EQ(FX_RECT(0, 812, 1000, -199), *bbox);
 
   std::optional<FX_RECT> invalid_bbox =
-      font.GetCharBBox(33, static_cast<uint32_t>(-1));
+      font.GetCharBBox(33, std::numeric_limits<uint32_t>::max());
   ASSERT_TRUE(invalid_bbox.has_value());
   EXPECT_EQ(FX_RECT(0, 0, 0, 0), *invalid_bbox);
 }

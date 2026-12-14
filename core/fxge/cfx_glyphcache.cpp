@@ -7,6 +7,7 @@
 #include "core/fxge/cfx_glyphcache.h"
 
 #include <initializer_list>
+#include <limits>
 #include <memory>
 #include <utility>
 
@@ -28,7 +29,7 @@
 
 namespace {
 
-constexpr uint32_t kInvalidGlyphIndex = static_cast<uint32_t>(-1);
+constexpr uint32_t kInvalidGlyphIndex = std::numeric_limits<uint32_t>::max();
 
 class UniqueKeyGen {
  public:

@@ -27,6 +27,7 @@ TEST(LZWDecompressor, CreateBadParams) {
 }
 
 TEST(LZWDecompressor, ExtractData) {
+  constexpr uint8_t kFillByte = 0xff;
   uint8_t palette_exp = 0x1;
   uint8_t code_exp = 0x2;
   auto decompressor = LZWDecompressor::Create(palette_exp, code_exp);
@@ -38,10 +39,10 @@ TEST(LZWDecompressor, ExtractData) {
     *decompressed = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     *(decompressor->DecompressedNextForTest()) = decompressed->size();
     uint8_t dest_buf[20];
-    std::ranges::fill(dest_buf, 0xff);
+    std::ranges::fill(dest_buf, kFillByte);
     EXPECT_EQ(
         0u, decompressor->ExtractDataForTest(pdfium::span(dest_buf).first(0u)));
-    EXPECT_THAT(dest_buf, Each(static_cast<uint8_t>(-1)));
+    EXPECT_THAT(dest_buf, Each(kFillByte));
     EXPECT_EQ(10u, *(decompressor->DecompressedNextForTest()));
     for (size_t i = 0; i < *(decompressor->DecompressedNextForTest()); ++i) {
       EXPECT_EQ(i, (*decompressed)[i]);
@@ -54,7 +55,7 @@ TEST(LZWDecompressor, ExtractData) {
     *decompressed = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     *(decompressor->DecompressedNextForTest()) = decompressed->size();
     std::array<uint8_t, 20> dest_buf;
-    std::ranges::fill(dest_buf, 0xff);
+    std::ranges::fill(dest_buf, kFillByte);
     EXPECT_EQ(
         5u, decompressor->ExtractDataForTest(pdfium::span(dest_buf).first(5u)));
     size_t i = 0;
@@ -62,8 +63,7 @@ TEST(LZWDecompressor, ExtractData) {
       EXPECT_EQ(9 - i, dest_buf[i]);
     }
     EXPECT_THAT(pdfium::span(dest_buf).first<5u>(), ElementsAre(9, 8, 7, 6, 5));
-    EXPECT_THAT(pdfium::span(dest_buf).subspan<5u>(),
-                Each(static_cast<uint8_t>(-1)));
+    EXPECT_THAT(pdfium::span(dest_buf).subspan<5u>(), Each(kFillByte));
     EXPECT_EQ(5u, *(decompressor->DecompressedNextForTest()));
     for (i = 0; i < *(decompressor->DecompressedNextForTest()); ++i) {
       EXPECT_EQ(i, (*decompressed)[i]);
@@ -76,12 +76,11 @@ TEST(LZWDecompressor, ExtractData) {
     *decompressed = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     *(decompressor->DecompressedNextForTest()) = decompressed->size();
     uint8_t dest_buf[20];
-    std::ranges::fill(dest_buf, 0xff);
+    std::ranges::fill(dest_buf, kFillByte);
     EXPECT_EQ(10u, decompressor->ExtractDataForTest(dest_buf));
     EXPECT_THAT(pdfium::span(dest_buf).first<10u>(),
                 ElementsAre(9, 8, 7, 6, 5, 4, 3, 2, 1, 0));
-    EXPECT_THAT(pdfium::span(dest_buf).subspan<10u>(),
-                Each(static_cast<uint8_t>(-1)));
+    EXPECT_THAT(pdfium::span(dest_buf).subspan<10u>(), Each(kFillByte));
     EXPECT_EQ(0u, *(decompressor->DecompressedNextForTest()));
   }
 }

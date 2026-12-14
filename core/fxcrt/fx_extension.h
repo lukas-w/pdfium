@@ -12,6 +12,8 @@
 #include <time.h>
 #include <wctype.h>
 
+#include <limits>
+
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/widestring.h"
 
@@ -21,7 +23,7 @@
 #include "third_party/icu/source/common/unicode/uchar.h"
 #endif
 
-#define FX_INVALID_OFFSET static_cast<uint32_t>(-1)
+#define FX_INVALID_OFFSET std::numeric_limits<uint32_t>::max()
 
 #define FX_IsOdd(a) ((a) & 1)
 

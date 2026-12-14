@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 
+#include <limits>
 #include <set>
 #include <type_traits>
 
@@ -49,7 +50,8 @@ class IFX_ArchiveStream;
 // inline objects. CPDF_Object represent that by using an object number of 0.
 class CPDF_Object : public Retainable {
  public:
-  static constexpr uint32_t kInvalidObjNum = static_cast<uint32_t>(-1);
+  static constexpr uint32_t kInvalidObjNum =
+      std::numeric_limits<uint32_t>::max();
   enum Type {
     kBoolean = 1,
     kNumber,

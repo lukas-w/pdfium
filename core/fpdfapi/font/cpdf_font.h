@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 
+#include <limits>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -61,7 +62,8 @@ class CPDF_Font : public Retainable, public Observable {
         RetainPtr<CPDF_Stream> pFormStream) = 0;
   };
 
-  static constexpr uint32_t kInvalidCharCode = static_cast<uint32_t>(-1);
+  static constexpr uint32_t kInvalidCharCode =
+      std::numeric_limits<uint32_t>::max();
 
   // |pFactory| only required for Type3 fonts.
   static RetainPtr<CPDF_Font> Create(CPDF_Document* doc,
