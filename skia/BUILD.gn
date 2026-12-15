@@ -281,6 +281,16 @@ config("skia_library_config") {
   }
 }
 
+# Split out into separate target to mirror Chromium's //skia/BUILD.gn.
+source_set("skia_core_public_headers") {
+  public = skia_core_public
+  public += skia_pathops_public
+  public += skia_codec_public
+  public += skia_codec_rust_png_public
+  public += skia_encode_public
+  public += skia_encode_rust_png_public
+}
+
 component("skia") {
   deps = [
     ":rust_common_ffi",
@@ -294,7 +304,6 @@ component("skia") {
   ]
 
   # The skia sources values are relative to the skia_dir, so we need to rebase.
-  sources += skia_core_public
   sources += skia_pathops_sources
   sources += skia_sksl_pipeline_sources
   sources += skia_sksl_codegen_sources
@@ -440,7 +449,10 @@ component("skia") {
   if (pdf_use_partition_alloc) {
     deps += [ "../third_party:pdfium_pa" ]
   }
-  public_deps = [ ":skia_core_and_effects" ]
+  public_deps = [
+    ":skia_core_and_effects",
+    ":skia_core_public_headers",
+  ]
 
   if (is_linux || is_chromeos) {
     deps += [ "//third_party/icu:icuuc" ]
@@ -475,14 +487,10 @@ component("skia") {
   }
 
   sources += skia_codec_png_base
-  sources += skia_codec_public
   sources += skia_codec_shared
   sources += skia_encode_png_base
-  sources += skia_encode_public
   sources += skia_encode_srcs
   sources += skia_codec_rust_png
-  sources += skia_codec_rust_png_public
-  sources += skia_encode_rust_png_public
   sources += skia_encode_rust_png_srcs
 }
 

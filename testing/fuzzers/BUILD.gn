@@ -118,6 +118,7 @@ if (pdf_enable_xfa) {
 
 source_set("fuzzer_init_public") {
   testonly = true
+  public = []
   sources = [
     "pdf_fuzzer_init_public.cc",
     "pdf_fuzzer_init_public.h",
@@ -137,6 +138,7 @@ source_set("fuzzer_init_public") {
       "../../fxjs",
       "//v8",
       "//v8:v8_config_headers",
+      "//v8:v8_headers",
       "//v8:v8_libplatform",
     ]
     if (pdf_enable_xfa) {
@@ -243,6 +245,14 @@ template("pdfium_fuzzer") {
 
   source_set(impl_name) {
     testonly = true
+    forward_variables_from(invoker,
+                           [
+                             "public",
+                             "public_deps",
+                           ])
+    if (!defined(public)) {
+      public = []
+    }
     sources = invoker.sources
     defines = []
     deps = []
@@ -356,7 +366,10 @@ if (pdf_enable_v8) {
 
     pdfium_fuzzer("pdf_lzw_fuzzer") {
       sources = [ "pdf_lzw_fuzzer.cc" ]
-      deps = [ "../../core/fxcodec" ]
+      deps = [
+        "../../core/fxcodec",
+        "../../core/fxcrt",
+      ]
     }
 
     pdfium_fuzzer("pdf_codec_jpeg_fuzzer") {
@@ -449,14 +462,10 @@ if (pdf_enable_v8) {
     }
 
     pdfium_fuzzer("pdfium_xfa_lpm_fuzzer") {
-      sources = [
-        "pdfium_xfa_lpm_fuzz_stub.cc",
-        "pdfium_xfa_lpm_fuzz_stub.h",
-      ]
-      deps = [
-        ":fuzzer_helper",
-        "../../:pdfium_public_headers",
-      ]
+      public = [ "pdfium_xfa_lpm_fuzz_stub.h" ]
+      sources = [ "pdfium_xfa_lpm_fuzz_stub.cc" ]
+      public_deps = [ "../../:pdfium_public_headers" ]
+      deps = [ ":fuzzer_helper" ]
       public_fuzzer = true
     }
   }
@@ -478,6 +487,7 @@ if (is_clang) {
       "../../core/fpdfapi/page",
       "../../core/fpdfapi/parser",
       "../../core/fpdfdoc",
+      "../../core/fxcrt",
     ]
   }
   if (pdf_enable_xfa) {
@@ -496,6 +506,7 @@ if (is_clang) {
       deps = [
         ":fuzzer_helper",
         ":fuzzer_pdf_templates",
+        "../../core/fxcrt",
       ]
       public_fuzzer = true
     }
@@ -505,6 +516,7 @@ if (is_clang) {
       deps = [
         ":fuzzer_helper",
         ":fuzzer_pdf_templates",
+        "../../core/fxcrt",
       ]
       public_fuzzer = true
     }
@@ -536,6 +548,7 @@ pdfium_fuzzer("pdf_codec_fax_fuzzer") {
   deps = [
     ":fuzzer_utils",
     "../../core/fxcodec",
+    "../../core/fxcrt",
   ]
 }
 
@@ -585,7 +598,11 @@ pdfium_fuzzer("pdf_hint_table_fuzzer") {
 
 pdfium_fuzzer("pdf_jpx_fuzzer") {
   sources = [ "pdf_jpx_fuzzer.cc" ]
-  deps = [ ":pdf_jpx_fuzzer_common" ]
+  deps = [
+    ":pdf_jpx_fuzzer_common",
+    "../../core/fxcodec",
+    "../../core/fxcrt",
+  ]
 }
 
 # FuzzTest version of pdf_jpx_fuzzer. FuzzTest is only available in Chromium
@@ -606,6 +623,8 @@ if (build_with_chromium) {
       ":fuzzer_init",
       ":pdf_jpx_fuzzer_common",
       "../:path_service",
+      "../../core/fxcodec",
+      "../../core/fxcrt",
       "//third_party/fuzztest:fuzztest_gtest_main",
     ]
     data = [ "//pdf/pdfium/fuzzers/corpora/pdf_jpx/" ]
@@ -614,7 +633,10 @@ if (build_with_chromium) {
 
 pdfium_fuzzer("pdf_psengine_fuzzer") {
   sources = [ "pdf_psengine_fuzzer.cc" ]
-  deps = [ "../../core/fpdfapi/page" ]
+  deps = [
+    "../../core/fpdfapi/page",
+    "../../core/fxcrt",
+  ]
 }
 
 pdfium_fuzzer("pdf_scanlinecompositor_fuzzer") {
@@ -631,6 +653,7 @@ pdfium_fuzzer("pdf_streamparser_fuzzer") {
   deps = [
     "../../core/fpdfapi/page",
     "../../core/fpdfapi/parser",
+    "../../core/fxcrt",
   ]
 }
 

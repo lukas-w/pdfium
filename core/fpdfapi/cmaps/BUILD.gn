@@ -78,6 +78,6 @@ source_set("cmaps") {
     "../../../:pdfium_strict_config",
     "../../../:pdfium_noshorten_config",
   ]
-  deps = [ "../../fxcrt" ]
+  public_deps = [ "../../fxcrt" ]
   visibility = [ "../../../*" ]
 }

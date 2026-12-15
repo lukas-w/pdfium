@@ -137,7 +137,10 @@ source_set("fxcodec") {
       "brotli/brotli_decoder.cpp",
       "brotli/brotli_decoder.h",
     ]
-    deps += [ "//third_party/brotli:dec" ]
+    deps += [
+      "//third_party/brotli:dec",
+      "//third_party/brotli:headers",
+    ]
   }
   if (pdf_enable_xfa) {
     sources += [
@@ -198,7 +201,10 @@ source_set("fxcodec") {
         "codec_memory_sk_stream.cpp",
         "codec_memory_sk_stream.h",
       ]
-      public_deps += [ "//skia" ]
+      public_deps += [
+        "//skia",
+        "//skia:skia_core_public_headers",
+      ]
     }
   }
 

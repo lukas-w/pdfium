@@ -112,13 +112,15 @@ source_set("test_support") {
     "../:pdfium_strict_config",
     "../:pdfium_noshorten_config",
   ]
+  public_deps = [
+    "../:pdfium_public_headers",
+    "../core/fxcrt",
+  ]
   deps = [
     ":fpdfsdk",
-    "../:pdfium_public_headers",
     "../core/fpdfapi/page",
     "../core/fpdfapi/parser",
     "../core/fpdfapi/render",
-    "../core/fxcrt",
     "../core/fxge",
     "../core/fxge:test_support",
   ]

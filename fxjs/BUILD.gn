@@ -16,8 +16,8 @@ source_set("fxjs") {
     "ijs_runtime.h",
   ]
   configs += [ "../:pdfium_strict_config" ]
-  deps = [ "../core/fxcrt" ]
-  public_deps = []
+  deps = []
+  public_deps = [ "../core/fxcrt" ]
   visibility = [ "../*" ]
 
   if (pdf_enable_v8) {
@@ -111,7 +111,6 @@ source_set("fxjs") {
     ]
     configs += [ "//v8:external_startup_data" ]
     public_deps += [
-      "../core/fxcrt",
       "../core/fxge",
       "//v8",
     ]
