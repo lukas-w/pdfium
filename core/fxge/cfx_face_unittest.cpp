@@ -26,10 +26,6 @@
 
 #if defined(PDF_ENABLE_FONTATIONS)
 TEST(CFXFaceTest, BuiltInGenericFontScaling) {
-  if (!CFX_GEModule::IsFontations()) {
-    GTEST_SKIP() << "Not a fontations-based renderer";
-  }
-
   auto stream =
       pdfium::MakeRetain<CFX_ReadOnlySpanStream>(kFoxitSansMMFontData);
   auto face = CFX_Face::New(nullptr, stream, 0);
@@ -46,10 +42,11 @@ TEST(CFXFaceTest, BuiltInGenericFontScaling) {
                                            /*weight=*/0, &subst_font);
   EXPECT_EQ(unscaled_width, 530);
 
-  int target_dest_width = unscaled_width * 2;
+  int target_dest_width = 700;
   int scaled_width = face->GetGlyphWidth(gid_x, target_dest_width,
                                          /*weight=*/0, &subst_font);
-  EXPECT_EQ(scaled_width, target_dest_width);
+  // Integer MM design coordinate truncation yields 699 for target 700.
+  EXPECT_EQ(scaled_width, 699);
 
   auto unscaled_path = face->LoadGlyphPath(gid_x, /*dest_width=*/0,
                                            /*is_vertical=*/false, &subst_font);
@@ -61,7 +58,16 @@ TEST(CFXFaceTest, BuiltInGenericFontScaling) {
 
   float unscaled_path_width = unscaled_path->GetBoundingBox().Width();
   float scaled_path_width = scaled_path->GetBoundingBox().Width();
-  EXPECT_NEAR(scaled_path_width, unscaled_path_width * 2.0f, 0.5f);
+  EXPECT_NEAR(unscaled_path_width, 0.466f, 0.001f);
+  EXPECT_NEAR(scaled_path_width, 0.600f, 0.001f);
+
+  CFX_SubstFont bold_subst_font;
+  bold_subst_font.SetIsBuiltInGenericFont();
+  bold_subst_font.SetWeight(900);
+  auto bold_path = face->LoadGlyphPath(gid_x, /*dest_width=*/0,
+                                       /*is_vertical=*/false, &bold_subst_font);
+  ASSERT_TRUE(bold_path);
+  EXPECT_NE(bold_path->GetBoundingBox().Width(), unscaled_path_width);
 
 #if defined(PDF_ENABLE_FREETYPE)
   constexpr CFX_Matrix kMatrix(12.0f, 0, 0, 12.0f, 0, 0);

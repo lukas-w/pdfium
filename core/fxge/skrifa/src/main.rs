@@ -9,7 +9,7 @@ use read_fonts::{
             charset::Charset as CffCharset, CffFontRef, Encoding as CffEncoding,
             Metadata as CffMetadata, Subfont as CffSubfont,
         },
-        type1::Type1Font,
+        type1::{Type1Font, Type1Instance},
         PredefinedEncoding, Sid, UnicodeCharmap as PsCharmap,
     },
     tables::{cmap::Cmap, head::MacStyle, os2::SelectionFlags},
@@ -109,6 +109,13 @@ mod skrifa_ffi {
         pub encoding_id: u16,
     }
 
+    #[derive(Copy, Clone, PartialEq, Eq, Debug)]
+    pub enum MmResult {
+        NotApplicable = 0,
+        Ok = 1,
+        Error = 2,
+    }
+
     #[derive(Clone, Debug)]
     pub struct Outline {
         pub verbs: Vec<PathVerb>,
@@ -143,6 +150,20 @@ mod skrifa_ffi {
         fn glyph_name(&self, gid: u32) -> String;
         fn scaled_outline(&self, gid: u32, ppem: f32, outline: &mut Outline) -> bool;
         fn unscaled_outline(&self, gid: u32, outline: &mut Outline) -> bool;
+        fn mm_unscaled_outline(
+            &self,
+            gid: u32,
+            dest_width: i32,
+            weight: i32,
+            outline: &mut Outline,
+        ) -> MmResult;
+        fn mm_glyph_width(
+            &self,
+            gid: u32,
+            dest_width: i32,
+            weight: i32,
+            width: &mut i32,
+        ) -> MmResult;
         fn hinted_outline(
             &self,
             gid: u32,
@@ -172,9 +193,12 @@ mod skrifa_ffi {
 }
 
 use skrifa_ffi::{
-    BoundingBox, CharCodeAndIndex, CharMapInfo, CodePageRange, FaceFormat, Os2Panose, Outline,
-    PathVerb, Point, PsEncodingKind, UnicodeRange,
+    BoundingBox, CharCodeAndIndex, CharMapInfo, CodePageRange, FaceFormat, MmResult, Os2Panose,
+    Outline, PathVerb, Point, PsEncodingKind, UnicodeRange,
 };
+
+const MM_AXES: usize = 2;
+const MAX_MASTERS: usize = 16;
 
 #[allow(clippy::large_enum_variant)]
 pub enum SkrifaFont<'a> {
@@ -470,6 +494,105 @@ impl SkrifaFont<'_> {
         } else {
             false
         }
+    }
+
+    fn mm_unscaled_outline(
+        &self,
+        gid: u32,
+        dest_width: i32,
+        weight: i32,
+        outline: &mut Outline,
+    ) -> MmResult {
+        let gid = GlyphId::new(gid);
+        let mut weights = [Fixed::ZERO; MAX_MASTERS];
+        let instance = match self.mm_instance(gid, dest_width, weight, &mut weights) {
+            Ok(instance) => instance,
+            Err(err) => return err,
+        };
+        outline.clear();
+        let Ok(width) = instance.draw(gid, None, outline) else {
+            return MmResult::Error;
+        };
+        outline.advance_width = width.unwrap_or_default();
+        MmResult::Ok
+    }
+
+    fn mm_glyph_width(&self, gid: u32, dest_width: i32, weight: i32, width: &mut i32) -> MmResult {
+        let gid = GlyphId::new(gid);
+        let mut weights = [Fixed::ZERO; MAX_MASTERS];
+        let instance = match self.mm_instance(gid, dest_width, weight, &mut weights) {
+            Ok(instance) => instance,
+            Err(err) => return err,
+        };
+        let Ok(w) = instance.evaluate_width(gid) else {
+            return MmResult::Error;
+        };
+        *width = w.unwrap_or_default().to_i32();
+        MmResult::Ok
+    }
+
+    fn mm_instance<'a>(
+        &'a self,
+        gid: GlyphId,
+        dest_width: i32,
+        weight: i32,
+        weights: &'a mut [Fixed; MAX_MASTERS],
+    ) -> Result<Type1Instance<'a>, MmResult> {
+        let Self::Type1(type1) = self else {
+            return Err(MmResult::NotApplicable);
+        };
+        let Some(mm) = type1.multiple_master() else {
+            return Err(MmResult::NotApplicable);
+        };
+        let axes = mm.axes();
+        let num_axes = axes.len();
+        let num_masters = mm.num_masters();
+        if num_axes != MM_AXES || num_masters != (1 << MM_AXES) {
+            return Err(MmResult::NotApplicable);
+        }
+        let upem = type1.upem();
+        if upem <= 0 {
+            return Err(MmResult::NotApplicable);
+        }
+        let mut blend = [Fixed::ZERO; MM_AXES];
+        mm.default_blend(&mut blend);
+        blend[0] = if weight == 0 {
+            axes[0].design_to_blend(axes[0].blend_to_design(blend[0]))
+        } else {
+            axes[0].design_to_blend(weight)
+        };
+        if dest_width <= 0 {
+            blend[1] = axes[1].design_to_blend(axes[1].blend_to_design(blend[1]));
+        } else {
+            let min_param = axes[1].min_design();
+            let max_param = axes[1].max_design();
+            let eval_width = |param: i32| -> Result<i64, MmResult> {
+                let mut probe_blend = blend;
+                probe_blend[1] = axes[1].design_to_blend(param);
+                let mut probe_weights = [Fixed::ZERO; MAX_MASTERS];
+                mm.blend_to_weights(&probe_blend, &mut probe_weights[..num_masters]);
+                let w = type1
+                    .instance(&probe_weights[..num_masters])
+                    .evaluate_width(gid)
+                    .map_err(|_| MmResult::Error)?
+                    .unwrap_or_default();
+                Ok(i64::from(w.to_i32()) * 1000 / i64::from(upem))
+            };
+            let min_width = eval_width(min_param)?;
+            let max_width = eval_width(max_param)?;
+            if max_width == min_width {
+                blend[1] = axes[1].design_to_blend(max_param);
+            } else {
+                let param = i128::from(min_param)
+                    + (i128::from(max_param) - i128::from(min_param))
+                        * (i128::from(dest_width) - i128::from(min_width))
+                        / (i128::from(max_width) - i128::from(min_width));
+                let param = param.clamp(i128::from(i32::MIN), i128::from(i32::MAX)) as i32;
+                blend[1] = axes[1].design_to_blend(param);
+            }
+        }
+        mm.blend_to_weights(&blend, &mut weights[..num_masters]);
+        Ok(type1.instance(&weights[..num_masters]))
     }
 
     fn hinted_outline(
