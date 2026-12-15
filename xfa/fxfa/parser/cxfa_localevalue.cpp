@@ -271,7 +271,7 @@ void CXFA_LocaleValue::SetTime(const CFX_DateTime& t) {
   value_ = WideString::Format(L"%02d:%02d:%02d", t.GetHour(), t.GetMinute(),
                               t.GetSecond());
   if (t.GetMillisecond() > 0) {
-    value_ += WideString::Format(L"%:03d", t.GetMillisecond());
+    value_ += WideString::Format(L".%03d", t.GetMillisecond());
   }
 }
 
@@ -281,7 +281,7 @@ void CXFA_LocaleValue::SetDateTime(const CFX_DateTime& dt) {
                               dt.GetMonth(), dt.GetDay(), dt.GetHour(),
                               dt.GetMinute(), dt.GetSecond());
   if (dt.GetMillisecond() > 0) {
-    value_ += WideString::Format(L"%:03d", dt.GetMillisecond());
+    value_ += WideString::Format(L".%03d", dt.GetMillisecond());
   }
 }
 

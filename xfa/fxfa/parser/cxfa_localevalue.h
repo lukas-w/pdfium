@@ -73,6 +73,9 @@ class CXFA_LocaleValue {
   CFX_DateTime GetTime() const;
 
  private:
+  friend class CXFALocaleValueTest_SetTime_Test;
+  friend class CXFALocaleValueTest_SetDateTime_Test;
+
   bool FormatSinglePattern(WideString& wsResult,
                            const WideString& wsFormat,
                            GCedLocaleIface* pLocale,
