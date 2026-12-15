@@ -47,6 +47,12 @@ COVERAGE_TESTS = {
         TestSpec('run_corpus_tests.py', True, True, ['--render-oneshot']),
     'corpus_tests_reverse_byte_order':
         TestSpec('run_corpus_tests.py', True, True, ['--reverse-byte-order']),
+    'drawing_tests':
+        TestSpec('run_drawing_tests.py', True, False, []),
+    'drawing_tests_javascript_disabled':
+        TestSpec('run_drawing_tests.py', True, False, ['--disable-javascript']),
+    'drawing_tests_xfa_disabled':
+        TestSpec('run_drawing_tests.py', True, False, ['--disable-xfa']),
     'javascript_tests':
         TestSpec('run_javascript_tests.py', True, False, []),
     'javascript_tests_javascript_disabled':
