@@ -8,6 +8,7 @@
 
 #include <utility>
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "fpdfsdk/pwl/cpwl_button.h"
 #include "fpdfsdk/pwl/cpwl_wnd.h"
 
@@ -19,8 +20,9 @@ CPWL_PushButton::CPWL_PushButton(
 CPWL_PushButton::~CPWL_PushButton() = default;
 
 CFX_FloatRect CPWL_PushButton::GetFocusRect() const {
-  return GetWindowRect().GetDeflated(static_cast<float>(GetBorderWidth()),
-                                     static_cast<float>(GetBorderWidth()));
+  return GetWindowRect().GetDeflated(
+      pdfium::strict_cast<float>(GetBorderWidth()),
+      pdfium::strict_cast<float>(GetBorderWidth()));
 }
 
 CPWL_CheckBox::CPWL_CheckBox(

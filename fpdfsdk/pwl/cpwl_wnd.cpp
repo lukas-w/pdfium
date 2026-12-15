@@ -15,6 +15,7 @@
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/containers/contains.h"
 #include "core/fxcrt/containers/unique_ptr_adapters.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/cfx_renderdevice.h"
 #include "fpdfsdk/pwl/cpwl_scroll_bar.h"
 #include "public/fpdf_fwlevent.h"
@@ -265,17 +266,18 @@ void CPWL_Wnd::DrawThisAppearance(CFX_RenderDevice* pDevice,
   }
 
   if (HasFlag(Styles::kWindowBackground)) {
-    float width = static_cast<float>(GetBorderWidth() + GetInnerBorderWidth());
+    float width =
+        pdfium::strict_cast<float>(GetBorderWidth() + GetInnerBorderWidth());
     pDevice->DrawFillRect(&mtUser2Device, rectWnd.GetDeflated(width, width),
                           GetBackgroundColor(), GetTransparency());
   }
 
   if (HasFlag(Styles::kWindowBorder)) {
-    pDevice->DrawBorder(&mtUser2Device, rectWnd,
-                        static_cast<float>(GetBorderWidth()), GetBorderColor(),
-                        GetBorderLeftTopColor(GetBorderStyle()),
-                        GetBorderRightBottomColor(GetBorderStyle()),
-                        GetBorderStyle(), GetTransparency());
+    pDevice->DrawBorder(
+        &mtUser2Device, rectWnd, pdfium::strict_cast<float>(GetBorderWidth()),
+        GetBorderColor(), GetBorderLeftTopColor(GetBorderStyle()),
+        GetBorderRightBottomColor(GetBorderStyle()), GetBorderStyle(),
+        GetTransparency());
   }
 }
 
@@ -466,7 +468,8 @@ CFX_FloatRect CPWL_Wnd::GetWindowRect() const {
 CFX_FloatRect CPWL_Wnd::GetClientRect() const {
   CFX_FloatRect rcWindow = GetWindowRect();
 
-  float width = static_cast<float>(GetBorderWidth() + GetInnerBorderWidth());
+  float width =
+      pdfium::strict_cast<float>(GetBorderWidth() + GetInnerBorderWidth());
   CFX_FloatRect rcClient = rcWindow.GetDeflated(width, width);
   if (CPWL_ScrollBar* pVSB = GetVScrollBar()) {
     rcClient.right -= pVSB->GetScrollBarWidth();
@@ -645,8 +648,8 @@ bool CPWL_Wnd::RepositionChildWnd() {
   }
   CFX_FloatRect rcContent = this_observed->GetWindowRect();
   if (!rcContent.IsEmpty()) {
-    float width = static_cast<float>(this_observed->GetBorderWidth() +
-                                     this_observed->GetInnerBorderWidth());
+    float width = pdfium::strict_cast<float>(
+        this_observed->GetBorderWidth() + this_observed->GetInnerBorderWidth());
     rcContent.Deflate(width, width);
     rcContent.Normalize();
   }

@@ -10,38 +10,39 @@
 #include "core/fpdfapi/page/cpdf_path.h"
 #include "core/fpdfapi/page/cpdf_pathobject.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/stl_util.h"
 #include "fpdfsdk/cpdfsdk_helpers.h"
 
 // These checks are here because core/ and public/ cannot depend on each other.
-static_assert(static_cast<int>(CFX_GraphStateData::LineCap::kButt) ==
+static_assert(pdfium::strict_cast<int>(CFX_GraphStateData::LineCap::kButt) ==
                   FPDF_LINECAP_BUTT,
               "CFX_GraphStateData::LineCap::kButt value mismatch");
-static_assert(static_cast<int>(CFX_GraphStateData::LineCap::kRound) ==
+static_assert(pdfium::strict_cast<int>(CFX_GraphStateData::LineCap::kRound) ==
                   FPDF_LINECAP_ROUND,
               "CFX_GraphStateData::LineCap::kRound value mismatch");
-static_assert(static_cast<int>(CFX_GraphStateData::LineCap::kSquare) ==
+static_assert(pdfium::strict_cast<int>(CFX_GraphStateData::LineCap::kSquare) ==
                   FPDF_LINECAP_PROJECTING_SQUARE,
               "CFX_GraphStateData::LineCap::kSquare value mismatch");
 
-static_assert(static_cast<int>(CFX_GraphStateData::LineJoin::kMiter) ==
+static_assert(pdfium::strict_cast<int>(CFX_GraphStateData::LineJoin::kMiter) ==
                   FPDF_LINEJOIN_MITER,
               "CFX_GraphStateData::LineJoin::kMiter value mismatch");
-static_assert(static_cast<int>(CFX_GraphStateData::LineJoin::kRound) ==
+static_assert(pdfium::strict_cast<int>(CFX_GraphStateData::LineJoin::kRound) ==
                   FPDF_LINEJOIN_ROUND,
               "CFX_GraphStateData::LineJoin::kRound value mismatch");
-static_assert(static_cast<int>(CFX_GraphStateData::LineJoin::kBevel) ==
+static_assert(pdfium::strict_cast<int>(CFX_GraphStateData::LineJoin::kBevel) ==
                   FPDF_LINEJOIN_BEVEL,
               "CFX_GraphStateData::LineJoin::kBevel value mismatch");
 
-static_assert(static_cast<int>(CFX_Path::Point::Type::kLine) ==
+static_assert(pdfium::strict_cast<int>(CFX_Path::Point::Type::kLine) ==
                   FPDF_SEGMENT_LINETO,
               "CFX_Path::Point::Type::kLine value mismatch");
-static_assert(static_cast<int>(CFX_Path::Point::Type::kBezier) ==
+static_assert(pdfium::strict_cast<int>(CFX_Path::Point::Type::kBezier) ==
                   FPDF_SEGMENT_BEZIERTO,
               "CFX_Path::Point::Type::kBezier value mismatch");
-static_assert(static_cast<int>(CFX_Path::Point::Type::kMove) ==
+static_assert(pdfium::strict_cast<int>(CFX_Path::Point::Type::kMove) ==
                   FPDF_SEGMENT_MOVETO,
               "CFX_Path::Point::Type::kMove value mismatch");
 
@@ -256,7 +257,7 @@ FPDFPathSegment_GetPoint(FPDF_PATHSEGMENT segment, float* x, float* y) {
 FPDF_EXPORT int FPDF_CALLCONV
 FPDFPathSegment_GetType(FPDF_PATHSEGMENT segment) {
   auto* pPathPoint = FXPathPointFromFPDFPathSegment(segment);
-  return pPathPoint ? static_cast<int>(pPathPoint->type_)
+  return pPathPoint ? pdfium::strict_cast<int>(pPathPoint->type_)
                     : FPDF_SEGMENT_UNKNOWN;
 }
 

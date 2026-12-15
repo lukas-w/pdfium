@@ -46,34 +46,35 @@
 #include "public/fpdf_edit.h"
 
 // These checks are here because core/ and public/ cannot depend on each other.
-static_assert(static_cast<int>(TextRenderingMode::MODE_UNKNOWN) ==
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_UNKNOWN) ==
                   FPDF_TEXTRENDERMODE_UNKNOWN,
               "TextRenderingMode::MODE_UNKNOWN value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_FILL) ==
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_FILL) ==
                   FPDF_TEXTRENDERMODE_FILL,
               "TextRenderingMode::MODE_FILL value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_STROKE) ==
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_STROKE) ==
                   FPDF_TEXTRENDERMODE_STROKE,
               "TextRenderingMode::MODE_STROKE value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_FILL_STROKE) ==
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_FILL_STROKE) ==
                   FPDF_TEXTRENDERMODE_FILL_STROKE,
               "TextRenderingMode::MODE_FILL_STROKE value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_INVISIBLE) ==
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_INVISIBLE) ==
                   FPDF_TEXTRENDERMODE_INVISIBLE,
               "TextRenderingMode::MODE_INVISIBLE value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_FILL_CLIP) ==
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_FILL_CLIP) ==
                   FPDF_TEXTRENDERMODE_FILL_CLIP,
               "TextRenderingMode::MODE_FILL_CLIP value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_STROKE_CLIP) ==
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_STROKE_CLIP) ==
                   FPDF_TEXTRENDERMODE_STROKE_CLIP,
               "TextRenderingMode::MODE_STROKE_CLIP value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_FILL_STROKE_CLIP) ==
-                  FPDF_TEXTRENDERMODE_FILL_STROKE_CLIP,
-              "TextRenderingMode::MODE_FILL_STROKE_CLIP value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_CLIP) ==
+static_assert(
+    pdfium::strict_cast<int>(TextRenderingMode::MODE_FILL_STROKE_CLIP) ==
+        FPDF_TEXTRENDERMODE_FILL_STROKE_CLIP,
+    "TextRenderingMode::MODE_FILL_STROKE_CLIP value mismatch");
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_CLIP) ==
                   FPDF_TEXTRENDERMODE_CLIP,
               "TextRenderingMode::MODE_CLIP value mismatch");
-static_assert(static_cast<int>(TextRenderingMode::MODE_LAST) ==
+static_assert(pdfium::strict_cast<int>(TextRenderingMode::MODE_LAST) ==
                   FPDF_TEXTRENDERMODE_LAST,
               "TextRenderingMode::MODE_LAST value mismatch");
 

@@ -25,6 +25,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/retain_ptr.h"
 #include "core/fxge/cfx_fillrenderoptions.h"
 #include "core/fxge/cfx_graphstatedata.h"
@@ -1001,7 +1002,7 @@ void CPDFSDK_Widget::DrawShadow(CFX_RenderDevice* pDevice,
   pDevice->FillRect(
       rcDevice.ToFxRect(),
       AlphaAndColorRefToArgb(
-          static_cast<int>(interactive_form_->GetHighlightAlpha()),
+          pdfium::strict_cast<int>(interactive_form_->GetHighlightAlpha()),
           interactive_form_->GetHighlightColor(fieldType)));
 }
 

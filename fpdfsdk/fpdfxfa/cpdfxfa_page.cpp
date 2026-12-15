@@ -14,6 +14,7 @@
 #include "core/fpdfapi/parser/cpdf_document.h"
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/check_op.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "fpdfsdk/cpdfsdk_pageview.h"
 #include "fpdfsdk/fpdfxfa/cpdfxfa_context.h"
 #include "fpdfsdk/fpdfxfa/cpdfxfa_widget.h"
@@ -315,7 +316,7 @@ int CPDFXFA_Page::HasFormFieldAtPoint(const CFX_PointF& point) const {
     CFX_FloatRect rcWidget = pXFAAnnot->GetWidgetRect().ToFloatRect();
     rcWidget.Inflate(1.0f, 1.0f);
     if (rcWidget.Contains(point)) {
-      return static_cast<int>(pXFAAnnot->GetFormFieldType());
+      return pdfium::strict_cast<int>(pXFAAnnot->GetFormFieldType());
     }
   }
 

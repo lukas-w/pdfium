@@ -17,6 +17,7 @@
 #include "core/fpdfdoc/ipvt_fontmap.h"
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/cfx_fillrenderoptions.h"
 #include "core/fxge/cfx_graphstatedata.h"
 #include "core/fxge/cfx_path.h"
@@ -73,7 +74,8 @@ bool CPWL_Edit::RepositionChildWnd() {
 }
 
 CFX_FloatRect CPWL_Edit::GetClientRect() const {
-  float width = static_cast<float>(GetBorderWidth() + GetInnerBorderWidth());
+  float width =
+      pdfium::strict_cast<float>(GetBorderWidth() + GetInnerBorderWidth());
   CFX_FloatRect rcClient = GetWindowRect().GetDeflated(width, width);
   CPWL_ScrollBar* pVSB = GetVScrollBar();
   if (pVSB && pVSB->IsVisible()) {
@@ -167,8 +169,8 @@ void CPWL_Edit::DrawThisAppearance(CFX_RenderDevice* pDevice,
     CFX_GraphStateData gsd;
     gsd.set_line_width(GetBorderWidth());
     if (border_style == BorderStyle::kDash) {
-      gsd.set_dash_array({static_cast<float>(GetBorderDash().nDash),
-                          static_cast<float>(GetBorderDash().nGap)});
+      gsd.set_dash_array({pdfium::strict_cast<float>(GetBorderDash().nDash),
+                          pdfium::strict_cast<float>(GetBorderDash().nGap)});
       gsd.set_dash_phase(GetBorderDash().nPhase);
     }
 

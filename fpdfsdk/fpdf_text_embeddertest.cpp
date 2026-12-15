@@ -118,7 +118,7 @@ TEST_F(FPDFTextEmbedderTest, Text) {
   EXPECT_EQ(static_cast<int>(expected_text.GetLength()),
             FPDFText_CountChars(textpage.get()));
   for (size_t i = 0; i < expected_text.GetLength(); ++i) {
-    EXPECT_EQ(static_cast<unsigned int>(expected_text[i]),
+    EXPECT_EQ(pdfium::strict_cast<unsigned int>(expected_text[i]),
               FPDFText_GetUnicode(textpage.get(), i))
         << " at " << i;
   }
@@ -2197,7 +2197,7 @@ TEST_F(FPDFTextEmbedderTest, BigtableTextExtraction) {
   ASSERT_EQ(static_cast<int>(expected_text.GetLength()), char_count);
 
   for (size_t i = 0; i < expected_text.GetLength(); ++i) {
-    EXPECT_EQ(static_cast<uint32_t>(expected_text[i]),
+    EXPECT_EQ(pdfium::strict_cast<uint32_t>(expected_text[i]),
               FPDFText_GetUnicode(text_page.get(), i));
   }
 }

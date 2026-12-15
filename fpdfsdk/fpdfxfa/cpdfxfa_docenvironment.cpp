@@ -15,6 +15,7 @@
 #include "core/fpdfapi/parser/cpdf_stream_acc.h"
 #include "core/fpdfapi/parser/cpdf_string.h"
 #include "core/fxcrt/check.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/retain_ptr.h"
 #include "fpdfsdk/cpdfsdk_formfillenvironment.h"
 #include "fpdfsdk/cpdfsdk_helpers.h"
@@ -35,12 +36,14 @@
 
 // Although there isn't direct casting between these types at present,
 // keep the internal and exernal types in sync.
-static_assert(FXFA_PAGEVIEWEVENT_POSTADDED ==
-                  static_cast<int>(CXFA_FFDoc::PageViewEvent::kPostAdded),
-              "kPostAdded mismatch");
-static_assert(FXFA_PAGEVIEWEVENT_POSTREMOVED ==
-                  static_cast<int>(CXFA_FFDoc::PageViewEvent::kPostRemoved),
-              "kPostRemoved mismatch");
+static_assert(
+    FXFA_PAGEVIEWEVENT_POSTADDED ==
+        pdfium::strict_cast<int>(CXFA_FFDoc::PageViewEvent::kPostAdded),
+    "kPostAdded mismatch");
+static_assert(
+    FXFA_PAGEVIEWEVENT_POSTREMOVED ==
+        pdfium::strict_cast<int>(CXFA_FFDoc::PageViewEvent::kPostRemoved),
+    "kPostRemoved mismatch");
 
 CPDFXFA_DocEnvironment::CPDFXFA_DocEnvironment(CPDFXFA_Context* context)
     : context_(context) {
@@ -232,7 +235,7 @@ bool CPDFXFA_DocEnvironment::GetPopupPos(CXFA_FFWidget* hWidget,
   } else if (space_available > fMaxPopup) {
     popup_height = fMaxPopup;
   } else {
-    popup_height = static_cast<float>(space_available);
+    popup_height = pdfium::strict_cast<float>(space_available);
   }
 
   switch (nRotate) {

@@ -57,19 +57,19 @@
 namespace {
 
 static_assert(FPDF_PAGEOBJ_TEXT ==
-                  static_cast<int>(CPDF_PageObject::Type::kText),
+                  pdfium::strict_cast<int>(CPDF_PageObject::Type::kText),
               "FPDF_PAGEOBJ_TEXT/CPDF_PageObject::TEXT mismatch");
 static_assert(FPDF_PAGEOBJ_PATH ==
-                  static_cast<int>(CPDF_PageObject::Type::kPath),
+                  pdfium::strict_cast<int>(CPDF_PageObject::Type::kPath),
               "FPDF_PAGEOBJ_PATH/CPDF_PageObject::PATH mismatch");
 static_assert(FPDF_PAGEOBJ_IMAGE ==
-                  static_cast<int>(CPDF_PageObject::Type::kImage),
+                  pdfium::strict_cast<int>(CPDF_PageObject::Type::kImage),
               "FPDF_PAGEOBJ_IMAGE/CPDF_PageObject::IMAGE mismatch");
 static_assert(FPDF_PAGEOBJ_SHADING ==
-                  static_cast<int>(CPDF_PageObject::Type::kShading),
+                  pdfium::strict_cast<int>(CPDF_PageObject::Type::kShading),
               "FPDF_PAGEOBJ_SHADING/CPDF_PageObject::SHADING mismatch");
 static_assert(FPDF_PAGEOBJ_FORM ==
-                  static_cast<int>(CPDF_PageObject::Type::kForm),
+                  pdfium::strict_cast<int>(CPDF_PageObject::Type::kForm),
               "FPDF_PAGEOBJ_FORM/CPDF_PageObject::FORM mismatch");
 
 bool IsPageObject(CPDF_Page* page) {
@@ -823,7 +823,7 @@ FPDFPageObjMark_RemoveParam(FPDF_PAGEOBJECT page_object,
 
 FPDF_EXPORT int FPDF_CALLCONV FPDFPageObj_GetType(FPDF_PAGEOBJECT page_object) {
   CPDF_PageObject* pPageObj = CPDFPageObjectFromFPDFPageObject(page_object);
-  return pPageObj ? static_cast<int>(pPageObj->GetType())
+  return pPageObj ? pdfium::strict_cast<int>(pPageObj->GetType())
                   : FPDF_PAGEOBJ_UNKNOWN;
 }
 
@@ -1181,8 +1181,9 @@ FPDFPageObj_GetStrokeWidth(FPDF_PAGEOBJECT page_object, float* width) {
 FPDF_EXPORT int FPDF_CALLCONV
 FPDFPageObj_GetLineJoin(FPDF_PAGEOBJECT page_object) {
   auto* pPageObj = CPDFPageObjectFromFPDFPageObject(page_object);
-  return pPageObj ? static_cast<int>(pPageObj->graph_state().GetLineJoin())
-                  : -1;
+  return pPageObj
+             ? pdfium::strict_cast<int>(pPageObj->graph_state().GetLineJoin())
+             : -1;
 }
 
 FPDF_EXPORT FPDF_BOOL FPDF_CALLCONV
@@ -1205,7 +1206,9 @@ FPDFPageObj_SetLineJoin(FPDF_PAGEOBJECT page_object, int line_join) {
 FPDF_EXPORT int FPDF_CALLCONV
 FPDFPageObj_GetLineCap(FPDF_PAGEOBJECT page_object) {
   auto* pPageObj = CPDFPageObjectFromFPDFPageObject(page_object);
-  return pPageObj ? static_cast<int>(pPageObj->graph_state().GetLineCap()) : -1;
+  return pPageObj
+             ? pdfium::strict_cast<int>(pPageObj->graph_state().GetLineCap())
+             : -1;
 }
 
 FPDF_EXPORT FPDF_BOOL FPDF_CALLCONV

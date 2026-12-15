@@ -349,7 +349,7 @@ FPDFAttachment_GetFile(FPDF_ATTACHMENT attachment,
   *out_buflen = DecodeStreamMaybeCopyAndReturnLength(
       std::move(pFileStream),
       UNSAFE_BUFFERS(pdfium::span(static_cast<uint8_t*>(buffer),
-                                  static_cast<size_t>(buflen))));
+                                  pdfium::strict_cast<size_t>(buflen))));
   return true;
 }
 

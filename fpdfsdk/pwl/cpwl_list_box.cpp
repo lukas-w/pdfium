@@ -350,7 +350,8 @@ float CPWL_ListBox::GetFirstHeight() const {
 }
 
 CFX_FloatRect CPWL_ListBox::GetListRect() const {
-  float width = static_cast<float>(GetBorderWidth() + GetInnerBorderWidth());
+  float width =
+      pdfium::strict_cast<float>(GetBorderWidth() + GetInnerBorderWidth());
   return GetWindowRect().GetDeflated(width, width);
 }
 

@@ -49,94 +49,103 @@ namespace {
 
 // These checks ensure the consistency of annotation subtype values across core/
 // and public.
-static_assert(static_cast<int>(CPDF_Annot::Subtype::UNKNOWN) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::UNKNOWN) ==
                   FPDF_ANNOT_UNKNOWN,
               "CPDF_Annot::UNKNOWN value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::TEXT) == FPDF_ANNOT_TEXT,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::TEXT) ==
+                  FPDF_ANNOT_TEXT,
               "CPDF_Annot::TEXT value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::LINK) == FPDF_ANNOT_LINK,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::LINK) ==
+                  FPDF_ANNOT_LINK,
               "CPDF_Annot::LINK value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::FREETEXT) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::FREETEXT) ==
                   FPDF_ANNOT_FREETEXT,
               "CPDF_Annot::FREETEXT value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::LINE) == FPDF_ANNOT_LINE,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::LINE) ==
+                  FPDF_ANNOT_LINE,
               "CPDF_Annot::LINE value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::SQUARE) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::SQUARE) ==
                   FPDF_ANNOT_SQUARE,
               "CPDF_Annot::SQUARE value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::CIRCLE) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::CIRCLE) ==
                   FPDF_ANNOT_CIRCLE,
               "CPDF_Annot::CIRCLE value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::POLYGON) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::POLYGON) ==
                   FPDF_ANNOT_POLYGON,
               "CPDF_Annot::POLYGON value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::POLYLINE) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::POLYLINE) ==
                   FPDF_ANNOT_POLYLINE,
               "CPDF_Annot::POLYLINE value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::HIGHLIGHT) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::HIGHLIGHT) ==
                   FPDF_ANNOT_HIGHLIGHT,
               "CPDF_Annot::HIGHLIGHT value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::UNDERLINE) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::UNDERLINE) ==
                   FPDF_ANNOT_UNDERLINE,
               "CPDF_Annot::UNDERLINE value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::SQUIGGLY) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::SQUIGGLY) ==
                   FPDF_ANNOT_SQUIGGLY,
               "CPDF_Annot::SQUIGGLY value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::STRIKEOUT) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::STRIKEOUT) ==
                   FPDF_ANNOT_STRIKEOUT,
               "CPDF_Annot::STRIKEOUT value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::STAMP) == FPDF_ANNOT_STAMP,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::STAMP) ==
+                  FPDF_ANNOT_STAMP,
               "CPDF_Annot::STAMP value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::CARET) == FPDF_ANNOT_CARET,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::CARET) ==
+                  FPDF_ANNOT_CARET,
               "CPDF_Annot::CARET value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::INK) == FPDF_ANNOT_INK,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::INK) ==
+                  FPDF_ANNOT_INK,
               "CPDF_Annot::INK value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::POPUP) == FPDF_ANNOT_POPUP,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::POPUP) ==
+                  FPDF_ANNOT_POPUP,
               "CPDF_Annot::POPUP value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::FILEATTACHMENT) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::FILEATTACHMENT) ==
                   FPDF_ANNOT_FILEATTACHMENT,
               "CPDF_Annot::FILEATTACHMENT value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::SOUND) == FPDF_ANNOT_SOUND,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::SOUND) ==
+                  FPDF_ANNOT_SOUND,
               "CPDF_Annot::SOUND value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::MOVIE) == FPDF_ANNOT_MOVIE,
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::MOVIE) ==
+                  FPDF_ANNOT_MOVIE,
               "CPDF_Annot::MOVIE value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::WIDGET) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::WIDGET) ==
                   FPDF_ANNOT_WIDGET,
               "CPDF_Annot::WIDGET value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::SCREEN) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::SCREEN) ==
                   FPDF_ANNOT_SCREEN,
               "CPDF_Annot::SCREEN value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::PRINTERMARK) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::PRINTERMARK) ==
                   FPDF_ANNOT_PRINTERMARK,
               "CPDF_Annot::PRINTERMARK value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::TRAPNET) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::TRAPNET) ==
                   FPDF_ANNOT_TRAPNET,
               "CPDF_Annot::TRAPNET value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::WATERMARK) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::WATERMARK) ==
                   FPDF_ANNOT_WATERMARK,
               "CPDF_Annot::WATERMARK value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::THREED) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::THREED) ==
                   FPDF_ANNOT_THREED,
               "CPDF_Annot::THREED value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::RICHMEDIA) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::RICHMEDIA) ==
                   FPDF_ANNOT_RICHMEDIA,
               "CPDF_Annot::RICHMEDIA value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::XFAWIDGET) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::XFAWIDGET) ==
                   FPDF_ANNOT_XFAWIDGET,
               "CPDF_Annot::XFAWIDGET value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::Subtype::REDACT) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::Subtype::REDACT) ==
                   FPDF_ANNOT_REDACT,
               "CPDF_Annot::REDACT value mismatch");
 
 // These checks ensure the consistency of annotation appearance mode values
 // across core/ and public.
-static_assert(static_cast<int>(CPDF_Annot::AppearanceMode::kNormal) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::AppearanceMode::kNormal) ==
                   FPDF_ANNOT_APPEARANCEMODE_NORMAL,
               "CPDF_Annot::AppearanceMode::Normal value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::AppearanceMode::kRollover) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::AppearanceMode::kRollover) ==
                   FPDF_ANNOT_APPEARANCEMODE_ROLLOVER,
               "CPDF_Annot::AppearanceMode::Rollover value mismatch");
-static_assert(static_cast<int>(CPDF_Annot::AppearanceMode::kDown) ==
+static_assert(pdfium::strict_cast<int>(CPDF_Annot::AppearanceMode::kDown) ==
                   FPDF_ANNOT_APPEARANCEMODE_DOWN,
               "CPDF_Annot::AppearanceMode::Down value mismatch");
 
@@ -1363,7 +1372,7 @@ FPDFAnnot_GetFormFieldName(FPDF_FORMHANDLE hHandle,
 FPDF_EXPORT int FPDF_CALLCONV
 FPDFAnnot_GetFormFieldType(FPDF_FORMHANDLE hHandle, FPDF_ANNOTATION annot) {
   const CPDF_FormField* pFormField = GetFormField(hHandle, annot);
-  return pFormField ? static_cast<int>(pFormField->GetFieldType()) : -1;
+  return pFormField ? pdfium::strict_cast<int>(pFormField->GetFieldType()) : -1;
 }
 
 FPDF_EXPORT unsigned long FPDF_CALLCONV

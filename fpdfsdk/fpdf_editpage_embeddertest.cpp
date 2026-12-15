@@ -8,6 +8,7 @@
 #include <string>
 
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/cfx_renderdevice.h"
 #include "public/fpdf_progressive.h"
 #include "testing/embedder_test.h"
@@ -285,7 +286,7 @@ TEST_F(FPDFEditPageEmbedderTest, DashingArrayAndPhase) {
 
     // `get_array` should be modified only up to dash_count
     for (int i = 0; i < 3; i++) {
-      EXPECT_FLOAT_EQ(static_cast<float>(i + 1), get_array[i]);
+      EXPECT_FLOAT_EQ(pdfium::strict_cast<float>(i + 1), get_array[i]);
     }
     EXPECT_FLOAT_EQ(-1.0f, get_array[3]);
 

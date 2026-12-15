@@ -23,6 +23,7 @@
 #include "core/fpdfdoc/cpdf_interactiveform.h"
 #include "core/fxcrt/cfx_bidi_resolver.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/cfx_gemodule.h"
 #include "core/fxge/cfx_renderdevice.h"
 #include "core/fxge/dib/cfx_dibitmap.h"
@@ -44,108 +45,113 @@ class SkCanvas;
 #endif  // defined(PDF_USE_SKIA)
 
 #ifdef PDF_ENABLE_XFA
-static_assert(static_cast<int>(AlertButton::kDefault) ==
+static_assert(pdfium::strict_cast<int>(AlertButton::kDefault) ==
                   JSPLATFORM_ALERT_BUTTON_DEFAULT,
               "Default alert button types must match");
-static_assert(static_cast<int>(AlertButton::kOK) == JSPLATFORM_ALERT_BUTTON_OK,
+static_assert(pdfium::strict_cast<int>(AlertButton::kOK) ==
+                  JSPLATFORM_ALERT_BUTTON_OK,
               "OK alert button types must match");
-static_assert(static_cast<int>(AlertButton::kOKCancel) ==
+static_assert(pdfium::strict_cast<int>(AlertButton::kOKCancel) ==
                   JSPLATFORM_ALERT_BUTTON_OKCANCEL,
               "OKCancel alert button types must match");
-static_assert(static_cast<int>(AlertButton::kYesNo) ==
+static_assert(pdfium::strict_cast<int>(AlertButton::kYesNo) ==
                   JSPLATFORM_ALERT_BUTTON_YESNO,
               "YesNo alert button types must match");
-static_assert(static_cast<int>(AlertButton::kYesNoCancel) ==
+static_assert(pdfium::strict_cast<int>(AlertButton::kYesNoCancel) ==
                   JSPLATFORM_ALERT_BUTTON_YESNOCANCEL,
               "YesNoCancel alert button types must match");
 
-static_assert(static_cast<int>(AlertIcon::kDefault) ==
+static_assert(pdfium::strict_cast<int>(AlertIcon::kDefault) ==
                   JSPLATFORM_ALERT_ICON_DEFAULT,
               "Default alert icon types must match");
-static_assert(static_cast<int>(AlertIcon::kError) ==
+static_assert(pdfium::strict_cast<int>(AlertIcon::kError) ==
                   JSPLATFORM_ALERT_ICON_ERROR,
               "Error alert icon types must match");
-static_assert(static_cast<int>(AlertIcon::kWarning) ==
+static_assert(pdfium::strict_cast<int>(AlertIcon::kWarning) ==
                   JSPLATFORM_ALERT_ICON_WARNING,
               "Warning alert icon types must match");
-static_assert(static_cast<int>(AlertIcon::kQuestion) ==
+static_assert(pdfium::strict_cast<int>(AlertIcon::kQuestion) ==
                   JSPLATFORM_ALERT_ICON_QUESTION,
               "Question alert icon types must match");
-static_assert(static_cast<int>(AlertIcon::kStatus) ==
+static_assert(pdfium::strict_cast<int>(AlertIcon::kStatus) ==
                   JSPLATFORM_ALERT_ICON_STATUS,
               "Status alert icon types must match");
-static_assert(static_cast<int>(AlertIcon::kAsterisk) ==
+static_assert(pdfium::strict_cast<int>(AlertIcon::kAsterisk) ==
                   JSPLATFORM_ALERT_ICON_ASTERISK,
               "Asterisk alert icon types must match");
 
-static_assert(static_cast<int>(AlertReturn::kOK) == JSPLATFORM_ALERT_RETURN_OK,
+static_assert(pdfium::strict_cast<int>(AlertReturn::kOK) ==
+                  JSPLATFORM_ALERT_RETURN_OK,
               "OK alert return types must match");
-static_assert(static_cast<int>(AlertReturn::kCancel) ==
+static_assert(pdfium::strict_cast<int>(AlertReturn::kCancel) ==
                   JSPLATFORM_ALERT_RETURN_CANCEL,
               "Cancel alert return types must match");
-static_assert(static_cast<int>(AlertReturn::kNo) == JSPLATFORM_ALERT_RETURN_NO,
+static_assert(pdfium::strict_cast<int>(AlertReturn::kNo) ==
+                  JSPLATFORM_ALERT_RETURN_NO,
               "No alert return types must match");
-static_assert(static_cast<int>(AlertReturn::kYes) ==
+static_assert(pdfium::strict_cast<int>(AlertReturn::kYes) ==
                   JSPLATFORM_ALERT_RETURN_YES,
               "Yes alert return types must match");
 
-static_assert(static_cast<int>(FormType::kNone) == FORMTYPE_NONE,
+static_assert(pdfium::strict_cast<int>(FormType::kNone) == FORMTYPE_NONE,
               "None form types must match");
-static_assert(static_cast<int>(FormType::kAcroForm) == FORMTYPE_ACRO_FORM,
+static_assert(pdfium::strict_cast<int>(FormType::kAcroForm) ==
+                  FORMTYPE_ACRO_FORM,
               "AcroForm form types must match");
-static_assert(static_cast<int>(FormType::kXFAFull) == FORMTYPE_XFA_FULL,
+static_assert(pdfium::strict_cast<int>(FormType::kXFAFull) == FORMTYPE_XFA_FULL,
               "XFA full form types must match");
-static_assert(static_cast<int>(FormType::kXFAForeground) ==
+static_assert(pdfium::strict_cast<int>(FormType::kXFAForeground) ==
                   FORMTYPE_XFA_FOREGROUND,
               "XFA foreground form types must match");
 #endif  // PDF_ENABLE_XFA
 
-static_assert(static_cast<int>(FormFieldType::kUnknown) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kUnknown) ==
                   FPDF_FORMFIELD_UNKNOWN,
               "Unknown form field types must match");
-static_assert(static_cast<int>(FormFieldType::kPushButton) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kPushButton) ==
                   FPDF_FORMFIELD_PUSHBUTTON,
               "PushButton form field types must match");
-static_assert(static_cast<int>(FormFieldType::kCheckBox) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kCheckBox) ==
                   FPDF_FORMFIELD_CHECKBOX,
               "CheckBox form field types must match");
-static_assert(static_cast<int>(FormFieldType::kRadioButton) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kRadioButton) ==
                   FPDF_FORMFIELD_RADIOBUTTON,
               "RadioButton form field types must match");
-static_assert(static_cast<int>(FormFieldType::kComboBox) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kComboBox) ==
                   FPDF_FORMFIELD_COMBOBOX,
               "ComboBox form field types must match");
-static_assert(static_cast<int>(FormFieldType::kListBox) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kListBox) ==
                   FPDF_FORMFIELD_LISTBOX,
               "ListBox form field types must match");
-static_assert(static_cast<int>(FormFieldType::kTextField) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kTextField) ==
                   FPDF_FORMFIELD_TEXTFIELD,
               "TextField form field types must match");
-static_assert(static_cast<int>(FormFieldType::kSignature) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kSignature) ==
                   FPDF_FORMFIELD_SIGNATURE,
               "Signature form field types must match");
 #ifdef PDF_ENABLE_XFA
-static_assert(static_cast<int>(FormFieldType::kXFA) == FPDF_FORMFIELD_XFA,
+static_assert(pdfium::strict_cast<int>(FormFieldType::kXFA) ==
+                  FPDF_FORMFIELD_XFA,
               "XFA form field types must match");
-static_assert(static_cast<int>(FormFieldType::kXFA_CheckBox) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kXFA_CheckBox) ==
                   FPDF_FORMFIELD_XFA_CHECKBOX,
               "XFA CheckBox form field types must match");
-static_assert(static_cast<int>(FormFieldType::kXFA_ComboBox) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kXFA_ComboBox) ==
                   FPDF_FORMFIELD_XFA_COMBOBOX,
               "XFA ComboBox form field types must match");
-static_assert(static_cast<int>(FormFieldType::kXFA_ImageField) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kXFA_ImageField) ==
                   FPDF_FORMFIELD_XFA_IMAGEFIELD,
               "XFA ImageField form field types must match");
-static_assert(static_cast<int>(FormFieldType::kXFA_ListBox) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kXFA_ListBox) ==
                   FPDF_FORMFIELD_XFA_LISTBOX,
               "XFA ListBox form field types must match");
-static_assert(static_cast<int>(FormFieldType::kXFA_PushButton) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kXFA_PushButton) ==
                   FPDF_FORMFIELD_XFA_PUSHBUTTON,
               "XFA PushButton form field types must match");
-static_assert(static_cast<int>(FormFieldType::kXFA_Signature) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kXFA_Signature) ==
                   FPDF_FORMFIELD_XFA_SIGNATURE,
               "XFA Signature form field types must match");
-static_assert(static_cast<int>(FormFieldType::kXFA_TextField) ==
+static_assert(pdfium::strict_cast<int>(FormFieldType::kXFA_TextField) ==
                   FPDF_FORMFIELD_XFA_TEXTFIELD,
               "XFA TextField form field types must match");
 #endif  // PDF_ENABLE_XFA
@@ -326,7 +332,8 @@ FPDFPage_HasFormFieldAtPoint(FPDF_FORMHANDLE hHandle,
       return -1;
     }
     const CPDF_FormField* pFormField = pFormCtrl->GetField();
-    return pFormField ? static_cast<int>(pFormField->GetFieldType()) : -1;
+    return pFormField ? pdfium::strict_cast<int>(pFormField->GetFieldType())
+                      : -1;
   }
 
 #ifdef PDF_ENABLE_XFA

@@ -29,29 +29,34 @@
 #include "xfa/fgas/font/cfgas_gemodule.h"
 #endif
 
-static_assert(FXFONT_ANSI_CHARSET == static_cast<int>(FX_Charset::kANSI));
-static_assert(FXFONT_DEFAULT_CHARSET == static_cast<int>(FX_Charset::kDefault));
-static_assert(FXFONT_SYMBOL_CHARSET == static_cast<int>(FX_Charset::kSymbol));
+static_assert(FXFONT_ANSI_CHARSET ==
+              pdfium::strict_cast<int>(FX_Charset::kANSI));
+static_assert(FXFONT_DEFAULT_CHARSET ==
+              pdfium::strict_cast<int>(FX_Charset::kDefault));
+static_assert(FXFONT_SYMBOL_CHARSET ==
+              pdfium::strict_cast<int>(FX_Charset::kSymbol));
 static_assert(FXFONT_SHIFTJIS_CHARSET ==
-              static_cast<int>(FX_Charset::kShiftJIS));
-static_assert(FXFONT_HANGEUL_CHARSET == static_cast<int>(FX_Charset::kHangul));
+              pdfium::strict_cast<int>(FX_Charset::kShiftJIS));
+static_assert(FXFONT_HANGEUL_CHARSET ==
+              pdfium::strict_cast<int>(FX_Charset::kHangul));
 static_assert(FXFONT_GB2312_CHARSET ==
-              static_cast<int>(FX_Charset::kChineseSimplified));
+              pdfium::strict_cast<int>(FX_Charset::kChineseSimplified));
 static_assert(FXFONT_CHINESEBIG5_CHARSET ==
-              static_cast<int>(FX_Charset::kChineseTraditional));
+              pdfium::strict_cast<int>(FX_Charset::kChineseTraditional));
 static_assert(FXFONT_GREEK_CHARSET ==
-              static_cast<int>(FX_Charset::kMSWin_Greek));
+              pdfium::strict_cast<int>(FX_Charset::kMSWin_Greek));
 static_assert(FXFONT_VIETNAMESE_CHARSET ==
-              static_cast<int>(FX_Charset::kMSWin_Vietnamese));
+              pdfium::strict_cast<int>(FX_Charset::kMSWin_Vietnamese));
 static_assert(FXFONT_HEBREW_CHARSET ==
-              static_cast<int>(FX_Charset::kMSWin_Hebrew));
+              pdfium::strict_cast<int>(FX_Charset::kMSWin_Hebrew));
 static_assert(FXFONT_ARABIC_CHARSET ==
-              static_cast<int>(FX_Charset::kMSWin_Arabic));
+              pdfium::strict_cast<int>(FX_Charset::kMSWin_Arabic));
 static_assert(FXFONT_CYRILLIC_CHARSET ==
-              static_cast<int>(FX_Charset::kMSWin_Cyrillic));
-static_assert(FXFONT_THAI_CHARSET == static_cast<int>(FX_Charset::kThai));
+              pdfium::strict_cast<int>(FX_Charset::kMSWin_Cyrillic));
+static_assert(FXFONT_THAI_CHARSET ==
+              pdfium::strict_cast<int>(FX_Charset::kThai));
 static_assert(FXFONT_EASTERNEUROPEAN_CHARSET ==
-              static_cast<int>(FX_Charset::kMSWin_EasternEuropean));
+              pdfium::strict_cast<int>(FX_Charset::kMSWin_EasternEuropean));
 static_assert(pdfium::kFontPitchFamilyFixed == FXFONT_FF_FIXEDPITCH);
 static_assert(pdfium::kFontPitchFamilyRoman == FXFONT_FF_ROMAN);
 static_assert(pdfium::kFontPitchFamilyScript == FXFONT_FF_SCRIPT);
@@ -90,8 +95,9 @@ class CFX_ExternalFontInfo final : public SystemFontInfoIface {
     }
 
     int iExact;
-    return info_->MapFont(info_, weight, bItalic, static_cast<int>(charset),
-                          pitch_family, face.c_str(), &iExact);
+    return info_->MapFont(info_, weight, bItalic,
+                          pdfium::strict_cast<int>(charset), pitch_family,
+                          face.c_str(), &iExact);
   }
 
   void* GetFont(const ByteString& family) override {
@@ -267,7 +273,7 @@ static int DefaultGetFontCharset(struct _FPDF_SYSFONTINFO* pThis, void* hFont) {
   if (!pDefault->font_info_->GetFontCharset(hFont, &charset)) {
     return 0;
   }
-  return static_cast<int>(charset);
+  return pdfium::strict_cast<int>(charset);
 }
 
 static void DefaultDeleteFont(struct _FPDF_SYSFONTINFO* pThis, void* hFont) {
