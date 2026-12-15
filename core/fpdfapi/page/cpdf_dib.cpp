@@ -707,6 +707,13 @@ RetainPtr<CFX_DIBitmap> CPDF_DIB::LoadJpxBitmap(
     DCHECK_NE(0u, components_);
   }
 
+  // The color space can ask for more components than the JPX image has, e.g.
+  // a DeviceN color space with 4 colorants for a 2-component image. Decode()
+  // cannot provide them.
+  if (components_ > image_info.channels) {
+    return nullptr;
+  }
+
   image_info.width = conversion.width();
 
   auto result_bitmap = pdfium::MakeRetain<CFX_DIBitmap>();
