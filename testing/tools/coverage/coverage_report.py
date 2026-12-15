@@ -199,9 +199,9 @@ class CoverageExecutor:
                                dry_run=dry_run,
                                env=env)
     features = set(output.strip().split(','))
-    # Hard-code AGG as always available because `pdfium_test --show-config`
-    # makes that assumption. TODO(crbug.com/576312222): Avoid hard-coding this.
-    renderers = ['agg']
+    renderers = []
+    if 'AGG' in features:
+      renderers.append('agg')
     if 'SKIA' in features:
       renderers.append('skia')
     return renderers

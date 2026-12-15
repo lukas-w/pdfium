@@ -484,6 +484,8 @@ class _PerProcessConfig:
     self.rendering_option = self.default_renderer
 
     if self.options.use_renderer == 'agg':
+      if 'AGG' not in self.features:
+        return 'pdfium_test missing AGG renderer support'
       self.rendering_option = 'agg'
     elif self.options.use_renderer == 'gdi':
       if 'GDI' not in self.features:

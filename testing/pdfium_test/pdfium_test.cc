@@ -1903,7 +1903,7 @@ void Processor::ProcessPdf(const std::string& name,
 
 void ShowConfig() {
   std::string config;
-  [[maybe_unused]] auto append_config = [&config](const char* name) {
+  auto append_config = [&config](const char* name) {
     if (!config.empty()) {
       config += ',';
     }
@@ -1921,6 +1921,9 @@ void ShowConfig() {
 #endif
 #ifdef PDF_ENABLE_ASAN
   append_config("ASAN");
+#endif
+#ifdef PDF_USE_AGG
+  append_config("AGG");
 #endif
 #ifdef PDF_USE_SKIA
   append_config("SKIA");
