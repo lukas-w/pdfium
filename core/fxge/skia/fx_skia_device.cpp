@@ -337,13 +337,13 @@ bool AddSamples(const CPDF_SampledFunc* func,
   for (uint32_t i = 0; i < sample_count; ++i) {
     std::array<float, 3> float_colors;
     for (uint32_t j = 0; j < 3; ++j) {
-      float sample = static_cast<float>(bitstream.GetBits(sample_size));
+      float sample = pdfium::strict_cast<float>(bitstream.GetBits(sample_size));
       float interp = sample / (sample_count - 1);
       float_colors[j] =
           colors_min[j] + (colors_max[j] - colors_min[j]) * interp;
     }
     colors.push_back({float_colors[0], float_colors[1], float_colors[2], 1});
-    pos.push_back(static_cast<float>(i) / (sample_count - 1));
+    pos.push_back(pdfium::strict_cast<float>(i) / (sample_count - 1));
   }
   return true;
 }
@@ -1096,11 +1096,14 @@ bool CFX_SkiaDeviceDriver::SetClip_PathFill(
     if (maybe_rectf.has_value()) {
       CFX_FloatRect& rectf = maybe_rectf.value();
       rectf.Intersect(
-          CFX_FloatRect(0, 0, (float)GetPixelWidth(), (float)GetPixelHeight()));
+          CFX_FloatRect(0, 0, pdfium::strict_cast<float>(GetPixelWidth()),
+                        pdfium::strict_cast<float>(GetPixelHeight())));
       FX_RECT outer = rectf.GetOuterRect();
       // note that PDF's y-axis goes up; Skia's y-axis goes down
-      skClipPathBuilder.addRect({(float)outer.left, (float)outer.bottom,
-                                 (float)outer.right, (float)outer.top});
+      skClipPathBuilder.addRect({pdfium::strict_cast<float>(outer.left),
+                                 pdfium::strict_cast<float>(outer.bottom),
+                                 pdfium::strict_cast<float>(outer.right),
+                                 pdfium::strict_cast<float>(outer.top)});
     }
   }
 

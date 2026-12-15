@@ -18,6 +18,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/containers/adapters.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 
 namespace {
@@ -706,7 +707,7 @@ CPVT_FloatRect CPVT_Section::OutputLines(const CPVT_FloatRect& rect) const {
     std::u16string paragraph_text;
     paragraph_text.reserve(word_array_.size());
     for (const std::unique_ptr<CPVT_WordInfo>& word : word_array_) {
-      paragraph_text.push_back(static_cast<char16_t>(word->Word));
+      paragraph_text.push_back(pdfium::strict_cast<char16_t>(word->Word));
     }
 
     bidi_resolver = CFX_BidiResolver::Create(std::move(paragraph_text),

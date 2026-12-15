@@ -26,8 +26,8 @@ namespace fxcodec {
 namespace {
 
 uint8_t PaethPredictor(uint8_t a, uint8_t b, uint8_t c) {
-  const int bc = static_cast<int>(b) - c;
-  const int ac = static_cast<int>(a) - c;
+  const int bc = pdfium::strict_cast<int>(b) - c;
+  const int ac = pdfium::strict_cast<int>(a) - c;
   const int pa = abs(bc);
   const int pb = abs(ac);
   const int pc = abs(ac + bc);

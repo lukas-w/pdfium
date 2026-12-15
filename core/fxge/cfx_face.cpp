@@ -1407,7 +1407,7 @@ std::unique_ptr<CFX_Path> CFX_Face::LoadGlyphPath(
       if (is_mm || skrifa_font_->font->unscaled_outline(glyph_index, outline)) {
         int upem = skrifa_font_->font->units_per_em();
         if (upem > 0) {
-          float scale = 1.0f / static_cast<float>(upem);
+          float scale = 1.0f / pdfium::strict_cast<float>(upem);
           CFX_Matrix matrix(scale, 0, 0, scale, 0, 0);
           AdjustSubstFontTransform(subst_font, is_mm ? 0 : dest_width,
                                    outline.advance_width, /*is_cid_font=*/false,
@@ -1724,8 +1724,9 @@ std::optional<FX_RECT> CFX_Face::GetFontGlyphBBox(uint32_t glyph_index) {
     FX_RECT result =
         ScaledFXRectFromFTPos(cbox.xMin, cbox.yMax, cbox.xMax, cbox.yMin,
                               pixelSize.width, pixelSize.height);
-    result.top = std::min(result.top, static_cast<int>(GetAscender()));
-    result.bottom = std::max(result.bottom, static_cast<int>(GetDescender()));
+    result.top = std::min(result.top, pdfium::strict_cast<int>(GetAscender()));
+    result.bottom =
+        std::max(result.bottom, pdfium::strict_cast<int>(GetDescender()));
     FT_Done_Glyph(glyph);
     return result;
   }
@@ -1752,8 +1753,9 @@ FX_RECT CFX_Face::GetCharBBox(uint32_t code, int glyph_index) {
     }
     rect = GetGlyphBBox(glyph_index);
     if (IsTricky()) {
-      rect.top = std::min(rect.top, static_cast<int>(GetAscender()));
-      rect.bottom = std::max(rect.bottom, static_cast<int>(GetDescender()));
+      rect.top = std::min(rect.top, pdfium::strict_cast<int>(GetAscender()));
+      rect.bottom =
+          std::max(rect.bottom, pdfium::strict_cast<int>(GetDescender()));
     } else {
       if (rect.top <= kMaxRectTop) {
         rect.top += rect.top / 64;
@@ -1791,8 +1793,9 @@ FX_RECT CFX_Face::GetCharBBox(uint32_t code, int glyph_index) {
               FX_RECT(xMin * 1000 / pixel_size_x, yMax * 1000 / pixel_size_y,
                       xMax * 1000 / pixel_size_x, yMin * 1000 / pixel_size_y);
         }
-        rect.top = std::min(rect.top, static_cast<int>(GetAscender()));
-        rect.bottom = std::max(rect.bottom, static_cast<int>(GetDescender()));
+        rect.top = std::min(rect.top, pdfium::strict_cast<int>(GetAscender()));
+        rect.bottom =
+            std::max(rect.bottom, pdfium::strict_cast<int>(GetDescender()));
         FT_Done_Glyph(glyph);
       }
     }
@@ -2224,7 +2227,7 @@ void CFX_Face::AdjustSubstFontTransform(const CFX_SubstFont* subst_font,
       advance_width > 0) {
     int glyph_width = EmAdjust(static_cast<int>(advance_width));
     if (glyph_width > 0) {
-      float scale_x = static_cast<float>(dest_width) / glyph_width;
+      float scale_x = pdfium::strict_cast<float>(dest_width) / glyph_width;
       matrix->a *= scale_x;
       matrix->b *= scale_x;
     }

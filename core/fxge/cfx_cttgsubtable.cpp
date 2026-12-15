@@ -13,6 +13,7 @@
 
 #include "core/fxcrt/byteorder.h"
 #include "core/fxcrt/data_vector.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 #include "core/fxge/cfx_fontmapper.h"
 
@@ -134,7 +135,7 @@ int CFX_CTTGSUBTable::GetCoverageIndex(const CoverageFormat& coverage,
     int i = 0;
     const auto& glyph_array = std::get<DataVector<uint16_t>>(coverage);
     for (const auto& glyph : glyph_array) {
-      if (static_cast<uint32_t>(glyph) == g) {
+      if (pdfium::strict_cast<uint32_t>(glyph) == g) {
         return i;
       }
       ++i;

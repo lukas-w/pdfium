@@ -17,6 +17,7 @@
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_codepage.h"
 #include "core/fxcrt/fx_stream.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/unowned_ptr.h"
 #include "core/fxge/cfx_cttgsubtable.h"
@@ -33,18 +34,19 @@
 namespace {
 
 const CFX_Font::CharsetFontMap kDefaultTTFMap[] = {
-    {static_cast<int>(FX_Charset::kANSI), CFX_Font::kDefaultAnsiFontName},
-    {static_cast<int>(FX_Charset::kChineseSimplified), "SimSun"},
-    {static_cast<int>(FX_Charset::kChineseTraditional), "MingLiU"},
-    {static_cast<int>(FX_Charset::kShiftJIS), "MS Gothic"},
-    {static_cast<int>(FX_Charset::kHangul), "Batang"},
-    {static_cast<int>(FX_Charset::kMSWin_Cyrillic), "Arial"},
+    {pdfium::strict_cast<int>(FX_Charset::kANSI),
+     CFX_Font::kDefaultAnsiFontName},
+    {pdfium::strict_cast<int>(FX_Charset::kChineseSimplified), "SimSun"},
+    {pdfium::strict_cast<int>(FX_Charset::kChineseTraditional), "MingLiU"},
+    {pdfium::strict_cast<int>(FX_Charset::kShiftJIS), "MS Gothic"},
+    {pdfium::strict_cast<int>(FX_Charset::kHangul), "Batang"},
+    {pdfium::strict_cast<int>(FX_Charset::kMSWin_Cyrillic), "Arial"},
 #if BUILDFLAG(IS_WIN)
     {static_cast<int>(FX_Charset::kMSWin_EasternEuropean), "Tahoma"},
 #else
-    {static_cast<int>(FX_Charset::kMSWin_EasternEuropean), "Arial"},
+    {pdfium::strict_cast<int>(FX_Charset::kMSWin_EasternEuropean), "Arial"},
 #endif
-    {static_cast<int>(FX_Charset::kMSWin_Arabic), "Arial"},
+    {pdfium::strict_cast<int>(FX_Charset::kMSWin_Arabic), "Arial"},
     // TODO(crbug.com/348468114): Remove sentinel value when
     // FPDF_GetDefaultTTFMap() gets removed.
     {-1, nullptr}};
@@ -73,7 +75,7 @@ pdfium::span<const CFX_Font::CharsetFontMap> CFX_Font::GetDefaultTTFMapSpan() {
 // static
 ByteString CFX_Font::GetDefaultFontNameByCharset(FX_Charset nCharset) {
   for (const auto& entry : GetDefaultTTFMapSpan()) {
-    if (static_cast<int>(nCharset) == entry.charset) {
+    if (pdfium::strict_cast<int>(nCharset) == entry.charset) {
       return entry.fontname;
     }
   }

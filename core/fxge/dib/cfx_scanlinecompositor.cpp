@@ -2048,7 +2048,7 @@ void CFX_ScanlineCompositor::InitSourceMask(FX_ARGB mask_color) {
             FXARGB_R(mask_color), FXARGB_G(mask_color), FXARGB_B(mask_color))),
         .alpha = FXARGB_A(mask_color)};
   } else if (dest_format_ == FXDIB_Format::k8bppMask) {
-    mask_color_ = static_cast<uint8_t>(FXARGB_A(mask_color));
+    mask_color_ = pdfium::strict_cast<uint8_t>(FXARGB_A(mask_color));
   } else {
     mask_color_ = reinterpret_cast<FX_BGRA_STRUCT<uint8_t>&>(mask_color);
   }

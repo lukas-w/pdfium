@@ -259,7 +259,7 @@ bool CJBig2_HuffmanTable::AssignCodesAndBuildIndex() {
   for (const auto& code : CODES) {
     max_codelen_ = std::max(code.codelen, max_codelen_);
   }
-  const size_t table_size = static_cast<size_t>(max_codelen_) + 1;
+  const size_t table_size = pdfium::strict_cast<size_t>(max_codelen_) + 1;
   code_counts_.assign(table_size, 0);
   for (const auto& code : CODES) {
     ++code_counts_[code.codelen];

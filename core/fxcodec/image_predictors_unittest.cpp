@@ -10,6 +10,7 @@
 
 #include <vector>
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -17,7 +18,7 @@ namespace fxcodec {
 namespace {
 
 uint8_t ReferencePaethPredictor(uint8_t a, uint8_t b, uint8_t c) {
-  int p = static_cast<int>(a) + b - c;
+  int p = pdfium::strict_cast<int>(a) + b - c;
   int pa = abs(p - a);
   int pb = abs(p - b);
   int pc = abs(p - c);
@@ -88,7 +89,7 @@ TEST(ImagePredictorsTest, PngPredictLineAllTagsAndWidths) {
         ReferencePngPredictLine(dst_ref_first, src, {}, row_size, bpp);
         PngPredictLine(dst_opt_first, src, {}, row_size, bpp);
         EXPECT_EQ(dst_ref_first, dst_opt_first)
-            << "First row mismatch for tag=" << static_cast<int>(tag)
+            << "First row mismatch for tag=" << pdfium::strict_cast<int>(tag)
             << " bpp=" << bpp << " row_size=" << row_size;
 
         // Subsequent row (non-empty last_span).
@@ -97,7 +98,7 @@ TEST(ImagePredictorsTest, PngPredictLineAllTagsAndWidths) {
         ReferencePngPredictLine(dst_ref, src, last, row_size, bpp);
         PngPredictLine(dst_opt, src, last, row_size, bpp);
         EXPECT_EQ(dst_ref, dst_opt)
-            << "Row mismatch for tag=" << static_cast<int>(tag)
+            << "Row mismatch for tag=" << pdfium::strict_cast<int>(tag)
             << " bpp=" << bpp << " row_size=" << row_size;
       }
     }

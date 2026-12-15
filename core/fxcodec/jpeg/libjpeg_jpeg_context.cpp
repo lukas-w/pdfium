@@ -14,6 +14,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/fx_memory.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxge/dib/cfx_dibbase.h"
 #include "core/fxge/dib/cfx_dibitmap.h"
@@ -149,7 +150,7 @@ FXCODEC_STATUS LibjpegJpegContext::ContinueDecode() {
     }
     if (is_rgb) {
       RGB2BGR(pdfium::span(line_buf_).first(
-          static_cast<size_t>(common_.cinfo.image_width) * 3));
+          pdfium::strict_cast<size_t>(common_.cinfo.image_width) * 3));
     }
     delegate_->ResampleScanline(decode_row_++, line_buf_);
     if (decode_row_ >= static_cast<int>(common_.cinfo.image_height)) {

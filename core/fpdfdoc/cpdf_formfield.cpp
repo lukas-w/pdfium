@@ -67,7 +67,7 @@ bool IsComboOrListField(CPDF_FormField::Type type) {
 
 // static
 std::optional<FormFieldType> CPDF_FormField::IntToFormFieldType(int value) {
-  if (value >= static_cast<int>(FormFieldType::kUnknown) &&
+  if (value >= pdfium::strict_cast<int>(FormFieldType::kUnknown) &&
       value < static_cast<int>(kFormFieldTypeCount)) {
     return static_cast<FormFieldType>(value);
   }

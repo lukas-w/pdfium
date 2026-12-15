@@ -11,6 +11,7 @@
 
 #include "core/fxcodec/cfx_codec_memory.h"
 #include "core/fxcrt/data_vector.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -161,8 +162,9 @@ TEST(CFXGifContextTest, ReadLocalScreenDescriptor) {
     EXPECT_EQ(ProgressiveDecoderContext::Status::kSuccess,
               context.ReadLogicalScreenDescriptor());
 
-    EXPECT_EQ(sizeof(CFX_GifLocalScreenDescriptor),
-              static_cast<size_t>(context.InputBuffer()->GetPosition()));
+    EXPECT_EQ(
+        sizeof(CFX_GifLocalScreenDescriptor),
+        pdfium::strict_cast<size_t>(context.InputBuffer()->GetPosition()));
     EXPECT_EQ(0, context.width_);
     EXPECT_EQ(0, context.height_);
     EXPECT_EQ(0u, context.bc_index_);
@@ -177,8 +179,9 @@ TEST(CFXGifContextTest, ReadLocalScreenDescriptor) {
     EXPECT_EQ(ProgressiveDecoderContext::Status::kSuccess,
               context.ReadLogicalScreenDescriptor());
 
-    EXPECT_EQ(sizeof(CFX_GifLocalScreenDescriptor),
-              static_cast<size_t>(context.InputBuffer()->GetPosition()));
+    EXPECT_EQ(
+        sizeof(CFX_GifLocalScreenDescriptor),
+        pdfium::strict_cast<size_t>(context.InputBuffer()->GetPosition()));
     EXPECT_EQ(0x000A, context.width_);
     EXPECT_EQ(0x0F00, context.height_);
     EXPECT_EQ(0u, context.bc_index_);  // bc_index_ is 0 if no global palette

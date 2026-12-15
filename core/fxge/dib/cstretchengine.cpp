@@ -59,8 +59,8 @@ bool CStretchEngine::UseInterpolateBilinear(
     int src_height) {
   return !options.bInterpolateBilinear && !options.bNoSmoothing &&
          abs(dest_width) != 0 &&
-         abs(dest_height) / 8 <
-             static_cast<long long>(src_width) * src_height / abs(dest_width);
+         abs(dest_height) / 8 < pdfium::strict_cast<long long>(src_width) *
+                                    src_height / abs(dest_width);
 }
 
 CStretchEngine::WeightTable::WeightTable() = default;
@@ -95,7 +95,7 @@ bool CStretchEngine::WeightTable::CalculateWeights(
 
   dest_min_ = dest_min;
 
-  const double scale = static_cast<double>(src_len) / dest_len;
+  const double scale = pdfium::strict_cast<double>(src_len) / dest_len;
   const double base = dest_len < 0 ? src_len : 0;
   const size_t weight_count = static_cast<size_t>(ceil(fabs(scale))) + 1;
   item_size_bytes_ = TotalBytesForWeightCount(weight_count);
@@ -165,14 +165,16 @@ bool CStretchEngine::WeightTable::CalculateWeights(
       if (dest_start > dest_end) {
         std::swap(dest_start, dest_end);
       }
-      double area_start = std::max(dest_start, static_cast<double>(dest_pixel));
-      double area_end = std::min(dest_end, static_cast<double>(dest_pixel + 1));
+      double area_start =
+          std::max(dest_start, pdfium::strict_cast<double>(dest_pixel));
+      double area_end =
+          std::min(dest_end, pdfium::strict_cast<double>(dest_pixel + 1));
       double weight = std::max(0.0, area_end - area_start);
       uint32_t fixed_weight = FixedFromDouble(weight + rounding_error);
       pixel_weights.SetWeightForPosition(j, fixed_weight);
       remaining -= fixed_weight;
       rounding_error =
-          weight - static_cast<double>(fixed_weight) / kFixedPointOne;
+          weight - pdfium::strict_cast<double>(fixed_weight) / kFixedPointOne;
     }
     // Note: underflow is defined behaviour for unsigned types and will
     // result in an out-of-range value.
@@ -252,8 +254,8 @@ CStretchEngine::CStretchEngine(ScanlineComposerIface* pDestBitmap,
       resample_options_ = options;
     }
   }
-  double scale_x = static_cast<float>(src_width_) / dest_width_;
-  double scale_y = static_cast<float>(src_height_) / dest_height_;
+  double scale_x = pdfium::strict_cast<float>(src_width_) / dest_width_;
+  double scale_y = pdfium::strict_cast<float>(src_height_) / dest_height_;
   double base_x = dest_width_ > 0 ? 0.0f : dest_width_;
   double base_y = dest_height_ > 0 ? 0.0f : dest_height_;
   double src_left = scale_x * (clip_rect.left + base_x);

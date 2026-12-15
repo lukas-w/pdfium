@@ -260,7 +260,8 @@ bool CFX_DIBitmap::TransferWithUnequalFormats(
   }
 
   pdfium::span<uint8_t> dest_buf = GetWritableBuffer().subspan(
-      dest_top * GetPitch() + static_cast<uint32_t>(offset.ValueOrDie()));
+      dest_top * GetPitch() +
+      pdfium::strict_cast<uint32_t>(offset.ValueOrDie()));
   DataVector<uint32_t> dest_palette = ConvertBuffer(
       dest_format, dest_buf, GetPitch(), width, height, std::move(source));
   CHECK(dest_palette.empty());

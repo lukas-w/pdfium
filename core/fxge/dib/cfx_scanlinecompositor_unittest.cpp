@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "build/build_config.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/span_util.h"
 #include "core/fxcrt/stl_util.h"
@@ -1078,7 +1079,8 @@ TEST(ScanlineCompositorSimdTest, Bgra2MaskAllSourceAndClipAlphaCombinations) {
       want = static_cast<uint8_t>(back + alpha - back * alpha / 255);
     }
     CompositeRowBgra2MaskSimd(src, clip, dest);
-    ASSERT_EQ(dest, expected) << "destination alpha=" << static_cast<int>(back);
+    ASSERT_EQ(dest, expected)
+        << "destination alpha=" << pdfium::strict_cast<int>(back);
   }
 }
 

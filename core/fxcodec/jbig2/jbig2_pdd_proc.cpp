@@ -11,6 +11,7 @@
 #include "core/fxcodec/jbig2/jbig2_grd_proc.h"
 #include "core/fxcodec/jbig2/jbig2_image.h"
 #include "core/fxcodec/jbig2/jbig2_pattern_dict.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 std::unique_ptr<CJBig2_PatternDict> CJBig2_PDDProc::DecodeArith(
     CJBig2_ArithDecoder* pArithDecoder,
@@ -24,7 +25,7 @@ std::unique_ptr<CJBig2_PatternDict> CJBig2_PDDProc::DecodeArith(
   pGRD->GBTEMPLATE = HDTEMPLATE;
   pGRD->TPGDON = false;
   pGRD->USESKIP = false;
-  pGRD->GBAT[0] = -1 * static_cast<int32_t>(HDPW);
+  pGRD->GBAT[0] = -1 * pdfium::strict_cast<int32_t>(HDPW);
   pGRD->GBAT[1] = 0;
   if (pGRD->GBTEMPLATE == 0) {
     pGRD->GBAT[2] = -3;

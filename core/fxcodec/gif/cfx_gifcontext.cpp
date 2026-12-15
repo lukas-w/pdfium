@@ -399,7 +399,7 @@ ProgressiveDecoderContext::Status CFX_GifContext::DecodeImage() {
             ReadScanline(gif_image->row_num, gif_image->row_buffer);
             gif_image->row_num += kGifInterlaceStep[img_pass_num_];
             if (gif_image->row_num >=
-                static_cast<int32_t>(gif_image->image_info.height)) {
+                pdfium::strict_cast<int32_t>(gif_image->image_info.height)) {
               img_pass_num_++;
               if (img_pass_num_ == std::size(kGifInterlaceStep)) {
                 DecodingFailureAtTailCleanup(gif_image);

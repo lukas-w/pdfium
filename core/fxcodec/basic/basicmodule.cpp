@@ -358,7 +358,7 @@ DataVector<uint8_t> BasicModule::A85Encode(
     uint32_t val = 0;
     int count = 0;
     while (pos < src_span.size()) {
-      val += static_cast<uint32_t>(src_span[pos]) << (8 * (3 - count));
+      val += pdfium::strict_cast<uint32_t>(src_span[pos]) << (8 * (3 - count));
       count++;
       pos++;
     }

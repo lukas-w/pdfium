@@ -14,6 +14,7 @@
 
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_memory_wrappers.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 
 #if defined(PDF_USE_SKIA)
@@ -117,9 +118,9 @@ struct FX_LAB_STRUCT {
 // Decodes an 8-bit PDF/ICC Lab sample into CIE L*a*b* floats.
 inline FX_LAB_STRUCT<float> DecodeLab(FX_LAB_STRUCT<uint8_t> lab) {
   return {
-      static_cast<float>(lab.lightness_star * 100) / 255.0f,
-      static_cast<float>(lab.a_star - 128),
-      static_cast<float>(lab.b_star - 128),
+      pdfium::strict_cast<float>(lab.lightness_star * 100) / 255.0f,
+      pdfium::strict_cast<float>(lab.a_star - 128),
+      pdfium::strict_cast<float>(lab.b_star - 128),
   };
 }
 
@@ -178,20 +179,20 @@ constexpr unsigned int FXSYS_GetUnsignedAlpha(float alpha) {
 
 // Bits per pixel, not bytes.
 inline int GetBppFromFormat(FXDIB_Format format) {
-  return static_cast<uint16_t>(format) & 0xff;
+  return pdfium::strict_cast<uint16_t>(format) & 0xff;
 }
 
 // AKA bytes per pixel, assuming 8-bits per component.
 inline int GetCompsFromFormat(FXDIB_Format format) {
-  return (static_cast<uint16_t>(format) & 0xff) / 8;
+  return (pdfium::strict_cast<uint16_t>(format) & 0xff) / 8;
 }
 
 inline bool GetIsMaskFromFormat(FXDIB_Format format) {
-  return !!(static_cast<uint16_t>(format) & 0x100);
+  return !!(pdfium::strict_cast<uint16_t>(format) & 0x100);
 }
 
 inline bool GetIsAlphaFromFormat(FXDIB_Format format) {
-  return !!(static_cast<uint16_t>(format) & 0x200);
+  return !!(pdfium::strict_cast<uint16_t>(format) & 0x200);
 }
 
 FX_BGRA_STRUCT<uint8_t> ArgbToBGRAStruct(FX_ARGB argb);
@@ -265,9 +266,9 @@ T PreMultiplyColor(const T& input) {
 
   T output;
   output.alpha = input.alpha;
-  output.blue = static_cast<float>(input.blue) * input.alpha / 255.0f;
-  output.green = static_cast<float>(input.green) * input.alpha / 255.0f;
-  output.red = static_cast<float>(input.red) * input.alpha / 255.0f;
+  output.blue = pdfium::strict_cast<float>(input.blue) * input.alpha / 255.0f;
+  output.green = pdfium::strict_cast<float>(input.green) * input.alpha / 255.0f;
+  output.red = pdfium::strict_cast<float>(input.red) * input.alpha / 255.0f;
   return output;
 }
 
@@ -284,9 +285,10 @@ T UnPreMultiplyColor(const T& input) {
     output.green = 0;
     output.red = 0;
   } else {
-    output.blue = static_cast<float>(input.blue) * 255.0f / input.alpha;
-    output.green = static_cast<float>(input.green) * 255.0f / input.alpha;
-    output.red = static_cast<float>(input.red) * 255.0f / input.alpha;
+    output.blue = pdfium::strict_cast<float>(input.blue) * 255.0f / input.alpha;
+    output.green =
+        pdfium::strict_cast<float>(input.green) * 255.0f / input.alpha;
+    output.red = pdfium::strict_cast<float>(input.red) * 255.0f / input.alpha;
   }
   return output;
 }

@@ -11,6 +11,7 @@
 
 #include "core/fxcodec/jbig2/jbig2_bit_stream.h"
 #include "core/fxcrt/check_op.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 namespace {
 
@@ -89,8 +90,8 @@ int CJBig2_ArithDecoder::Decode(JBig2ArithCtx* pCX) {
 
 bool CJBig2_ArithDecoder::DecodeMpsRun(const JBig2ArithCtx& cx,
                                        uint32_t count) {
-  const int64_t a = static_cast<int64_t>(a_) -
-                    static_cast<int64_t>(count) * kQeTable[cx.I()].Qe;
+  const int64_t a = pdfium::strict_cast<int64_t>(a_) -
+                    pdfium::strict_cast<int64_t>(count) * kQeTable[cx.I()].Qe;
   if (a < kDefaultAValue || a <= (c_ >> 16)) {
     return false;
   }

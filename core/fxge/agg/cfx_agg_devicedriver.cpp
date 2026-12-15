@@ -18,6 +18,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_safe_types.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/unowned_ptr_exclusion.h"
 #include "core/fxcrt/zip.h"
@@ -1120,8 +1121,9 @@ bool CFX_AggDeviceDriver::SetClip_PathFill(
   std::optional<CFX_FloatRect> maybe_rectf = path.GetRect(pObject2Device);
   if (maybe_rectf.has_value()) {
     CFX_FloatRect& rectf = maybe_rectf.value();
-    rectf.Intersect(CFX_FloatRect(0, 0, static_cast<float>(GetPixelWidth()),
-                                  static_cast<float>(GetPixelHeight())));
+    rectf.Intersect(
+        CFX_FloatRect(0, 0, pdfium::strict_cast<float>(GetPixelWidth()),
+                      pdfium::strict_cast<float>(GetPixelHeight())));
     FX_RECT rect = rectf.GetOuterRect();
     clip_rgn_->IntersectRect(rect);
     return true;
@@ -1129,8 +1131,8 @@ bool CFX_AggDeviceDriver::SetClip_PathFill(
   agg::path_storage path_data = BuildAggPath(path, pObject2Device);
   path_data.end_poly();
   agg::rasterizer_scanline_aa rasterizer;
-  rasterizer.clip_box(0.0f, 0.0f, static_cast<float>(GetPixelWidth()),
-                      static_cast<float>(GetPixelHeight()));
+  rasterizer.clip_box(0.0f, 0.0f, pdfium::strict_cast<float>(GetPixelWidth()),
+                      pdfium::strict_cast<float>(GetPixelHeight()));
   rasterizer.add_path(path_data);
   rasterizer.filling_rule(GetAlternateOrWindingFillType(fill_options));
   SetClipMask(rasterizer);
@@ -1147,8 +1149,8 @@ bool CFX_AggDeviceDriver::SetClip_PathStroke(
   }
   agg::path_storage path_data = BuildAggPath(path, nullptr);
   agg::rasterizer_scanline_aa rasterizer;
-  rasterizer.clip_box(0.0f, 0.0f, static_cast<float>(GetPixelWidth()),
-                      static_cast<float>(GetPixelHeight()));
+  rasterizer.clip_box(0.0f, 0.0f, pdfium::strict_cast<float>(GetPixelWidth()),
+                      pdfium::strict_cast<float>(GetPixelHeight()));
   RasterizeStroke(&rasterizer, &path_data, pObject2Device, pGraphState, 1.0f,
                   false);
   rasterizer.filling_rule(agg::fill_non_zero);
@@ -1202,8 +1204,8 @@ bool CFX_AggDeviceDriver::DrawPath(const CFX_Path& path,
       fill_color) {
     agg::path_storage path_data = BuildAggPath(path, pObject2Device);
     agg::rasterizer_scanline_aa rasterizer;
-    rasterizer.clip_box(0.0f, 0.0f, static_cast<float>(GetPixelWidth()),
-                        static_cast<float>(GetPixelHeight()));
+    rasterizer.clip_box(0.0f, 0.0f, pdfium::strict_cast<float>(GetPixelWidth()),
+                        pdfium::strict_cast<float>(GetPixelHeight()));
     rasterizer.add_path(path_data);
     rasterizer.filling_rule(GetAlternateOrWindingFillType(fill_options));
     RenderRasterizer(rasterizer, fill_color, fill_options.full_cover,
@@ -1217,8 +1219,8 @@ bool CFX_AggDeviceDriver::DrawPath(const CFX_Path& path,
   if (fill_options.zero_area) {
     agg::path_storage path_data = BuildAggPath(path, pObject2Device);
     agg::rasterizer_scanline_aa rasterizer;
-    rasterizer.clip_box(0.0f, 0.0f, static_cast<float>(GetPixelWidth()),
-                        static_cast<float>(GetPixelHeight()));
+    rasterizer.clip_box(0.0f, 0.0f, pdfium::strict_cast<float>(GetPixelWidth()),
+                        pdfium::strict_cast<float>(GetPixelHeight()));
     RasterizeStroke(&rasterizer, &path_data, nullptr, pGraphState, 1,
                     fill_options.stroke_text_mode);
     RenderRasterizer(rasterizer, stroke_color, fill_options.full_cover,
@@ -1239,8 +1241,8 @@ bool CFX_AggDeviceDriver::DrawPath(const CFX_Path& path,
 
   agg::path_storage path_data = BuildAggPath(path, &matrix1);
   agg::rasterizer_scanline_aa rasterizer;
-  rasterizer.clip_box(0.0f, 0.0f, static_cast<float>(GetPixelWidth()),
-                      static_cast<float>(GetPixelHeight()));
+  rasterizer.clip_box(0.0f, 0.0f, pdfium::strict_cast<float>(GetPixelWidth()),
+                      pdfium::strict_cast<float>(GetPixelHeight()));
   RasterizeStroke(&rasterizer, &path_data, &matrix2, pGraphState, matrix1.a,
                   fill_options.stroke_text_mode);
   RenderRasterizer(rasterizer, stroke_color, fill_options.full_cover,

@@ -22,6 +22,7 @@
 #include "core/fxcrt/fx_codepage.h"
 #include "core/fxcrt/fx_extension.h"
 #include "core/fxcrt/fx_memory.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/unowned_ptr.h"
 #include "core/fxcrt/unowned_ptr_exclusion.h"
 #include "core/fxge/cfx_standardfont.h"
@@ -360,7 +361,7 @@ void CFX_FontMapper::AddInstalledFont(const ByteString& name,
     return;
   }
 
-  face_array_.push_back({name, static_cast<uint32_t>(charset)});
+  face_array_.push_back({name, pdfium::strict_cast<uint32_t>(charset)});
   if (name == last_family_) {
     return;
   }
@@ -692,7 +693,7 @@ RetainPtr<CFX_Face> CFX_FontMapper::FindSubstFace(const ByteString& name,
   }
 
   auto it = std::ranges::find_if(face_array_, [Charset](const FaceData& face) {
-    return face.charset == static_cast<uint32_t>(Charset);
+    return face.charset == pdfium::strict_cast<uint32_t>(Charset);
   });
   if (it == face_array_.end()) {
     return UseInternalSubst(base_font, old_weight, italic_angle, pitch_family,
