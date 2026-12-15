@@ -7,6 +7,7 @@
 #include "xfa/fde/cfde_texteditengine.h"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 #include "core/fxcrt/check.h"
@@ -1133,13 +1134,9 @@ void CFDE_TextEditEngine::RebuildPieces() {
   size_t current_piece_start = 0;
   float current_line_start = 0;
 
-  CFDE_TextEditEngine::Iterator iter(this);
-  while (!iter.IsEOF(false)) {
-    iter.Next(false);
-
-    CFGAS_Char::BreakType break_status = text_break_.AppendChar(
-        password_mode_ ? password_alias_ : iter.GetChar());
-    if (iter.IsEOF(false) && CFX_BreakTypeNoneOrPiece(break_status)) {
+  for (size_t idx = 0; idx <= text_length_; ++idx) {
+    CFGAS_Char::BreakType break_status = text_break_.AppendChar(GetChar(idx));
+    if (idx == text_length_ && CFX_BreakTypeNoneOrPiece(break_status)) {
       break_status = text_break_.EndBreak(CFGAS_Char::BreakType::kParagraph);
     }
 
@@ -1261,98 +1258,75 @@ std::pair<size_t, size_t> CFDE_TextEditEngine::BoundsForWordAt(
     return {0, 0};
   }
 
-  CFDE_TextEditEngine::Iterator iter(this);
-  iter.SetAt(idx);
-
-  size_t start_idx = iter.FindNextBreakPos(true);
-  size_t end_idx = iter.FindNextBreakPos(false);
+  size_t start_idx = FindNextBreakPos(idx, /*bPrev=*/true);
+  size_t end_idx = FindNextBreakPos(idx, /*bPrev=*/false);
   return {start_idx, end_idx - start_idx + 1};
 }
 
-CFDE_TextEditEngine::Iterator::Iterator(const CFDE_TextEditEngine* engine)
-    : engine_(engine) {}
+size_t CFDE_TextEditEngine::FindNextBreakPos(size_t idx, bool bPrev) const {
+  std::optional<size_t> pos = std::min(idx, text_length_);
+  auto is_eof = [&](bool prev) {
+    return prev ? !pos.has_value() : pos == text_length_;
+  };
+  auto get_char = [&]() { return pos.has_value() ? GetChar(*pos) : L'\0'; };
+  auto next = [&](bool prev) {
+    if (prev) {
+      if (pos.has_value()) {
+        pos = (*pos == 0) ? std::nullopt : std::optional<size_t>(*pos - 1);
+      }
+    } else if (!pos.has_value()) {
+      pos = 0;
+    } else if (*pos != text_length_) {
+      ++(*pos);
+    }
+  };
 
-CFDE_TextEditEngine::Iterator::~Iterator() = default;
-
-void CFDE_TextEditEngine::Iterator::Next(bool bPrev) {
-  if (bPrev && current_position_ == -1) {
-    return;
-  }
-  if (!bPrev && current_position_ > -1 &&
-      static_cast<size_t>(current_position_) == engine_->GetLength()) {
-    return;
-  }
-
-  if (bPrev) {
-    --current_position_;
-  } else {
-    ++current_position_;
-  }
-}
-
-wchar_t CFDE_TextEditEngine::Iterator::GetChar() const {
-  return engine_->GetChar(current_position_);
-}
-
-void CFDE_TextEditEngine::Iterator::SetAt(size_t nIndex) {
-  nIndex = std::min(nIndex, engine_->GetLength());
-  current_position_ = checked_cast<int32_t>(nIndex);
-}
-
-bool CFDE_TextEditEngine::Iterator::IsEOF(bool bPrev) const {
-  return bPrev ? current_position_ == -1
-               : current_position_ > -1 &&
-                     static_cast<size_t>(current_position_) ==
-                         engine_->GetLength();
-}
-
-size_t CFDE_TextEditEngine::Iterator::FindNextBreakPos(bool bPrev) {
-  if (IsEOF(bPrev)) {
-    return current_position_ > -1 ? current_position_ : 0;
+  if (is_eof(bPrev)) {
+    return pos.value_or(0);
   }
 
   WordBreakProperty ePreType = WordBreakProperty::kNone;
-  if (!IsEOF(!bPrev)) {
-    Next(!bPrev);
-    ePreType = FX_GetWordBreakProperty(GetChar());
-    Next(bPrev);
+  if (!is_eof(!bPrev)) {
+    next(!bPrev);
+    ePreType = FX_GetWordBreakProperty(get_char());
+    next(bPrev);
   }
 
-  WordBreakProperty eCurType = FX_GetWordBreakProperty(GetChar());
+  WordBreakProperty eCurType = FX_GetWordBreakProperty(get_char());
   bool bFirst = true;
-  while (!IsEOF(bPrev)) {
-    Next(bPrev);
+  while (!is_eof(bPrev)) {
+    next(bPrev);
 
-    WordBreakProperty eNextType = FX_GetWordBreakProperty(GetChar());
+    WordBreakProperty eNextType = FX_GetWordBreakProperty(get_char());
     bool wBreak = FX_CheckStateChangeForWordBreak(eCurType, eNextType);
     if (wBreak) {
-      if (IsEOF(bPrev)) {
-        Next(!bPrev);
+      if (is_eof(bPrev)) {
+        next(!bPrev);
         break;
       }
       if (bFirst) {
         int32_t nFlags = GetBreakFlagsFor(eCurType, eNextType);
         if (nFlags > 0) {
           if (BreakFlagsChanged(nFlags, ePreType)) {
-            Next(!bPrev);
+            next(!bPrev);
             break;
           }
-          Next(bPrev);
+          next(bPrev);
           wBreak = false;
         }
       }
       if (wBreak) {
         int32_t nFlags = GetBreakFlagsFor(eNextType, eCurType);
         if (nFlags <= 0) {
-          Next(!bPrev);
+          next(!bPrev);
           break;
         }
 
-        Next(bPrev);
-        eNextType = FX_GetWordBreakProperty(GetChar());
+        next(bPrev);
+        eNextType = FX_GetWordBreakProperty(get_char());
         if (BreakFlagsChanged(nFlags, eNextType)) {
-          Next(!bPrev);
-          Next(!bPrev);
+          next(!bPrev);
+          next(!bPrev);
           break;
         }
       }
@@ -1360,7 +1334,7 @@ size_t CFDE_TextEditEngine::Iterator::FindNextBreakPos(bool bPrev) {
     eCurType = eNextType;
     bFirst = false;
   }
-  return current_position_ > -1 ? current_position_ : 0;
+  return pos.value_or(0);
 }
 
 }  // namespace pdfium

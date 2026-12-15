@@ -42,22 +42,6 @@ inline FDE_TEXTEDITPIECE::~FDE_TEXTEDITPIECE() = default;
 
 class CFDE_TextEditEngine final : public CFGAS_TxtBreak::Engine {
  public:
-  class Iterator {
-   public:
-    explicit Iterator(const CFDE_TextEditEngine* engine);
-    ~Iterator();
-
-    void Next(bool bPrev);
-    wchar_t GetChar() const;
-    void SetAt(size_t nIndex);
-    size_t FindNextBreakPos(bool bPrev);
-    bool IsEOF(bool bPrev) const;
-
-   private:
-    UnownedPtr<const CFDE_TextEditEngine> const engine_;
-    int32_t current_position_ = -1;
-  };
-
   class Operation {
    public:
     virtual ~Operation() = default;
@@ -211,6 +195,7 @@ class CFDE_TextEditEngine final : public CFGAS_TxtBreak::Engine {
     return !!(character_alignment_ & CFX_TxtLineAlignment_Center);
   }
   std::vector<CFX_RectF> GetCharRects(const FDE_TEXTEDITPIECE& piece);
+  size_t FindNextBreakPos(size_t idx, bool bPrev) const;
 
   CFX_RectF contents_bounding_box_;
   UnownedPtr<Delegate> delegate_;
