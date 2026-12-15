@@ -128,8 +128,8 @@ class Image {
 float CalculateDifferencePercentage(const Image& actual, int pixels_different) {
   // Like the WebKit ImageDiff tool, we define percentage different in terms
   // of the size of the 'actual' bitmap.
-  float total_pixels =
-      static_cast<float>(actual.w()) * static_cast<float>(actual.h());
+  float total_pixels = pdfium::strict_cast<float>(actual.w()) *
+                       pdfium::strict_cast<float>(actual.h());
   if (total_pixels == 0) {
     // When the bitmap is empty, they are 100% different.
     return 100.0f;
@@ -199,7 +199,7 @@ int PixelsDifferent(const Image& baseline,
         out_metrics->min_window_ssim = 1.0;
       } else {
         out_metrics->mse =
-            static_cast<double>(total_squared_error) / (3.0 * w * h);
+            pdfium::strict_cast<double>(total_squared_error) / (3.0 * w * h);
 
         std::vector<uint32_t> baseline_overlap(w * h);
         std::vector<uint32_t> actual_overlap(w * h);

@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "public/fpdf_fwlevent.h"
 #include "public/fpdfview.h"
 #include "testing/fx_string_testhelpers.h"
@@ -137,8 +138,8 @@ void SendMouseWheelEvent(FPDF_FORMHANDLE form,
     return;
   }
 
-  const FS_POINTF point = {static_cast<float>(atoi(tokens[1].c_str())),
-                           static_cast<float>(atoi(tokens[2].c_str()))};
+  const FS_POINTF point = {pdfium::strict_cast<float>(atoi(tokens[1].c_str())),
+                           pdfium::strict_cast<float>(atoi(tokens[2].c_str()))};
   int delta_x = atoi(tokens[3].c_str());
   int delta_y = atoi(tokens[4].c_str());
   int modifiers = tokens.size() >= 6 ? GetModifiers(tokens[5]) : 0;

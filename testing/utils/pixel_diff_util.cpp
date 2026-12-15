@@ -11,6 +11,8 @@
 #include <array>
 #include <vector>
 
+#include "core/fxcrt/numerics/safe_conversions.h"
+
 namespace {
 
 struct UnpackedPixel {
@@ -91,7 +93,8 @@ double CalculateMaxWindowMSE(pdfium::span<const uint32_t> baseline,
       }
     }
     const size_t total_pixels = static_cast<size_t>(w) * h;
-    return static_cast<double>(total_sq_err) / (kChannelCount * total_pixels);
+    return pdfium::strict_cast<double>(total_sq_err) /
+           (kChannelCount * total_pixels);
   }
 
   // Compute 2D Summed-Area Table (Integral Image) of squared errors.
@@ -126,7 +129,7 @@ double CalculateMaxWindowMSE(pdfium::span<const uint32_t> baseline,
           sat[y2 * sat_stride + x2] - sat[y1 * sat_stride + x2] -
           sat[y2 * sat_stride + x1] + sat[y1 * sat_stride + x1];
 
-      const double win_mse = static_cast<double>(win_sum) / denom;
+      const double win_mse = pdfium::strict_cast<double>(win_sum) / denom;
       max_win_mse = std::max(max_win_mse, win_mse);
     }
   }
@@ -211,15 +214,15 @@ SSIMMetrics CalculateSSIM(pdfium::span<const uint32_t> baseline,
       const int count = win_w * win_h;
 
       for (int c = 0; c < 3; ++c) {
-        const double mean_s = static_cast<double>(sum_s[c]) / count;
-        const double mean_r = static_cast<double>(sum_r[c]) / count;
+        const double mean_s = pdfium::strict_cast<double>(sum_s[c]) / count;
+        const double mean_r = pdfium::strict_cast<double>(sum_r[c]) / count;
 
         const double var_s =
-            static_cast<double>(sum_sq_s[c]) / count - mean_s * mean_s;
+            pdfium::strict_cast<double>(sum_sq_s[c]) / count - mean_s * mean_s;
         const double var_r =
-            static_cast<double>(sum_sq_r[c]) / count - mean_r * mean_r;
+            pdfium::strict_cast<double>(sum_sq_r[c]) / count - mean_r * mean_r;
         const double covar_sxr =
-            static_cast<double>(sum_sxr[c]) / count - mean_s * mean_r;
+            pdfium::strict_cast<double>(sum_sxr[c]) / count - mean_s * mean_r;
 
         const double ssim_n =
             (2.0 * mean_s * mean_r + kC1) * (2.0 * covar_sxr + kC2);
@@ -283,8 +286,8 @@ int CalculatePixelsDifferent(pdfium::span<const uint32_t> baseline,
 
   if (options.max_mean_squared_error > 0.0) {
     constexpr double kChannelCount = 3.0;
-    const double mse =
-        static_cast<double>(total_squared_error) / (kChannelCount * w * h);
+    const double mse = pdfium::strict_cast<double>(total_squared_error) /
+                       (kChannelCount * w * h);
     if (mse > options.max_mean_squared_error) {
       ++pixels_different;
     }

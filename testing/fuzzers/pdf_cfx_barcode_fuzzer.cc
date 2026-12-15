@@ -4,6 +4,7 @@
 
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_string.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "fxbarcode/cfx_barcode.h"
 
@@ -15,8 +16,8 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
   // SAFETY: trusted arguments from fuzzer.
   auto span = UNSAFE_BUFFERS(pdfium::span(data, size));
 
-  BC_TYPE type =
-      static_cast<BC_TYPE>(data[0] % (static_cast<int>(BC_TYPE::kLast) + 1));
+  BC_TYPE type = static_cast<BC_TYPE>(
+      data[0] % (pdfium::strict_cast<int>(BC_TYPE::kLast) + 1));
 
   // Only used one byte, but align with uint16_t for string below.
   span = span.subspan(sizeof(uint16_t));

@@ -8,6 +8,7 @@
 
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 class FileAccessWrapper final : public FPDF_FILEACCESS {
  public:
@@ -108,7 +109,8 @@ int FakeFileAccess::GetBlock(unsigned long position,
     return false;
   }
 
-  if (!IsDataAvail(static_cast<size_t>(position), static_cast<size_t>(size))) {
+  if (!IsDataAvail(pdfium::strict_cast<size_t>(position),
+                   pdfium::strict_cast<size_t>(size))) {
     return false;
   }
 
@@ -121,6 +123,7 @@ void FakeFileAccess::SetRequestedDataAvailable() {
 }
 
 void FakeFileAccess::SetWholeFileAvailable() {
-  available_data_.Union(RangeSet::Range(0, static_cast<size_t>(GetFileSize())));
+  available_data_.Union(
+      RangeSet::Range(0, pdfium::strict_cast<size_t>(GetFileSize())));
   requested_data_.Clear();
 }
