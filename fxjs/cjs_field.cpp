@@ -19,6 +19,7 @@
 #include "core/fpdfdoc/cpdf_formfield.h"
 #include "core/fpdfdoc/cpdf_interactiveform.h"
 #include "core/fxcrt/check.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "fpdfsdk/cpdfsdk_formfillenvironment.h"
 #include "fpdfsdk/cpdfsdk_interactiveform.h"
@@ -967,7 +968,7 @@ CJS_Result CJS_Field::get_button_scale_when(CJS_Runtime* pRuntime) {
     case CPDF_IconFit::ScaleMethod::kNever:
     case CPDF_IconFit::ScaleMethod::kSmaller:
       return CJS_Result::Success(
-          pRuntime->NewNumber(static_cast<int>(scale_method)));
+          pRuntime->NewNumber(pdfium::strict_cast<int>(scale_method)));
   }
 }
 
@@ -1018,8 +1019,7 @@ CJS_Result CJS_Field::get_char_limit(CJS_Runtime* pRuntime) {
   if (pFormField->GetFieldType() != FormFieldType::kTextField) {
     return CJS_Result::Failure(JSMessage::kObjectTypeError);
   }
-  return CJS_Result::Success(
-      pRuntime->NewNumber(static_cast<int32_t>(pFormField->GetMaxLen())));
+  return CJS_Result::Success(pRuntime->NewNumber(pFormField->GetMaxLen()));
 }
 
 CJS_Result CJS_Field::set_char_limit(CJS_Runtime* pRuntime,
@@ -1885,13 +1885,13 @@ CJS_Result CJS_Field::set_rect(CJS_Runtime* pRuntime, v8::Local<v8::Value> vp) {
     return CJS_Result::Failure(JSMessage::kValueError);
   }
 
-  float f0 = static_cast<float>(pRuntime->ToInt32Reentrant(
+  float f0 = pdfium::strict_cast<float>(pRuntime->ToInt32Reentrant(
       pRuntime->GetArrayElementReentrant(rcArray, 0)));
-  float f1 = static_cast<float>(pRuntime->ToInt32Reentrant(
+  float f1 = pdfium::strict_cast<float>(pRuntime->ToInt32Reentrant(
       pRuntime->GetArrayElementReentrant(rcArray, 1)));
-  float f2 = static_cast<float>(pRuntime->ToInt32Reentrant(
+  float f2 = pdfium::strict_cast<float>(pRuntime->ToInt32Reentrant(
       pRuntime->GetArrayElementReentrant(rcArray, 2)));
-  float f3 = static_cast<float>(pRuntime->ToInt32Reentrant(
+  float f3 = pdfium::strict_cast<float>(pRuntime->ToInt32Reentrant(
       pRuntime->GetArrayElementReentrant(rcArray, 3)));
 
   // Check if still exists following JS re-entrancy.

@@ -16,6 +16,7 @@
 #include "build/build_config.h"
 #include "core/fxcrt/fx_extension.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "fpdfsdk/cpdfsdk_helpers.h"
 
 namespace fxjs {
@@ -82,7 +83,7 @@ double TimeFromYear(int y) {
 
 double TimeFromYearMonth(int y, int m) {
   const uint16_t month = IsLeapYear(y) ? kLeapDaysMonth[m] : kDaysMonth[m];
-  return TimeFromYear(y) + static_cast<double>(month) * 86400000;
+  return TimeFromYear(y) + pdfium::strict_cast<double>(month) * 86400000;
 }
 
 int Day(double t) {
@@ -261,9 +262,9 @@ double FX_LocalTime(double d) {
 }
 
 double FX_MakeDay(int nYear, int nMonth, int nDate) {
-  double y = static_cast<double>(nYear);
-  double m = static_cast<double>(nMonth);
-  double dt = static_cast<double>(nDate);
+  double y = pdfium::strict_cast<double>(nYear);
+  double m = pdfium::strict_cast<double>(nMonth);
+  double dt = pdfium::strict_cast<double>(nDate);
   double ym = y + floor(m / 12);
   double mn = Mod(m, 12);
   double t = TimeFromYearMonth(static_cast<int>(ym), static_cast<int>(mn));
@@ -275,10 +276,10 @@ double FX_MakeDay(int nYear, int nMonth, int nDate) {
 }
 
 double FX_MakeTime(int nHour, int nMin, int nSec, int nMs) {
-  double h = static_cast<double>(nHour);
-  double m = static_cast<double>(nMin);
-  double s = static_cast<double>(nSec);
-  double milli = static_cast<double>(nMs);
+  double h = pdfium::strict_cast<double>(nHour);
+  double m = pdfium::strict_cast<double>(nMin);
+  double s = pdfium::strict_cast<double>(nSec);
+  double milli = pdfium::strict_cast<double>(nMs);
   return h * 3600000 + m * 60000 + s * 1000 + milli;
 }
 

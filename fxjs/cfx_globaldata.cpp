@@ -45,7 +45,7 @@ void MakeNameTypeString(const ByteString& name,
   uint32_t dwNameLen = pdfium::checked_cast<uint32_t>(name.GetLength());
   result->AppendUint32(dwNameLen);
   result->AppendString(name);
-  result->AppendUint16(static_cast<uint16_t>(eType));
+  result->AppendUint16(pdfium::strict_cast<uint16_t>(eType));
 }
 
 bool MakeByteString(const ByteString& name,
@@ -59,7 +59,7 @@ bool MakeByteString(const ByteString& name,
     }
     case CFX_Value::DataType::kBoolean: {
       MakeNameTypeString(name, pData.nType, result);
-      result->AppendUint16(static_cast<uint16_t>(pData.bData));
+      result->AppendUint16(pdfium::strict_cast<uint16_t>(pData.bData));
       return true;
     }
     case CFX_Value::DataType::kString: {
@@ -356,7 +356,7 @@ bool CFX_GlobalData::LoadGlobalPersistentVariablesFromBuffer(
           uint16_t wData = 0;
           FXSYS_memcpy(&wData, p, sizeof(uint16_t));
           p += sizeof(uint16_t);
-          SetGlobalVariableBoolean(sEntry, (bool)(wData == 1));
+          SetGlobalVariableBoolean(sEntry, wData == 1);
           SetGlobalVariablePersistent(sEntry, true);
         } break;
         case CFX_Value::DataType::kString: {
