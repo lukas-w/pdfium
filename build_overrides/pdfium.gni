@@ -27,6 +27,12 @@ pdf_enable_v8_override = true
 # Default: Without XFA support.
 pdf_enable_xfa_override = false
 
+# Build PDFium to use AGG (to be deprecated) for all PDFium graphics.
+# If enabled, coexists in build with Skia graphics and the default
+# renderer is selectable at runtime.
+# The default is to use AGG when `pdf_use_skia_override` is false.
+pdf_use_agg_override = true
+
 # Build PDFium with PartitionAlloc support, directing `fxcrt` to use
 # it as its memory allocator in lieu of `malloc()`.
 # Default: Use PartitionAlloc when building with Clang.
