@@ -36,6 +36,7 @@
 #include "core/fxcrt/fx_safe_types.h"
 #include "core/fxcrt/mask.h"
 #include "core/fxcrt/numerics/checked_math.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/raw_span.h"
 #include "core/fxcrt/span_util.h"
 
@@ -112,10 +113,15 @@ bool FileBufferArchive::WriteBlock(pdfium::span<const uint8_t> buffer) {
 }
 
 bool OutputIndex(IFX_ArchiveStream* archive, FX_FILESIZE offset) {
-  return archive->WriteByte(static_cast<uint8_t>(offset >> 24)) &&
-         archive->WriteByte(static_cast<uint8_t>(offset >> 16)) &&
-         archive->WriteByte(static_cast<uint8_t>(offset >> 8)) &&
-         archive->WriteByte(static_cast<uint8_t>(offset)) &&
+  auto maybe_offset = pdfium::try_cast<uint32_t>(offset);
+  if (!maybe_offset.has_value()) {
+    return false;
+  }
+  uint32_t checked = maybe_offset.value();
+  return archive->WriteByte(pdfium::truncated_cast<uint8_t>(checked >> 24)) &&
+         archive->WriteByte(pdfium::truncated_cast<uint8_t>(checked >> 16)) &&
+         archive->WriteByte(pdfium::truncated_cast<uint8_t>(checked >> 8)) &&
+         archive->WriteByte(pdfium::truncated_cast<uint8_t>(checked)) &&
          archive->WriteByte(0);
 }
 
