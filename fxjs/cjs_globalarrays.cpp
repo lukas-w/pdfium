@@ -14,7 +14,7 @@
 
 #define GLOBAL_ARRAY(rt, name, ...)                                       \
   {                                                                       \
-    static constexpr const wchar_t* kValues[] = {__VA_ARGS__};            \
+    static constexpr const char* kValues[] = {__VA_ARGS__};               \
     v8::Local<v8::Array> array = (rt)->NewArray();                        \
     v8::Local<v8::Context> ctx = (rt)->GetIsolate()->GetCurrentContext(); \
     uint32_t i = 0;                                                       \
@@ -40,51 +40,51 @@
 
 // static
 void CJS_GlobalArrays::DefineJSObjects(CJS_Runtime* pRuntime) {
-  GLOBAL_ARRAY(pRuntime, L"RE_NUMBER_ENTRY_DOT_SEP", L"[+-]?\\d*\\.?\\d*");
-  GLOBAL_ARRAY(pRuntime, L"RE_NUMBER_COMMIT_DOT_SEP",
-               L"[+-]?\\d+(\\.\\d+)?",  // -1.0 or -1
-               L"[+-]?\\.\\d+",         // -.1
-               L"[+-]?\\d+\\.");        // -1.
+  GLOBAL_ARRAY(pRuntime, "RE_NUMBER_ENTRY_DOT_SEP", "[+-]?\\d*\\.?\\d*");
+  GLOBAL_ARRAY(pRuntime, "RE_NUMBER_COMMIT_DOT_SEP",
+               "[+-]?\\d+(\\.\\d+)?",  // -1.0 or -1
+               "[+-]?\\.\\d+",         // -.1
+               "[+-]?\\d+\\.");        // -1.
 
-  GLOBAL_ARRAY(pRuntime, L"RE_NUMBER_ENTRY_COMMA_SEP", L"[+-]?\\d*,?\\d*");
-  GLOBAL_ARRAY(pRuntime, L"RE_NUMBER_COMMIT_COMMA_SEP",
-               L"[+-]?\\d+([.,]\\d+)?",  // -1,0 or -1
-               L"[+-]?[.,]\\d+",         // -,1
-               L"[+-]?\\d+[.,]");        // -1,
+  GLOBAL_ARRAY(pRuntime, "RE_NUMBER_ENTRY_COMMA_SEP", "[+-]?\\d*,?\\d*");
+  GLOBAL_ARRAY(pRuntime, "RE_NUMBER_COMMIT_COMMA_SEP",
+               "[+-]?\\d+([.,]\\d+)?",  // -1,0 or -1
+               "[+-]?[.,]\\d+",         // -,1
+               "[+-]?\\d+[.,]");        // -1,
 
-  GLOBAL_ARRAY(pRuntime, L"RE_ZIP_ENTRY", L"\\d{0,5}");
-  GLOBAL_ARRAY(pRuntime, L"RE_ZIP_COMMIT", L"\\d{5}");
-  GLOBAL_ARRAY(pRuntime, L"RE_ZIP4_ENTRY", L"\\d{0,5}(\\.|[- ])?\\d{0,4}");
-  GLOBAL_ARRAY(pRuntime, L"RE_ZIP4_COMMIT", L"\\d{5}(\\.|[- ])?\\d{4}");
-  GLOBAL_ARRAY(pRuntime, L"RE_PHONE_ENTRY",
+  GLOBAL_ARRAY(pRuntime, "RE_ZIP_ENTRY", "\\d{0,5}");
+  GLOBAL_ARRAY(pRuntime, "RE_ZIP_COMMIT", "\\d{5}");
+  GLOBAL_ARRAY(pRuntime, "RE_ZIP4_ENTRY", "\\d{0,5}(\\.|[- ])?\\d{0,4}");
+  GLOBAL_ARRAY(pRuntime, "RE_ZIP4_COMMIT", "\\d{5}(\\.|[- ])?\\d{4}");
+  GLOBAL_ARRAY(pRuntime, "RE_PHONE_ENTRY",
                // 555-1234 or 408 555-1234
-               L"\\d{0,3}(\\.|[- ])?\\d{0,3}(\\.|[- ])?\\d{0,4}",
+               "\\d{0,3}(\\.|[- ])?\\d{0,3}(\\.|[- ])?\\d{0,4}",
 
                // (408
-               L"\\(\\d{0,3}",
+               "\\(\\d{0,3}",
 
                // (408) 555-1234
                // (allow the addition of parens as an afterthought)
-               L"\\(\\d{0,3}\\)(\\.|[- ])?\\d{0,3}(\\.|[- ])?\\d{0,4}",
+               "\\(\\d{0,3}\\)(\\.|[- ])?\\d{0,3}(\\.|[- ])?\\d{0,4}",
 
                // (408 555-1234
-               L"\\(\\d{0,3}(\\.|[- ])?\\d{0,3}(\\.|[- ])?\\d{0,4}",
+               "\\(\\d{0,3}(\\.|[- ])?\\d{0,3}(\\.|[- ])?\\d{0,4}",
 
                // 408) 555-1234
-               L"\\d{0,3}\\)(\\.|[- ])?\\d{0,3}(\\.|[- ])?\\d{0,4}",
+               "\\d{0,3}\\)(\\.|[- ])?\\d{0,3}(\\.|[- ])?\\d{0,4}",
 
                // international
-               L"011(\\.|[- \\d])*");
+               "011(\\.|[- \\d])*");
 
   GLOBAL_ARRAY(
-      pRuntime, L"RE_PHONE_COMMIT", L"\\d{3}(\\.|[- ])?\\d{4}",  // 555-1234
-      L"\\d{3}(\\.|[- ])?\\d{3}(\\.|[- ])?\\d{4}",               // 408 555-1234
-      L"\\(\\d{3}\\)(\\.|[- ])?\\d{3}(\\.|[- ])?\\d{4}",  // (408) 555-1234
-      L"011(\\.|[- \\d])*");                              // international
+      pRuntime, "RE_PHONE_COMMIT", "\\d{3}(\\.|[- ])?\\d{4}",  // 555-1234
+      "\\d{3}(\\.|[- ])?\\d{3}(\\.|[- ])?\\d{4}",              // 408 555-1234
+      "\\(\\d{3}\\)(\\.|[- ])?\\d{3}(\\.|[- ])?\\d{4}",        // (408) 555-1234
+      "011(\\.|[- \\d])*");                                    // international
 
-  GLOBAL_ARRAY(pRuntime, L"RE_SSN_ENTRY",
-               L"\\d{0,3}(\\.|[- ])?\\d{0,2}(\\.|[- ])?\\d{0,4}");
+  GLOBAL_ARRAY(pRuntime, "RE_SSN_ENTRY",
+               "\\d{0,3}(\\.|[- ])?\\d{0,2}(\\.|[- ])?\\d{0,4}");
 
-  GLOBAL_ARRAY(pRuntime, L"RE_SSN_COMMIT",
-               L"\\d{3}(\\.|[- ])?\\d{2}(\\.|[- ])?\\d{4}");
+  GLOBAL_ARRAY(pRuntime, "RE_SSN_COMMIT",
+               "\\d{3}(\\.|[- ])?\\d{2}(\\.|[- ])?\\d{4}");
 }

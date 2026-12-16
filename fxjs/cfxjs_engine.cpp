@@ -534,7 +534,7 @@ void CFXJS_Engine::DefineGlobalMethod(const char* method_name,
       ->Set(NewString(method_name), fun, v8::ReadOnly);
 }
 
-void CFXJS_Engine::DefineGlobalConst(const wchar_t* const_name,
+void CFXJS_Engine::DefineGlobalConst(const char* const_name,
                                      v8::FunctionCallback getter_callback) {
   v8::Isolate::Scope isolate_scope(GetIsolate());
   v8::HandleScope handle_scope(GetIsolate());
@@ -720,11 +720,11 @@ CFXJS_PerObjectData::Binding* CFXJS_Engine::GetBinding(
   return data ? data->GetBinding() : nullptr;
 }
 
-v8::Local<v8::Array> CFXJS_Engine::GetConstArray(const WideString& name) {
+v8::Local<v8::Array> CFXJS_Engine::GetConstArray(const ByteString& name) {
   return v8::Local<v8::Array>::New(GetIsolate(), const_arrays_[name]);
 }
 
-void CFXJS_Engine::SetConstArray(const WideString& name,
+void CFXJS_Engine::SetConstArray(const ByteString& name,
                                  v8::Local<v8::Array> array) {
   const_arrays_[name] = v8::Global<v8::Array>(GetIsolate(), array);
 }
