@@ -11,6 +11,7 @@
 
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/cfx_fillrenderoptions.h"
 #include "core/fxge/cfx_graphstatedata.h"
 #include "core/fxge/cfx_path.h"
@@ -47,9 +48,9 @@ bool CBC_TwoDimWriter::RenderResult(const EncodeResult& result) {
   } else {
     if (width_ > output_width_ || height_ > output_height_) {
       int32_t width_factor = static_cast<int32_t>(
-          floor(static_cast<float>(width_) / output_width_));
+          floor(pdfium::strict_cast<float>(width_) / output_width_));
       int32_t height_factor = static_cast<int32_t>(
-          floor(static_cast<float>(height_) / output_height_));
+          floor(pdfium::strict_cast<float>(height_) / output_height_));
       width_factor = std::max(width_factor, 1);
       height_factor = std::max(height_factor, 1);
 
@@ -57,10 +58,10 @@ bool CBC_TwoDimWriter::RenderResult(const EncodeResult& result) {
       output_height_ *= height_factor;
     }
   }
-  multi_x_ =
-      static_cast<int32_t>(ceil(static_cast<float>(output_width_) / tempWidth));
+  multi_x_ = static_cast<int32_t>(
+      ceil(pdfium::strict_cast<float>(output_width_) / tempWidth));
   multi_y_ = static_cast<int32_t>(
-      ceil(static_cast<float>(output_height_) / tempHeight));
+      ceil(pdfium::strict_cast<float>(output_height_) / tempHeight));
   if (fixed_size_) {
     multi_x_ = std::min(multi_x_, multi_y_);
     multi_y_ = multi_x_;
@@ -94,9 +95,9 @@ void CBC_TwoDimWriter::RenderDeviceResult(CFX_RenderDevice* device,
 
   CFX_Matrix matri = matrix;
   if (width_ < output_width_ && height_ < output_height_) {
-    CFX_Matrix matriScale(static_cast<float>(width_) / output_width_, 0.0, 0.0,
-                          static_cast<float>(height_) / output_height_, 0.0,
-                          0.0);
+    CFX_Matrix matriScale(
+        pdfium::strict_cast<float>(width_) / output_width_, 0.0, 0.0,
+        pdfium::strict_cast<float>(height_) / output_height_, 0.0, 0.0);
     matriScale.Concat(matrix);
     matri = matriScale;
   }

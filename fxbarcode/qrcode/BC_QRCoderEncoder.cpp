@@ -35,6 +35,7 @@
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_extension.h"
 #include "core/fxcrt/fx_string.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 #include "fxbarcode/common/BC_CommonByteMatrix.h"
 #include "fxbarcode/common/reedsolomon/BC_ReedSolomon.h"
@@ -206,7 +207,7 @@ DataVector<uint8_t> GenerateECBytes(pdfium::span<const uint8_t> dataBytes,
   if (encoder.Encode(&toEncode, numEcBytesInBlock)) {
     ecBytes = DataVector<uint8_t>(toEncode.begin() + dataBytes.size(),
                                   toEncode.end());
-    DCHECK_EQ(ecBytes.size(), static_cast<size_t>(numEcBytesInBlock));
+    DCHECK_EQ(ecBytes.size(), numEcBytesInBlock);
   }
   return ecBytes;
 }

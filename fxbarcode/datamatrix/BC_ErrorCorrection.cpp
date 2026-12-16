@@ -177,8 +177,7 @@ WideString CreateECCBlock(const WideString& codewords, size_t numECWords) {
       }
     }
     if (m != 0 && FACTORS[table][0] != 0) {
-      ecc_span[0] =
-          static_cast<uint16_t>(ALOG[(LOG[m] + LOG[FACTORS[table][0]]) % 255]);
+      ecc_span[0] = ALOG[(LOG[m] + LOG[FACTORS[table][0]]) % 255];
     } else {
       ecc_span[0] = 0;
     }

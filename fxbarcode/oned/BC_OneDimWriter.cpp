@@ -29,6 +29,7 @@
 #include <vector>
 
 #include "build/build_config.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/cfx_charmap_resolver.h"
 #include "core/fxge/cfx_fillrenderoptions.h"
 #include "core/fxge/cfx_font.h"
@@ -115,12 +116,13 @@ float CBC_OneDimWriter::CalcTextInfo(const ByteString& text,
     int glyph_value = cFont->GetGlyphWidth(glyph_code);
     char_width += (glyph_value * fontSize / 1000.0);
   }
-  float leftPositon = (float)(geWidth - char_width) / 2.0f;
+  float leftPositon = (geWidth - char_width) / 2.0f;
   if (leftPositon < 0 && geWidth == 0) {
     leftPositon = 0;
   }
   float penX = 0.0;
-  float penY = (float)abs(cFont->GetDescent()) * (float)fontSize / 1000.0f;
+  float penY = pdfium::strict_cast<float>(abs(cFont->GetDescent())) *
+               pdfium::strict_cast<float>(fontSize) / 1000.0f;
   float left = leftPositon;
   float top = 0.0;
   charPos[0].origin_ = CFX_PointF(penX + left, penY + top);
@@ -129,7 +131,8 @@ float CBC_OneDimWriter::CalcTextInfo(const ByteString& text,
 #if BUILDFLAG(IS_APPLE)
   charPos[0].ext_gid_ = charPos[0].glyph_index_;
 #endif
-  penX += (float)(charPos[0].font_char_width_) * (float)fontSize / 1000.0f;
+  penX += pdfium::strict_cast<float>(charPos[0].font_char_width_) *
+          pdfium::strict_cast<float>(fontSize) / 1000.0f;
   for (size_t i = 1; i < length; i++) {
     charPos[i].origin_ = CFX_PointF(penX + left, penY + top);
     charPos[i].glyph_index_ = charmap_resolver->GlyphFromCharCode(charcodes[i]);
@@ -137,7 +140,8 @@ float CBC_OneDimWriter::CalcTextInfo(const ByteString& text,
 #if BUILDFLAG(IS_APPLE)
     charPos[i].ext_gid_ = charPos[i].glyph_index_;
 #endif
-    penX += (float)(charPos[i].font_char_width_) * (float)fontSize / 1000.0f;
+    penX += pdfium::strict_cast<float>(charPos[i].font_char_width_) *
+            pdfium::strict_cast<float>(fontSize) / 1000.0f;
   }
   return char_width;
 }
@@ -152,18 +156,16 @@ void CBC_OneDimWriter::ShowDeviceChars(CFX_RenderDevice* device,
                                        int32_t barWidth) {
   int32_t iFontSize = static_cast<int32_t>(fabs(font_size_));
   int32_t iTextHeight = iFontSize + 1;
-  CFX_FloatRect rect((float)locX, (float)locY, (float)(locX + geWidth),
-                     (float)(locY + iTextHeight));
+  CFX_FloatRect rect(locX, locY, locX + geWidth, locY + iTextHeight);
   if (geWidth != width_) {
     rect.right -= 1;
   }
   FX_RECT re = matrix.TransformRect(rect).GetOuterRect();
   device->FillRect(re, kBackgroundColor);
-  CFX_Matrix affine_matrix(1.0, 0.0, 0.0, -1.0, (float)locX,
-                           (float)(locY + iFontSize));
+  CFX_Matrix affine_matrix(1.0, 0.0, 0.0, -1.0, locX, locY + iFontSize);
   affine_matrix.Concat(matrix);
   device->DrawNormalText(pCharPos.first(str.GetLength()), font_,
-                         static_cast<float>(iFontSize), affine_matrix,
+                         pdfium::strict_cast<float>(iFontSize), affine_matrix,
                          font_color_, GetTextRenderOptions());
 }
 
@@ -183,7 +185,7 @@ bool CBC_OneDimWriter::ShowChars(WideStringView contents,
     geWidth = 0;
   } else if (loc_text_loc_ == BC_TEXT_LOC::kAbove ||
              loc_text_loc_ == BC_TEXT_LOC::kBelow) {
-    geWidth = (float)barWidth;
+    geWidth = pdfium::strict_cast<float>(barWidth);
   }
   int32_t iFontSize = static_cast<int32_t>(fabs(font_size_));
   int32_t iTextHeight = iFontSize + 1;
@@ -203,7 +205,7 @@ bool CBC_OneDimWriter::ShowChars(WideStringView contents,
     case BC_TEXT_LOC::kAbove:
       locX = 0;
       locY = 0;
-      geWidth = (float)barWidth;
+      geWidth = pdfium::strict_cast<float>(barWidth);
       break;
     case BC_TEXT_LOC::kBelowEmbed:
       locX = static_cast<int32_t>(barWidth - char_width) / 2;
@@ -214,11 +216,12 @@ bool CBC_OneDimWriter::ShowChars(WideStringView contents,
     default:
       locX = 0;
       locY = height_ - iTextHeight;
-      geWidth = (float)barWidth;
+      geWidth = pdfium::strict_cast<float>(barWidth);
       break;
   }
-  ShowDeviceChars(device, matrix, str, geWidth, charpos, (float)locX,
-                  (float)locY, barWidth);
+  ShowDeviceChars(device, matrix, str, geWidth, charpos,
+                  pdfium::strict_cast<float>(locX),
+                  pdfium::strict_cast<float>(locY), barWidth);
   return true;
 }
 
@@ -231,12 +234,12 @@ bool CBC_OneDimWriter::RenderDeviceResult(CFX_RenderDevice* device,
 
   CFX_GraphStateData stateData;
   CFX_Path path;
-  path.AppendRect(0, 0, static_cast<float>(width_),
-                  static_cast<float>(height_));
+  path.AppendRect(0, 0, pdfium::strict_cast<float>(width_),
+                  pdfium::strict_cast<float>(height_));
   device->DrawPath(path, &matrix, &stateData, kBackgroundColor,
                    kBackgroundColor, CFX_FillRenderOptions::EvenOddOptions());
-  CFX_Matrix scaledMatrix(output_hscale_, 0.0, 0.0, static_cast<float>(height_),
-                          0.0, 0.0);
+  CFX_Matrix scaledMatrix(output_hscale_, 0.0, 0.0,
+                          pdfium::strict_cast<float>(height_), 0.0, 0.0);
   scaledMatrix.Concat(matrix);
   for (const auto& rect : output_) {
     CFX_GraphStateData data;
@@ -259,9 +262,9 @@ bool CBC_OneDimWriter::RenderResult(WideStringView contents,
   const int32_t leftPadding = left_padding_ ? 7 : 0;
   const int32_t rightPadding = right_padding_ ? 7 : 0;
   const size_t codelength = code.size() + leftPadding + rightPadding;
-  output_hscale_ =
-      width_ > 0 ? static_cast<float>(width_) / static_cast<float>(codelength)
-                 : 1.0;
+  output_hscale_ = width_ > 0 ? pdfium::strict_cast<float>(width_) /
+                                    pdfium::strict_cast<float>(codelength)
+                              : 1.0;
   bar_width_ = width_;
 
   output_.clear();

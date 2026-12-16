@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "core/fxcrt/fx_extension.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/cfx_renderdevice.h"
 #include "core/fxge/text_char_pos.h"
 #include "fxbarcode/BC_Writer.h"
@@ -111,27 +112,30 @@ bool CBC_OnedUPCAWriter::ShowChars(WideStringView contents,
   int32_t iTextHeight = iFontSize + 1;
 
   CFX_Matrix matr(output_hscale_, 0.0, 0.0, 1.0, 0.0, 0.0);
-  CFX_FloatRect rect(kLeftPosition, (float)(height_ - iTextHeight),
-                     kLeftPosition + kWidth - 0.5, (float)height_);
+  CFX_FloatRect rect(
+      kLeftPosition, pdfium::strict_cast<float>(height_ - iTextHeight),
+      kLeftPosition + kWidth - 0.5, pdfium::strict_cast<float>(height_));
   matr.Concat(matrix);
   FX_RECT re = matr.TransformRect(rect).GetOuterRect();
   device->FillRect(re, kBackgroundColor);
   CFX_Matrix matr1(output_hscale_, 0.0, 0.0, 1.0, 0.0, 0.0);
-  CFX_FloatRect rect1(kLeftPosition + 40, (float)(height_ - iTextHeight),
-                      kLeftPosition + 40 + kWidth - 0.5, (float)height_);
+  CFX_FloatRect rect1(
+      kLeftPosition + 40, pdfium::strict_cast<float>(height_ - iTextHeight),
+      kLeftPosition + 40 + kWidth - 0.5, pdfium::strict_cast<float>(height_));
   matr1.Concat(matrix);
   re = matr1.TransformRect(rect1).GetOuterRect();
   device->FillRect(re, kBackgroundColor);
   static constexpr float kWidth1 = 7.0f;
   CFX_Matrix matr2(output_hscale_, 0.0, 0.0, 1.0, 0.0, 0.0);
-  CFX_FloatRect rect2(0.0, (float)(height_ - iTextHeight), kWidth1 - 1,
-                      (float)height_);
+  CFX_FloatRect rect2(0.0, pdfium::strict_cast<float>(height_ - iTextHeight),
+                      kWidth1 - 1, pdfium::strict_cast<float>(height_));
   matr2.Concat(matrix);
   re = matr2.TransformRect(rect2).GetOuterRect();
   device->FillRect(re, kBackgroundColor);
   CFX_Matrix matr3(output_hscale_, 0.0, 0.0, 1.0, 0.0, 0.0);
-  CFX_FloatRect rect3(kLeftPosition + 85, (float)(height_ - iTextHeight),
-                      kLeftPosition + 85 + kWidth1 - 0.5, (float)height_);
+  CFX_FloatRect rect3(
+      kLeftPosition + 85, pdfium::strict_cast<float>(height_ - iTextHeight),
+      kLeftPosition + 85 + kWidth1 - 0.5, pdfium::strict_cast<float>(height_));
   matr3.Concat(matrix);
   re = matr3.TransformRect(rect3).GetOuterRect();
   device->FillRect(re, kBackgroundColor);
@@ -140,25 +144,25 @@ bool CBC_OnedUPCAWriter::ShowChars(WideStringView contents,
   pdfium::span<TextCharPos> charpos_span = pdfium::span(charpos);
   CalcTextInfo(tempStr, charpos_span.subspan<1u>(), font_, strWidth, iFontSize);
   {
-    CFX_Matrix affine_matrix1(1.0, 0.0, 0.0, -1.0,
-                              kLeftPosition * output_hscale_,
-                              (float)(height_ - iTextHeight + iFontSize));
+    CFX_Matrix affine_matrix1(
+        1.0, 0.0, 0.0, -1.0, kLeftPosition * output_hscale_,
+        pdfium::strict_cast<float>(height_ - iTextHeight + iFontSize));
     affine_matrix1.Concat(matrix);
     device->DrawNormalText(charpos_span.subspan(1u, length), font_,
-                           static_cast<float>(iFontSize), affine_matrix1,
-                           font_color_, GetTextRenderOptions());
+                           pdfium::strict_cast<float>(iFontSize),
+                           affine_matrix1, font_color_, GetTextRenderOptions());
   }
   tempStr = str.Substr(6, 5);
   length = tempStr.GetLength();
   CalcTextInfo(tempStr, charpos_span.subspan<6u>(), font_, strWidth, iFontSize);
   {
-    CFX_Matrix affine_matrix1(1.0, 0.0, 0.0, -1.0,
-                              (kLeftPosition + 40) * output_hscale_,
-                              (float)(height_ - iTextHeight + iFontSize));
+    CFX_Matrix affine_matrix1(
+        1.0, 0.0, 0.0, -1.0, (kLeftPosition + 40) * output_hscale_,
+        pdfium::strict_cast<float>(height_ - iTextHeight + iFontSize));
     affine_matrix1.Concat(matrix);
     device->DrawNormalText(charpos_span.subspan(6u, length), font_,
-                           static_cast<float>(iFontSize), affine_matrix1,
-                           font_color_, GetTextRenderOptions());
+                           pdfium::strict_cast<float>(iFontSize),
+                           affine_matrix1, font_color_, GetTextRenderOptions());
   }
   tempStr = str.First(1);
   length = tempStr.GetLength();
@@ -166,25 +170,26 @@ bool CBC_OnedUPCAWriter::ShowChars(WideStringView contents,
 
   CalcTextInfo(tempStr, charpos, font_, strWidth, iFontSize);
   {
-    CFX_Matrix affine_matrix1(1.0, 0.0, 0.0, -1.0, 0,
-                              (float)(height_ - iTextHeight + iFontSize));
+    CFX_Matrix affine_matrix1(
+        1.0, 0.0, 0.0, -1.0, 0,
+        pdfium::strict_cast<float>(height_ - iTextHeight + iFontSize));
     affine_matrix1.Concat(matrix);
     device->DrawNormalText(charpos_span.first(length), font_,
-                           static_cast<float>(iFontSize), affine_matrix1,
-                           font_color_, GetTextRenderOptions());
+                           pdfium::strict_cast<float>(iFontSize),
+                           affine_matrix1, font_color_, GetTextRenderOptions());
   }
   tempStr = str.Substr(11, 1);
   length = tempStr.GetLength();
   CalcTextInfo(tempStr, charpos_span.subspan<11u>(), font_, strWidth,
                iFontSize);
   {
-    CFX_Matrix affine_matrix1(1.0, 0.0, 0.0, -1.0,
-                              (kLeftPosition + 85) * output_hscale_,
-                              (float)(height_ - iTextHeight + iFontSize));
+    CFX_Matrix affine_matrix1(
+        1.0, 0.0, 0.0, -1.0, (kLeftPosition + 85) * output_hscale_,
+        pdfium::strict_cast<float>(height_ - iTextHeight + iFontSize));
     affine_matrix1.Concat(matrix);
     device->DrawNormalText(charpos_span.subspan(11u, length), font_,
-                           static_cast<float>(iFontSize), affine_matrix1,
-                           font_color_, GetTextRenderOptions());
+                           pdfium::strict_cast<float>(iFontSize),
+                           affine_matrix1, font_color_, GetTextRenderOptions());
   }
   return true;
 }

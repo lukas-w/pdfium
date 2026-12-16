@@ -26,6 +26,7 @@
 
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "fxbarcode/common/BC_CommonByteMatrix.h"
 #include "fxbarcode/qrcode/BC_QRCoder.h"
 #include "fxbarcode/qrcode/BC_QRCoderErrorCorrectionLevel.h"
@@ -158,7 +159,7 @@ int32_t CBC_QRCoderMaskUtil::ApplyMaskPenaltyRule4(
     }
   }
   size_t numTotalCells = matrix->GetHeight() * matrix->GetWidth();
-  double darkRatio = static_cast<double>(numDarkCells) / numTotalCells;
+  double darkRatio = pdfium::strict_cast<double>(numDarkCells) / numTotalCells;
   return abs(static_cast<int32_t>(darkRatio * 100 - 50) / 5) * 5 * 10;
 }
 
