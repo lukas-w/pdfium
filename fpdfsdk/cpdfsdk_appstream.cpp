@@ -624,7 +624,7 @@ ByteString GetFontSetString(IPVT_FontMap* font_map,
   }
 
   fxcrt::ostringstream sRet;
-  sRet << "/" << sFontAlias << " " << fFontSize << " "
+  sRet << "/" << PDF_NameEncode(sFontAlias) << " " << fFontSize << " "
        << kSetTextFontAndSizeOperator << "\n";
   return ByteString(sRet);
 }
@@ -781,7 +781,7 @@ ByteString GenerateIconAppStream(CPDF_IconFit& fit,
     WriteMatrix(str, mt) << " " << kConcatMatrixOperator << "\n";
 
     str << "0 " << kSetGrayOperator << " 0 " << kSetGrayStrokedOperator << " 1 "
-        << kSetLineWidthOperator << " /" << sAlias << " "
+        << kSetLineWidthOperator << " /" << PDF_NameEncode(sAlias) << " "
         << kInvokeNamedXObjectOperator << "\n";
   }
   pWnd->Destroy();

@@ -98,7 +98,7 @@ ByteString StringFromFontNameAndSize(const ByteString& font_name,
                                      float font_size) {
   fxcrt::ostringstream font_stream;
   if (font_name.GetLength() > 0 && font_size > 0) {
-    font_stream << "/" << font_name << " ";
+    font_stream << "/" << PDF_NameEncode(font_name) << " ";
     WriteFloat(font_stream, font_size) << " Tf\n";
   }
   return ByteString(font_stream);
