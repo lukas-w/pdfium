@@ -18,6 +18,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/fx_ceil_div.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 namespace {
 
@@ -234,8 +235,8 @@ size_t GetFourByteCharSizeImpl(
   std::array<uint8_t, 4> codes = {{
       0x00,
       0x00,
-      static_cast<uint8_t>(charcode >> 8 & 0xFF),
-      static_cast<uint8_t>(charcode),
+      pdfium::truncated_cast<uint8_t>(charcode >> 8),
+      pdfium::truncated_cast<uint8_t>(charcode),
   }};
   for (size_t offset = 0; offset < 4; offset++) {
     size_t size = 4 - offset;
@@ -319,13 +320,13 @@ CPDF_CMap::~CPDF_CMap() = default;
 
 uint16_t CPDF_CMap::CIDFromCharCode(uint32_t charcode) const {
   if (coding_ == CIDCoding::kCID) {
-    return static_cast<uint16_t>(charcode);
+    return pdfium::truncated_cast<uint16_t>(charcode);
   }
   if (embed_map_) {
     return fxcmap::CIDFromCharCode(embed_map_, charcode);
   }
   if (direct_charcode_to_cidtable_.empty()) {
-    return static_cast<uint16_t>(charcode);
+    return pdfium::truncated_cast<uint16_t>(charcode);
   }
 
   auto table_span = direct_charcode_to_cidtable_.span();

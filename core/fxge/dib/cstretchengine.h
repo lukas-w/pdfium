@@ -18,6 +18,7 @@
 #include "core/fxcrt/fixed_size_data_vector.h"
 #include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/raw_span.h"
 #include "core/fxcrt/retain_ptr.h"
 #include "core/fxcrt/unowned_ptr.h"
@@ -74,7 +75,7 @@ class CStretchEngine {
   }
 
   static inline uint8_t PixelFromFixed(uint32_t fixed) {
-    return static_cast<uint8_t>(fixed >> kFixedPointBits);
+    return pdfium::truncated_cast<uint8_t>(fixed >> kFixedPointBits);
   }
 
   // Indicates whether to manually set interpolate bilinear option to true to

@@ -21,6 +21,7 @@
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_ceil_div.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/numerics/safe_math.h"
 #include "core/fxcrt/span_util.h"
 #include "core/fxcrt/stl_util.h"
@@ -452,12 +453,12 @@ ProgressiveDecoderContext::Status CFX_BmpDecompressor::DecodeRGB() {
         red_bits -= 8;
         for (uint32_t col = 0; col < width_; ++col) {
           buf.front() = fxcrt::FromLE16(buf.front());
-          out_row_buffer_[idx++] =
-              static_cast<uint8_t>((buf.front() & mask_blue_) << blue_bits);
-          out_row_buffer_[idx++] =
-              static_cast<uint8_t>((buf.front() & mask_green_) >> green_bits);
-          out_row_buffer_[idx++] =
-              static_cast<uint8_t>((buf.front() & mask_red_) >> red_bits);
+          out_row_buffer_[idx++] = pdfium::truncated_cast<uint8_t>(
+              (buf.front() & mask_blue_) << blue_bits);
+          out_row_buffer_[idx++] = pdfium::truncated_cast<uint8_t>(
+              (buf.front() & mask_green_) >> green_bits);
+          out_row_buffer_[idx++] = pdfium::truncated_cast<uint8_t>(
+              (buf.front() & mask_red_) >> red_bits);
           buf = buf.subspan<1u>();
         }
         break;

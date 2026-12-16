@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "core/fxcrt/check.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 
 namespace fxcmap {
@@ -53,18 +54,19 @@ const CMap* FindNextCMap(const CMap* cmap) {
 }
 
 uint16_t CIDFromCharCodeForDword(const CMap* cmap, uint32_t charcode) {
-  const uint16_t loword = static_cast<uint16_t>(charcode);
+  const uint16_t loword = pdfium::truncated_cast<uint16_t>(charcode);
   while (cmap) {
     if (cmap->dword_map_) {
       auto dword_span = GetDWordCIDMapCmapSpan(cmap);
       const auto* found = std::lower_bound(
           dword_span.begin(), dword_span.end(), charcode,
           [](const DWordCIDMap& element, uint32_t charcode) {
-            uint16_t hiword = static_cast<uint16_t>(charcode >> 16);
+            uint16_t hiword = pdfium::truncated_cast<uint16_t>(charcode >> 16);
             if (element.hi_word_ != hiword) {
               return element.hi_word_ < hiword;
             }
-            return element.lo_word_high_ < static_cast<uint16_t>(charcode);
+            return element.lo_word_high_ <
+                   pdfium::truncated_cast<uint16_t>(charcode);
           });
       if (found != dword_span.end() && loword >= found->lo_word_low_ &&
           loword <= found->lo_word_high_) {
@@ -84,7 +86,7 @@ uint16_t CIDFromCharCode(const CMap* cmap, uint32_t charcode) {
     return CIDFromCharCodeForDword(cmap, charcode);
   }
 
-  const uint16_t loword = static_cast<uint16_t>(charcode);
+  const uint16_t loword = pdfium::truncated_cast<uint16_t>(charcode);
   while (cmap) {
     CHECK(cmap->word_map_);
     switch (cmap->word_map_type_) {

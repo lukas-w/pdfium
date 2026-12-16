@@ -41,7 +41,7 @@ namespace {
 const uint32_t kMaxStreamSize = 20 * 1024 * 1024;
 
 uint8_t GetA85Result(uint32_t res, size_t i) {
-  return static_cast<uint8_t>(res >> (3 - i) * 8);
+  return pdfium::truncated_cast<uint8_t>(res >> (3 - i) * 8);
 }
 
 }  // namespace

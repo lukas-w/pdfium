@@ -26,6 +26,7 @@
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_random.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/span_util.h"
 #include "core/fxcrt/stl_util.h"
@@ -670,10 +671,10 @@ void CPDF_SecurityHandler::AES256_SetPassword(CPDF_Dictionary* pEncryptDict,
 
 void CPDF_SecurityHandler::AES256_SetPerms(CPDF_Dictionary* pEncryptDict) {
   uint8_t buf[16];
-  buf[0] = static_cast<uint8_t>(permissions_);
-  buf[1] = static_cast<uint8_t>(permissions_ >> 8);
-  buf[2] = static_cast<uint8_t>(permissions_ >> 16);
-  buf[3] = static_cast<uint8_t>(permissions_ >> 24);
+  buf[0] = pdfium::truncated_cast<uint8_t>(permissions_);
+  buf[1] = pdfium::truncated_cast<uint8_t>(permissions_ >> 8);
+  buf[2] = pdfium::truncated_cast<uint8_t>(permissions_ >> 16);
+  buf[3] = pdfium::truncated_cast<uint8_t>(permissions_ >> 24);
   buf[4] = 0xff;
   buf[5] = 0xff;
   buf[6] = 0xff;

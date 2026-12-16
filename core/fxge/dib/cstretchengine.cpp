@@ -631,13 +631,18 @@ bool CStretchEngine::ContinueStretchHorz(PauseIndicatorIface* pPause) {
                fxcrt::Zip(weights, src_window)) {
             FX_ARGB argb = src_palette_[src_byte];
             if (dest_format_ == FXDIB_Format::kBgr) {
-              dest_r += pixel_weight * static_cast<uint8_t>(argb >> 16);
-              dest_g += pixel_weight * static_cast<uint8_t>(argb >> 8);
-              dest_b += pixel_weight * static_cast<uint8_t>(argb);
+              dest_r +=
+                  pixel_weight * pdfium::truncated_cast<uint8_t>(argb >> 16);
+              dest_g +=
+                  pixel_weight * pdfium::truncated_cast<uint8_t>(argb >> 8);
+              dest_b += pixel_weight * pdfium::truncated_cast<uint8_t>(argb);
             } else {
-              dest_b += pixel_weight * static_cast<uint8_t>(argb >> 24);
-              dest_g += pixel_weight * static_cast<uint8_t>(argb >> 16);
-              dest_r += pixel_weight * static_cast<uint8_t>(argb >> 8);
+              dest_b +=
+                  pixel_weight * pdfium::truncated_cast<uint8_t>(argb >> 24);
+              dest_g +=
+                  pixel_weight * pdfium::truncated_cast<uint8_t>(argb >> 16);
+              dest_r +=
+                  pixel_weight * pdfium::truncated_cast<uint8_t>(argb >> 8);
             }
           }
           FX_BGR_STRUCT<uint8_t>& dest = dest_pixels[dest_index++];

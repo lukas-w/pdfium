@@ -13,6 +13,7 @@
 #include "build/build_config.h"
 #include "core/fxcrt/fx_string.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 #if BUILDFLAG(IS_WIN)
 #include <wincrypt.h>
@@ -42,7 +43,7 @@ bool GenerateSeedFromCryptoRandom(uint32_t* seed) {
 uint32_t GenerateSeedFromEnvironment() {
   char stack_marker;
   uintptr_t stack_address = reinterpret_cast<uintptr_t>(&stack_marker);
-  uint32_t seed = ~static_cast<uint32_t>(stack_address >> 3);
+  uint32_t seed = ~pdfium::truncated_cast<uint32_t>(stack_address >> 3);
 #if BUILDFLAG(IS_WIN)
   SYSTEMTIME system_time;
   GetSystemTime(&system_time);
