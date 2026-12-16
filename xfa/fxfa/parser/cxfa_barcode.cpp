@@ -6,6 +6,7 @@
 
 #include "xfa/fxfa/parser/cxfa_barcode.h"
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "fxjs/xfa/cjx_node.h"
 #include "xfa/fxfa/parser/cxfa_document.h"
 #include "xfa/fxfa/parser/cxfa_measurement.h"
@@ -181,6 +182,7 @@ std::optional<int8_t> CXFA_Barcode::GetWideNarrowRatio() {
   }
 
   int32_t fA = FXSYS_wtoi(wsWideNarrowRatio->First(ptPos.value()).c_str());
-  float result = static_cast<float>(fA) / static_cast<float>(fB);
+  float result =
+      pdfium::strict_cast<float>(fA) / pdfium::strict_cast<float>(fB);
   return static_cast<int8_t>(result);
 }

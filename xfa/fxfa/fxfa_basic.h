@@ -9,6 +9,8 @@
 
 #include <stdint.h>
 
+#include "core/fxcrt/numerics/safe_conversions.h"
+
 enum XFA_HashCode : uint32_t {
   XFA_HASHCODE_None = 0,
 
@@ -52,8 +54,8 @@ enum class XFA_XDPPACKET {
   kUNKNOWN = 0,
 #undef PCKT____
 #define PCKT____(a, b, c, d, e, f) \
-  k##c = 1 << static_cast<uint8_t>(XFA_PacketType::c),
-#include "xfa/fxfa/parser/packets.inc"
+  k##c = 1 << pdfium::strict_cast<uint8_t>(XFA_PacketType::c),
+#include "xfa/fxfa/parser/packets.inc"  // NOLINT(build/include)
 #undef PCKT____
 };
 

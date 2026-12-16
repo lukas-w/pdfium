@@ -14,6 +14,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_unicode.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 namespace pdfium {
 
@@ -187,8 +188,8 @@ constexpr std::array<const LineBreakPairRow, 38> kLineBreakPairTable = {{
 
 LineBreakType GetLineBreakTypeFromPair(BreakProperty curr_char,
                                        BreakProperty next_char) {
-  const size_t row = static_cast<size_t>(curr_char);
-  const size_t col = static_cast<size_t>(next_char);
+  const size_t row = pdfium::strict_cast<size_t>(curr_char);
+  const size_t col = pdfium::strict_cast<size_t>(next_char);
   return kLineBreakPairTable[row][col];
 }
 

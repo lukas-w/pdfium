@@ -6,6 +6,7 @@
 
 #include "xfa/fwl/theme/cfwl_scrollbartp.h"
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "xfa/fgas/graphics/cfgas_gecolor.h"
 #include "xfa/fgas/graphics/cfgas_gegraphics.h"
 #include "xfa/fgas/graphics/cfgas_gepath.h"
@@ -82,14 +83,14 @@ void CFWL_ScrollBarTP::DrawThumbBtn(CFGAS_GEGraphics* pGraphics,
   }
 
   FillSolidRect(pGraphics,
-                theme_data_->clrBtnBK[static_cast<size_t>(eState) - 1], rect,
-                matrix);
+                theme_data_->clrBtnBK[pdfium::strict_cast<size_t>(eState) - 1],
+                rect, matrix);
 
   CFGAS_GEGraphics::StateRestorer restorer(pGraphics);
   CFGAS_GEPath path;
   path.AddRectangle(rect.left, rect.top, rect.width, rect.height);
   pGraphics->SetStrokeColor(CFGAS_GEColor(
-      theme_data_->clrBtnBorder[static_cast<size_t>(eState) - 1]));
+      theme_data_->clrBtnBorder[pdfium::strict_cast<size_t>(eState) - 1]));
   pGraphics->StrokePath(path, matrix);
 }
 

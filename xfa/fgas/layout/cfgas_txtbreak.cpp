@@ -950,7 +950,7 @@ std::vector<CFX_RectF> CFGAS_TxtBreak::GetCharRects(const Run& run) const {
       iCharSize = pWidths.front();
       pWidths = pWidths.subspan<1u>();
     }
-    float fCharSize = static_cast<float>(iCharSize) / kConversionFactor;
+    float fCharSize = pdfium::strict_cast<float>(iCharSize) / kConversionFactor;
     bool bRet = (!bSingleLine && IsCtrlCode(wch));
     if (!(wch == L'\v' || wch == L'\f' ||
           wch == pdfium::unicode::kLineSeparator ||

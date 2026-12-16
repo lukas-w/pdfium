@@ -11,6 +11,7 @@
 
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 
 namespace pdfium {
@@ -18,22 +19,29 @@ namespace pdfium {
 namespace {
 
 enum WordBreakMask : uint16_t {
-  kWordBreakMaskNone = 1 << static_cast<int>(WordBreakProperty::kNone),
-  kWordBreakMaskCR = 1 << static_cast<int>(WordBreakProperty::kCR),
-  kWordBreakMaskLF = 1 << static_cast<int>(WordBreakProperty::kLF),
-  kWordBreakMaskNewLine = 1 << static_cast<int>(WordBreakProperty::kNewLine),
-  kWordBreakMaskExtend = 1 << static_cast<int>(WordBreakProperty::kExtend),
-  kWordBreakMaskFormat = 1 << static_cast<int>(WordBreakProperty::kFormat),
-  kWordBreakMaskKataKana = 1 << static_cast<int>(WordBreakProperty::kKataKana),
-  kWordBreakMaskALetter = 1 << static_cast<int>(WordBreakProperty::kALetter),
-  kWordBreakMaskMidLetter = 1
-                            << static_cast<int>(WordBreakProperty::kMidLetter),
-  kWordBreakMaskMidNum = 1 << static_cast<int>(WordBreakProperty::kMidNum),
-  kWordBreakMaskMidNumLet = 1
-                            << static_cast<int>(WordBreakProperty::kMidNumLet),
-  kWordBreakMaskNumeric = 1 << static_cast<int>(WordBreakProperty::kNumeric),
+  kWordBreakMaskNone = 1 << pdfium::strict_cast<int>(WordBreakProperty::kNone),
+  kWordBreakMaskCR = 1 << pdfium::strict_cast<int>(WordBreakProperty::kCR),
+  kWordBreakMaskLF = 1 << pdfium::strict_cast<int>(WordBreakProperty::kLF),
+  kWordBreakMaskNewLine =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kNewLine),
+  kWordBreakMaskExtend =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kExtend),
+  kWordBreakMaskFormat =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kFormat),
+  kWordBreakMaskKataKana =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kKataKana),
+  kWordBreakMaskALetter =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kALetter),
+  kWordBreakMaskMidLetter =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kMidLetter),
+  kWordBreakMaskMidNum =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kMidNum),
+  kWordBreakMaskMidNumLet =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kMidNumLet),
+  kWordBreakMaskNumeric =
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kNumeric),
   kWordBreakMaskExtendNumLet =
-      1 << static_cast<int>(WordBreakProperty::kExtendNumLet),
+      1 << pdfium::strict_cast<int>(WordBreakProperty::kExtendNumLet),
 };
 
 constexpr uint16_t kWordBreakTableData[] = {
@@ -2826,9 +2834,9 @@ const std::array<uint8_t, 32768> kCodePointProperties = {{
 
 bool FX_CheckStateChangeForWordBreak(WordBreakProperty from,
                                      WordBreakProperty to) {
-  DCHECK_LT(static_cast<int>(from), 13);
-  return !!(kWordBreakTable[static_cast<int>(from)] &
-            static_cast<uint16_t>(1 << static_cast<int>(to)));
+  DCHECK_LT(pdfium::strict_cast<int>(from), 13);
+  return !!(kWordBreakTable[pdfium::strict_cast<int>(from)] &
+            static_cast<uint16_t>(1 << pdfium::strict_cast<int>(to)));
 }
 
 WordBreakProperty FX_GetWordBreakProperty(wchar_t wcCodePoint) {

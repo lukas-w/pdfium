@@ -10,6 +10,7 @@
 #include <iterator>
 #include <utility>
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "fxjs/xfa/cjx_boolean.h"
 #include "fxjs/xfa/cjx_container.h"
@@ -81,7 +82,7 @@ constexpr pdfium::span<const ElementRecord> kElementRecordSpan{kElementRecords};
 constexpr const char* kElementNames[] = {
 #undef ELEM____
 #define ELEM____(a, b, c, d) b,
-#include "xfa/fxfa/parser/elements.inc"
+#include "xfa/fxfa/parser/elements.inc"  // NOLINT(build/include)
 #undef ELEM____
 };
 
@@ -111,7 +112,7 @@ constexpr pdfium::span<const AttributeRecord> kAttributeRecordSpan{
 constexpr const char* kAttributeNames[] = {
 #undef ATTR____
 #define ATTR____(a, b, c, d) b,
-#include "xfa/fxfa/parser/attributes.inc"
+#include "xfa/fxfa/parser/attributes.inc"  // NOLINT(build/include)
 #undef ATTR____
 };
 
@@ -138,7 +139,7 @@ constexpr AttributeValueRecord kAttributeValueRecords[] = {
 constexpr const char* kAttributeValueNames[] = {
 #undef VALUE____
 #define VALUE____(a, b, c) b,
-#include "xfa/fxfa/parser/attribute_values.inc"
+#include "xfa/fxfa/parser/attribute_values.inc"  // NOLINT(build/include)
 #undef VALUE____
 };
 
@@ -166,7 +167,7 @@ constexpr ElementAttributeRecord kElementAttributeRecords[] = {
 constexpr XFA_ATTRIBUTE_CALLBACK kElementAttributeCallbacks[] = {
 #undef ELEM_ATTR____
 #define ELEM_ATTR____(a, b, c) c##_static,
-#include "xfa/fxfa/parser/element_attributes.inc"
+#include "xfa/fxfa/parser/element_attributes.inc"  // NOLINT(build/include)
 #undef ELEM_ATTR____
 };
 
@@ -180,7 +181,7 @@ static_assert(std::size(kElementAttributeRecords) ==
 }  // namespace
 
 XFA_PACKETINFO XFA_GetPacketByIndex(XFA_PacketType ePacket) {
-  return kPacketSpan[static_cast<uint8_t>(ePacket)].info;
+  return kPacketSpan[pdfium::strict_cast<uint8_t>(ePacket)].info;
 }
 
 std::optional<XFA_PACKETINFO> XFA_GetPacketByName(WideStringView wsName) {
@@ -232,7 +233,7 @@ std::optional<XFA_ATTRIBUTEINFO> XFA_GetAttributeByName(WideStringView name) {
 }
 
 ByteStringView XFA_AttributeValueToName(XFA_AttributeValue item) {
-  return kAttributeValueNameSpan[static_cast<int32_t>(item)];
+  return kAttributeValueNameSpan[pdfium::strict_cast<int32_t>(item)];
 }
 
 std::optional<XFA_AttributeValue> XFA_GetAttributeValueByName(

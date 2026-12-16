@@ -16,6 +16,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/css/cfx_csscomputedstyle.h"
 #include "core/fxcrt/css/cfx_cssstyleselector.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 #include "core/fxcrt/xml/cfx_xmlelement.h"
 #include "core/fxcrt/xml/cfx_xmlnode.h"
@@ -1125,7 +1126,7 @@ void CXFA_TextLayout::AppendTextLine(CFGAS_Char::BreakType dwStatus,
       pTP->rtPiece.left = pPiece->GetStartPos() / 20000.0f;
       pTP->rtPiece.width = pPiece->GetWidth() / 20000.0f;
       pTP->rtPiece.height =
-          static_cast<float>(pPiece->GetFontSize()) * fVerScale / 20.0f;
+          pdfium::strict_cast<float>(pPiece->GetFontSize()) * fVerScale / 20.0f;
       float fBaseLineTemp =
           text_parser_->GetBaseline(text_provider_, pStyle.Get());
       pTP->rtPiece.top = fBaseLineTemp;
@@ -1165,8 +1166,8 @@ void CXFA_TextLayout::AppendTextLine(CFGAS_Char::BreakType dwStatus,
           text_provider_, pStyle.Get(), lines_ == 0, fVerScale);
       if (fBaseLine > 0) {
         float fLineHeightTmp =
-            fBaseLine +
-            static_cast<float>(pPiece->GetFontSize()) * fVerScale / 20.0f;
+            fBaseLine + pdfium::strict_cast<float>(pPiece->GetFontSize()) *
+                            fVerScale / 20.0f;
         if (fLineHeight < fLineHeightTmp) {
           fLineHeight = fLineHeightTmp;
         }

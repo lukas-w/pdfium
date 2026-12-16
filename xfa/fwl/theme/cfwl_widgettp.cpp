@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "xfa/fde/cfde_textout.h"
 #include "xfa/fgas/font/cfgas_gefont.h"
 #include "xfa/fgas/graphics/cfgas_gecolor.h"
@@ -191,13 +192,14 @@ void CFWL_WidgetTP::DrawBtn(CFGAS_GEGraphics* pGraphics,
                             FWLTHEME_STATE eState,
                             const CFX_Matrix& matrix) {
   InitializeArrowColorData();
-  FillSolidRect(pGraphics, color_data_->clrEnd[static_cast<size_t>(eState) - 1],
+  FillSolidRect(pGraphics,
+                color_data_->clrEnd[pdfium::strict_cast<size_t>(eState) - 1],
                 rect, matrix);
 
   CFGAS_GEPath path;
   path.AddRectangle(rect.left, rect.top, rect.width, rect.height);
-  pGraphics->SetStrokeColor(
-      CFGAS_GEColor(color_data_->clrBorder[static_cast<size_t>(eState) - 1]));
+  pGraphics->SetStrokeColor(CFGAS_GEColor(
+      color_data_->clrBorder[pdfium::strict_cast<size_t>(eState) - 1]));
   pGraphics->StrokePath(path, matrix);
 }
 
@@ -209,7 +211,8 @@ void CFWL_WidgetTP::DrawArrowBtn(CFGAS_GEGraphics* pGraphics,
   DrawBtn(pGraphics, rect, eState, matrix);
   InitializeArrowColorData();
   DrawArrow(pGraphics, rect, eDict,
-            color_data_->clrSign[static_cast<size_t>(eState) - 1], matrix);
+            color_data_->clrSign[pdfium::strict_cast<size_t>(eState) - 1],
+            matrix);
 }
 
 }  // namespace pdfium

@@ -11,6 +11,7 @@
 
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/containers/contains.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 #include "fxjs/gc/container_trace.h"
 #include "fxjs/xfa/cjx_object.h"
@@ -36,11 +37,15 @@ CFX_Matrix GetPageMatrix(const CFX_RectF& docPageRect,
 
   CFX_Matrix m;
   if (rotation == 0 || rotation == 2) {
-    m.a *= (float)devicePageRect.Width() / docPageRect.width;
-    m.d *= (float)devicePageRect.Height() / docPageRect.height;
+    m.a *=
+        pdfium::strict_cast<float>(devicePageRect.Width()) / docPageRect.width;
+    m.d *= pdfium::strict_cast<float>(devicePageRect.Height()) /
+           docPageRect.height;
   } else {
-    m.a *= (float)devicePageRect.Height() / docPageRect.width;
-    m.d *= (float)devicePageRect.Width() / docPageRect.height;
+    m.a *=
+        pdfium::strict_cast<float>(devicePageRect.Height()) / docPageRect.width;
+    m.d *=
+        pdfium::strict_cast<float>(devicePageRect.Width()) / docPageRect.height;
   }
   m.Rotate(rotation * 1.57079632675f);
   switch (rotation) {

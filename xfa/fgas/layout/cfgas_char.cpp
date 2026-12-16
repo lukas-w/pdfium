@@ -13,6 +13,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/fx_extension.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 
 namespace {
@@ -248,25 +249,25 @@ BidiClass GetResolvedNeutrals(int32_t iAction) {
 }
 
 FX_BIDIWEAKSTATE GetWeakState(FX_BIDIWEAKSTATE eState, BidiClass eClass) {
-  return kWeakStateTable[static_cast<size_t>(eState)]
-                        [static_cast<size_t>(eClass)];
+  return kWeakStateTable[pdfium::strict_cast<size_t>(eState)]
+                        [pdfium::strict_cast<size_t>(eClass)];
 }
 
 FX_BIDIWEAKACTION GetWeakAction(FX_BIDIWEAKSTATE eState, BidiClass eClass) {
-  return kWeakActionTable[static_cast<size_t>(eState)]
-                         [static_cast<size_t>(eClass)];
+  return kWeakActionTable[pdfium::strict_cast<size_t>(eState)]
+                         [pdfium::strict_cast<size_t>(eClass)];
 }
 
 FX_BIDINEUTRALSTATE GetNeutralState(FX_BIDINEUTRALSTATE eState,
                                     BidiClass eClass) {
-  return kNeutralStateTable[static_cast<size_t>(eState)]
-                           [static_cast<size_t>(eClass)];
+  return kNeutralStateTable[pdfium::strict_cast<size_t>(eState)]
+                           [pdfium::strict_cast<size_t>(eClass)];
 }
 
 FX_BIDINEUTRALACTION GetNeutralAction(FX_BIDINEUTRALSTATE eState,
                                       BidiClass eClass) {
-  return kNeutralActionTable[static_cast<size_t>(eState)]
-                            [static_cast<size_t>(eClass)];
+  return kNeutralActionTable[pdfium::strict_cast<size_t>(eState)]
+                            [pdfium::strict_cast<size_t>(eClass)];
 }
 
 void ReverseString(std::vector<CFGAS_Char>* chars,
@@ -314,7 +315,7 @@ void Classify(std::vector<CFGAS_Char>* chars, size_t iCount) {
 void ClassifyWithTransform(std::vector<CFGAS_Char>* chars, size_t iCount) {
   for (size_t i = 0; i < iCount; ++i) {
     CFGAS_Char& cur = (*chars)[i];
-    cur.bidi_class_ = kNTypes[static_cast<size_t>(
+    cur.bidi_class_ = kNTypes[pdfium::strict_cast<size_t>(
         pdfium::unicode::GetBidiClass(cur.char_code()))];
   }
 }
@@ -463,8 +464,9 @@ void ResolveImplicit(std::vector<CFGAS_Char>* chars, size_t iCount) {
         eCls >= BidiClass::kAL) {
       continue;
     }
-    (*chars)[i].bidi_level_ += kAddLevelTable[FX_IsOdd((*chars)[i].bidi_level_)]
-                                             [static_cast<size_t>(eCls) - 1];
+    (*chars)[i].bidi_level_ +=
+        kAddLevelTable[FX_IsOdd((*chars)[i].bidi_level_)]
+                      [pdfium::strict_cast<size_t>(eCls) - 1];
   }
 }
 

@@ -6,6 +6,7 @@
 
 #include "xfa/fxfa/parser/cxfa_font.h"
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "fxjs/xfa/cjx_node.h"
 #include "xfa/fxfa/parser/cxfa_document.h"
 #include "xfa/fxfa/parser/cxfa_fill.h"
@@ -75,13 +76,13 @@ float CXFA_Font::GetBaselineShift() const {
 float CXFA_Font::GetHorizontalScale() {
   WideString wsValue = JSObject()->GetCData(XFA_Attribute::FontHorizontalScale);
   int32_t iScale = FXSYS_wtoi(wsValue.c_str());
-  return iScale > 0 ? (float)iScale : 100.0f;
+  return iScale > 0 ? pdfium::strict_cast<float>(iScale) : 100.0f;
 }
 
 float CXFA_Font::GetVerticalScale() {
   WideString wsValue = JSObject()->GetCData(XFA_Attribute::FontVerticalScale);
   int32_t iScale = FXSYS_wtoi(wsValue.c_str());
-  return iScale > 0 ? (float)iScale : 100.0f;
+  return iScale > 0 ? pdfium::strict_cast<float>(iScale) : 100.0f;
 }
 
 float CXFA_Font::GetLetterSpacing() {

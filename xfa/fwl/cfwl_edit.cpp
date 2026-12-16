@@ -392,8 +392,8 @@ void CFWL_Edit::RenderText(CFX_RenderDevice* pRenderDev,
   if (rtDocClip.IsEmpty()) {
     rtDocClip.left = 0;
     rtDocClip.top = 0;
-    rtDocClip.width = static_cast<float>(pRenderDev->GetWidth());
-    rtDocClip.height = static_cast<float>(pRenderDev->GetHeight());
+    rtDocClip.width = pdfium::strict_cast<float>(pRenderDev->GetWidth());
+    rtDocClip.height = pdfium::strict_cast<float>(pRenderDev->GetHeight());
   }
   rtDocClip = mt.GetInverse().TransformRect(rtDocClip);
 

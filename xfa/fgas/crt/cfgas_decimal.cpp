@@ -15,6 +15,7 @@
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_extension.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 namespace {
 
@@ -116,7 +117,7 @@ inline void decimal_helper_raw_mul(uint64_t a[],
 
     for (int i = 0; i < al; i++) {
       for (int j = 0; j < bl; j++) {
-        uint64_t m = static_cast<uint64_t>(a[i]) * b[j];
+        uint64_t m = a[i] * b[j];
         c[i + j] += static_cast<uint32_t>(m);
         c[i + j + 1] += Rshift32Bit(m);
       }
@@ -163,10 +164,9 @@ inline void decimal_helper_shrinkintorange(uint64_t a[],
 CFGAS_Decimal::CFGAS_Decimal() = default;
 
 CFGAS_Decimal::CFGAS_Decimal(uint64_t val)
-    : mid_(static_cast<uint32_t>(Rshift32Bit(val))),
-      lo_(static_cast<uint32_t>(val)) {}
+    : mid_(Rshift32Bit(val)), lo_(static_cast<uint32_t>(val)) {}
 
-CFGAS_Decimal::CFGAS_Decimal(uint32_t val) : lo_(static_cast<uint32_t>(val)) {}
+CFGAS_Decimal::CFGAS_Decimal(uint32_t val) : lo_(val) {}
 
 CFGAS_Decimal::CFGAS_Decimal(uint32_t lo,
                              uint32_t mid,
@@ -240,8 +240,8 @@ CFGAS_Decimal::CFGAS_Decimal(WideStringView str) {
     if (!FXSYS_IsDecimalDigit(static_cast<wchar_t>(str.Front()))) {
       break;
     }
-    hi_ = hi_ * 0xA + Rshift32Bit(static_cast<uint64_t>(mid_) * 0xA);
-    mid_ = mid_ * 0xA + Rshift32Bit(static_cast<uint64_t>(lo_) * 0xA);
+    hi_ = hi_ * 0xA + Rshift32Bit(pdfium::strict_cast<uint64_t>(mid_) * 0xA);
+    mid_ = mid_ * 0xA + Rshift32Bit(pdfium::strict_cast<uint64_t>(lo_) * 0xA);
     lo_ = lo_ * 0xA + (str.Front() - '0');
     if (pointmet) {
       scale++;
@@ -286,9 +286,10 @@ float CFGAS_Decimal::ToFloat() const {
 }
 
 double CFGAS_Decimal::ToDouble() const {
-  constexpr double kPow32 = static_cast<double>(uint64_t{1} << 32);
-  double base = static_cast<double>(hi_) * kPow32 * kPow32 +
-                static_cast<double>(mid_) * kPow32 + static_cast<double>(lo_);
+  constexpr double kPow32 = pdfium::strict_cast<double>(uint64_t{1} << 32);
+  double base = pdfium::strict_cast<double>(hi_) * kPow32 * kPow32 +
+                pdfium::strict_cast<double>(mid_) * kPow32 +
+                pdfium::strict_cast<double>(lo_);
   return (neg_ ? -1 : 1) * base * pow(10.0, -u_scale_);
 }
 

@@ -255,9 +255,10 @@ bool CFDE_TextOut::RetrieveLineWidth(CFGAS_Char::BreakType dwBreakStatus,
   float fLineWidth = 0.0f;
   for (int32_t i = 0; i < txt_break_->CountBreakPieces(); i++) {
     const CFGAS_BreakPiece* pPiece = txt_break_->GetBreakPieceUnstable(i);
-    fLineWidth += static_cast<float>(pPiece->GetWidth()) / 20000.0f;
-    *pStartPos = std::min(*pStartPos,
-                          static_cast<float>(pPiece->GetStartPos()) / 20000.0f);
+    fLineWidth += pdfium::strict_cast<float>(pPiece->GetWidth()) / 20000.0f;
+    *pStartPos =
+        std::min(*pStartPos,
+                 pdfium::strict_cast<float>(pPiece->GetStartPos()) / 20000.0f);
   }
   txt_break_->ClearBreakPieces();
 
@@ -414,7 +415,8 @@ bool CFDE_TextOut::RetrievePieces(CFGAS_Char::BreakType dwBreakStatus,
       piece.char_count = j - chars_to_skip;
       piece.char_styles = pPiece->GetCharStyles();
       piece.bounds = CFX_RectF(
-          rect.left + static_cast<float>(pPiece->GetStartPos()) / 20000.0f,
+          rect.left +
+              pdfium::strict_cast<float>(pPiece->GetStartPos()) / 20000.0f,
           line_pos_, iWidth / 20000.0f, fLineStep);
 
       if (FX_IsOdd(pPiece->GetBidiLevel())) {

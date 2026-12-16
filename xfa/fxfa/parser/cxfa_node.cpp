@@ -27,6 +27,7 @@
 #include "core/fxcrt/fx_codepage.h"
 #include "core/fxcrt/fx_extension.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/stl_util.h"
 #include "core/fxcrt/xml/cfx_xmldocument.h"
@@ -423,21 +424,23 @@ DataVector<uint8_t> XFA_Base64Decode(const ByteString& bsStr) {
         break;
       }
       if (buffer[i + 2] == '=') {
-        dwLimb = ((uint32_t)kInvBase64[buffer[i]] << 6) |
-                 ((uint32_t)kInvBase64[buffer[i + 1]]);
+        dwLimb = (pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i]]) << 6) |
+                 pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i + 1]]);
         result.push_back((uint8_t)(dwLimb >> 4) & 0xFF);
       } else {
-        dwLimb = ((uint32_t)kInvBase64[buffer[i]] << 12) |
-                 ((uint32_t)kInvBase64[buffer[i + 1]] << 6) |
-                 ((uint32_t)kInvBase64[buffer[i + 2]]);
+        dwLimb =
+            (pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i]]) << 12) |
+            (pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i + 1]]) << 6) |
+            pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i + 2]]);
         result.push_back((uint8_t)(dwLimb >> 10) & 0xFF);
         result.push_back((uint8_t)(dwLimb >> 2) & 0xFF);
       }
     } else {
-      dwLimb = ((uint32_t)kInvBase64[buffer[i]] << 18) |
-               ((uint32_t)kInvBase64[buffer[i + 1]] << 12) |
-               ((uint32_t)kInvBase64[buffer[i + 2]] << 6) |
-               ((uint32_t)kInvBase64[buffer[i + 3]]);
+      dwLimb =
+          (pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i]]) << 18) |
+          (pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i + 1]]) << 12) |
+          (pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i + 2]]) << 6) |
+          pdfium::strict_cast<uint32_t>(kInvBase64[buffer[i + 3]]);
       result.push_back((uint8_t)(dwLimb >> 16) & 0xff);
       result.push_back((uint8_t)(dwLimb >> 8) & 0xff);
       result.push_back((uint8_t)(dwLimb) & 0xff);
@@ -1156,7 +1159,7 @@ CXFA_Node* CXFA_Node::GetContainerParent() const {
 }
 
 bool CXFA_Node::IsValidInPacket(XFA_PacketType packet) const {
-  uint32_t bitflag = 1 << static_cast<uint8_t>(packet);
+  uint32_t bitflag = 1 << pdfium::strict_cast<uint8_t>(packet);
   return !!(valid_packets_ & static_cast<XFA_XDPPACKET>(bitflag));
 }
 
@@ -4334,7 +4337,7 @@ void CXFA_Node::SetCheckState(XFA_CheckState eCheckState) {
     WideString wsContent;
     while (pText) {
       i++;
-      if (i == static_cast<int32_t>(eCheckState)) {
+      if (i == pdfium::strict_cast<int32_t>(eCheckState)) {
         wsContent = pText->JSObject()->GetContent(false);
         break;
       }
