@@ -16,6 +16,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/fx_string.h"
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 CPDF_Object::~CPDF_Object() = default;
 
@@ -30,8 +31,8 @@ uint64_t CPDF_Object::KeyForCache() const {
     return (uint64_t{1} << 63) | reinterpret_cast<uint64_t>(this);
   }
 
-  return (static_cast<uint64_t>(obj_num_) << 32) |
-         static_cast<uint64_t>(gen_num_);
+  return (pdfium::strict_cast<uint64_t>(obj_num_) << 32) |
+         pdfium::strict_cast<uint64_t>(gen_num_);
 }
 
 RetainPtr<CPDF_Object> CPDF_Object::GetMutableDirect() {

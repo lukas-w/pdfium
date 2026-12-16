@@ -30,6 +30,7 @@
 #include "core/fxcrt/fx_safe_types.h"
 #include "core/fxcrt/fx_system.h"
 #include "core/fxcrt/numerics/clamped_math.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/span_util.h"
 #include "core/fxcrt/stl_util.h"
@@ -155,7 +156,7 @@ void DrawAxialShading(const RetainPtr<CFX_DIBitmap>& pBitmap,
     auto dest_buf = pBitmap->GetWritableScanlineAs<uint32_t>(row).first(
         static_cast<size_t>(width));
     const CFX_PointF pos =
-        matrix.Transform(CFX_PointF(0.0f, static_cast<float>(row)));
+        matrix.Transform(CFX_PointF(0.0f, pdfium::strict_cast<float>(row)));
     const float num_0 =
         ((pos.x - start_x) * x_span) + ((pos.y - start_y) * y_span);
     const float scale_0 = num_0 / axis_len_square;
@@ -231,9 +232,9 @@ void DrawRadialShading(const RetainPtr<CFX_DIBitmap>& pBitmap,
         static_cast<size_t>(width));
     size_t column_counter = 0;
     for (auto& pix : dest_buf) {
-      const float column = static_cast<float>(column_counter++);
+      const float column = pdfium::strict_cast<float>(column_counter++);
       const CFX_PointF pos =
-          matrix.Transform(CFX_PointF(column, static_cast<float>(row)));
+          matrix.Transform(CFX_PointF(column, pdfium::strict_cast<float>(row)));
       float pos_dx = pos.x - start_x;
       float pos_dy = pos.y - start_y;
       float b = -2 * (pos_dx * dx + pos_dy * dy + start_r * dr);
@@ -316,8 +317,8 @@ void DrawFuncShading(const RetainPtr<CFX_DIBitmap>& pBitmap,
   for (int row = 0; row < height; ++row) {
     auto dib_buf = pBitmap->GetWritableScanlineAs<uint32_t>(row);
     for (int column = 0; column < width; column++) {
-      CFX_PointF pos = matrix.Transform(
-          CFX_PointF(static_cast<float>(column), static_cast<float>(row)));
+      CFX_PointF pos = matrix.Transform(CFX_PointF(
+          pdfium::strict_cast<float>(column), pdfium::strict_cast<float>(row)));
       if (pos.x < xmin || pos.x > xmax || pos.y < ymin || pos.y > ymax) {
         continue;
       }
@@ -950,8 +951,10 @@ void DrawCoonPatchMeshes(
 
     CFX_FloatRect bbox = CFX_FloatRect::GetBBox(
         pdfium::span(coords).first(static_cast<size_t>(point_count)));
-    if (bbox.right <= 0 || bbox.left >= (float)pBitmap->GetWidth() ||
-        bbox.top <= 0 || bbox.bottom >= (float)pBitmap->GetHeight()) {
+    if (bbox.right <= 0 ||
+        bbox.left >= pdfium::strict_cast<float>(pBitmap->GetWidth()) ||
+        bbox.top <= 0 ||
+        bbox.bottom >= pdfium::strict_cast<float>(pBitmap->GetHeight())) {
       continue;
     }
 

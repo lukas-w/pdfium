@@ -22,6 +22,7 @@
 #include "core/fpdfapi/render/cpdf_type3cache.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fixed_size_data_vector.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 #if BUILDFLAG(IS_WIN)
 #include "core/fxge/win32/cfx_psfonttracker.h"
@@ -114,7 +115,7 @@ RetainPtr<CPDF_TransferFunc> CPDF_DocRenderData::CreateTransferFunc(
       samples_r.span(), samples_g.span(), samples_b.span()};
   if (pArray) {
     for (size_t v = 0; v < CPDF_TransferFunc::kChannelSampleSize; ++v) {
-      float input = static_cast<float>(v) / 255.0f;
+      float input = pdfium::strict_cast<float>(v) / 255.0f;
       for (int i = 0; i < 3; ++i) {
         if (pFuncs[i]->OutputCount() > kMaxOutputs) {
           samples[i][v] = v;
@@ -130,7 +131,7 @@ RetainPtr<CPDF_TransferFunc> CPDF_DocRenderData::CreateTransferFunc(
     }
   } else {
     for (size_t v = 0; v < CPDF_TransferFunc::kChannelSampleSize; ++v) {
-      float input = static_cast<float>(v) / 255.0f;
+      float input = pdfium::strict_cast<float>(v) / 255.0f;
       if (pFuncs[0]->OutputCount() <= kMaxOutputs) {
         pFuncs[0]->Call(pdfium::span_from_ref(input), output);
       }

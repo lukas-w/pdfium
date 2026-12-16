@@ -17,6 +17,7 @@
 #include "core/fxcrt/cfx_bitstream.h"
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/compiler_specific.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 
 namespace {
@@ -193,9 +194,9 @@ CFX_PointF CPDF_MeshStream::ReadCoords() const {
   CFX_PointF pos;
   if (coord_bits_ == 32) {
     pos.x = xmin_ + bit_stream_->GetBits(coord_bits_) * (xmax_ - xmin_) /
-                        static_cast<double>(coord_max_);
+                        pdfium::strict_cast<double>(coord_max_);
     pos.y = ymin_ + bit_stream_->GetBits(coord_bits_) * (ymax_ - ymin_) /
-                        static_cast<double>(coord_max_);
+                        pdfium::strict_cast<double>(coord_max_);
   } else {
     pos.x = xmin_ +
             bit_stream_->GetBits(coord_bits_) * (xmax_ - xmin_) / coord_max_;

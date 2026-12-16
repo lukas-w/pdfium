@@ -455,7 +455,8 @@ bool CPDF_DataAvail::CheckFirstPage() {
   }
 
   const FX_FILESIZE start_pos = file_len_ > 1024 ? 1024 : file_len_;
-  const size_t data_size = dwEnd > 1024 ? static_cast<size_t>(dwEnd - 1024) : 0;
+  const size_t data_size =
+      dwEnd > 1024 ? pdfium::strict_cast<size_t>(dwEnd - 1024) : 0;
   if (!GetValidator()->CheckDataRangeAndRequestIfUnavailable(start_pos,
                                                              data_size)) {
     return false;

@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "build/build_config.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/numerics/safe_math.h"
 
 #if BUILDFLAG(IS_WIN)
@@ -246,37 +247,37 @@ FX_Charset FX_GetCharsetFromCodePage(FX_CodePage codepage) {
 
 FX_Charset FX_GetCharsetFromInt(int value) {
   switch (value) {
-    case static_cast<int>(FX_Charset::kANSI):
-    case static_cast<int>(FX_Charset::kDefault):
-    case static_cast<int>(FX_Charset::kSymbol):
-    case static_cast<int>(FX_Charset::kMAC_Roman):
-    case static_cast<int>(FX_Charset::kMAC_ShiftJIS):
-    case static_cast<int>(FX_Charset::kMAC_Korean):
-    case static_cast<int>(FX_Charset::kMAC_ChineseSimplified):
-    case static_cast<int>(FX_Charset::kMAC_ChineseTraditional):
-    case static_cast<int>(FX_Charset::kMAC_Hebrew):
-    case static_cast<int>(FX_Charset::kMAC_Arabic):
-    case static_cast<int>(FX_Charset::kMAC_Greek):
-    case static_cast<int>(FX_Charset::kMAC_Turkish):
-    case static_cast<int>(FX_Charset::kMAC_Thai):
-    case static_cast<int>(FX_Charset::kMAC_EasternEuropean):
-    case static_cast<int>(FX_Charset::kMAC_Cyrillic):
-    case static_cast<int>(FX_Charset::kShiftJIS):
-    case static_cast<int>(FX_Charset::kHangul):
-    case static_cast<int>(FX_Charset::kJohab):
-    case static_cast<int>(FX_Charset::kChineseSimplified):
-    case static_cast<int>(FX_Charset::kChineseTraditional):
-    case static_cast<int>(FX_Charset::kMSWin_Greek):
-    case static_cast<int>(FX_Charset::kMSWin_Turkish):
-    case static_cast<int>(FX_Charset::kMSWin_Vietnamese):
-    case static_cast<int>(FX_Charset::kMSWin_Hebrew):
-    case static_cast<int>(FX_Charset::kMSWin_Arabic):
-    case static_cast<int>(FX_Charset::kMSWin_Baltic):
-    case static_cast<int>(FX_Charset::kMSWin_Cyrillic):
-    case static_cast<int>(FX_Charset::kThai):
-    case static_cast<int>(FX_Charset::kMSWin_EasternEuropean):
-    case static_cast<int>(FX_Charset::kUS):
-    case static_cast<int>(FX_Charset::kOEM):
+    case pdfium::strict_cast<int>(FX_Charset::kANSI):
+    case pdfium::strict_cast<int>(FX_Charset::kDefault):
+    case pdfium::strict_cast<int>(FX_Charset::kSymbol):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_Roman):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_ShiftJIS):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_Korean):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_ChineseSimplified):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_ChineseTraditional):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_Hebrew):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_Arabic):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_Greek):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_Turkish):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_Thai):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_EasternEuropean):
+    case pdfium::strict_cast<int>(FX_Charset::kMAC_Cyrillic):
+    case pdfium::strict_cast<int>(FX_Charset::kShiftJIS):
+    case pdfium::strict_cast<int>(FX_Charset::kHangul):
+    case pdfium::strict_cast<int>(FX_Charset::kJohab):
+    case pdfium::strict_cast<int>(FX_Charset::kChineseSimplified):
+    case pdfium::strict_cast<int>(FX_Charset::kChineseTraditional):
+    case pdfium::strict_cast<int>(FX_Charset::kMSWin_Greek):
+    case pdfium::strict_cast<int>(FX_Charset::kMSWin_Turkish):
+    case pdfium::strict_cast<int>(FX_Charset::kMSWin_Vietnamese):
+    case pdfium::strict_cast<int>(FX_Charset::kMSWin_Hebrew):
+    case pdfium::strict_cast<int>(FX_Charset::kMSWin_Arabic):
+    case pdfium::strict_cast<int>(FX_Charset::kMSWin_Baltic):
+    case pdfium::strict_cast<int>(FX_Charset::kMSWin_Cyrillic):
+    case pdfium::strict_cast<int>(FX_Charset::kThai):
+    case pdfium::strict_cast<int>(FX_Charset::kMSWin_EasternEuropean):
+    case pdfium::strict_cast<int>(FX_Charset::kUS):
+    case pdfium::strict_cast<int>(FX_Charset::kOEM):
       return static_cast<FX_Charset>(value);
     default:
       return FX_Charset::kANSI;

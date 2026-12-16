@@ -12,6 +12,7 @@
 #include "core/fpdfapi/font/cpdf_font.h"
 #include "core/fpdfapi/parser/cpdf_dictionary.h"
 #include "core/fxcrt/check_op.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 CPDF_StockFontArray::CPDF_StockFontArray() = default;
 
@@ -29,13 +30,13 @@ CPDF_StockFontArray::~CPDF_StockFontArray() {
 
 RetainPtr<CPDF_Font> CPDF_StockFontArray::GetFont(
     CFX_StandardFont::Index index) const {
-  CHECK_LT(static_cast<size_t>(index), std::size(stock_fonts_));
+  CHECK_LT(pdfium::strict_cast<size_t>(index), std::size(stock_fonts_));
   return stock_fonts_[index];
 }
 
 void CPDF_StockFontArray::SetFont(CFX_StandardFont::Index index,
                                   RetainPtr<CPDF_Font> font) {
-  if (static_cast<size_t>(index) < std::size(stock_fonts_)) {
+  if (pdfium::strict_cast<size_t>(index) < std::size(stock_fonts_)) {
     stock_fonts_[index] = std::move(font);
   }
 }

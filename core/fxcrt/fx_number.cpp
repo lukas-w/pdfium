@@ -75,8 +75,8 @@ FX_Number::FX_Number(ByteStringView strc) {
       static_cast<uint32_t>(std::numeric_limits<int>::max());
 
   if (uValue > (bNegative ? uLimit + 1 : uLimit)) {
-    value_ =
-        bNegative ? -static_cast<float>(uValue) : static_cast<float>(uValue);
+    value_ = bNegative ? -pdfium::strict_cast<float>(uValue)
+                       : pdfium::strict_cast<float>(uValue);
     return;
   }
 
@@ -116,10 +116,10 @@ int32_t FX_Number::GetSigned() const {
 
 float FX_Number::GetFloat() const {
   if (std::holds_alternative<uint32_t>(value_)) {
-    return static_cast<float>(std::get<uint32_t>(value_));
+    return pdfium::strict_cast<float>(std::get<uint32_t>(value_));
   }
   if (std::holds_alternative<int32_t>(value_)) {
-    return static_cast<float>(std::get<int32_t>(value_));
+    return pdfium::strict_cast<float>(std::get<int32_t>(value_));
   }
   return std::get<float>(value_);
 }

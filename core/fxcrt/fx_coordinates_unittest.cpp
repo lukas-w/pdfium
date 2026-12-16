@@ -9,6 +9,7 @@
 
 #include "core/fxcrt/fx_coordinates_test_support.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace {
@@ -16,8 +17,8 @@ namespace {
 constexpr float kMinFloat = std::numeric_limits<float>::min();
 constexpr int kMaxInt = std::numeric_limits<int>::max();
 constexpr int kMinInt = std::numeric_limits<int>::min();
-constexpr float kMinIntAsFloat = static_cast<float>(kMinInt);
-constexpr float kMaxIntAsFloat = static_cast<float>(kMaxInt);
+constexpr float kMinIntAsFloat = pdfium::strict_cast<float>(kMinInt);
+constexpr float kMaxIntAsFloat = pdfium::strict_cast<float>(kMaxInt);
 
 #define EXPECT_NEAR_FIVE_PLACES(a, b) EXPECT_NEAR((a), (b), 1e-5)
 

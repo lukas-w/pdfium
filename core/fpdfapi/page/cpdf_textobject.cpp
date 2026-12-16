@@ -13,6 +13,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/fx_coordinates.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/span_util.h"
 #include "core/fxcrt/zip.h"
@@ -308,10 +309,10 @@ float CPDF_TextObject::CalcPositionDataInternal(
       uint16_t cid = cid_font->CIDFromCharCode(char_code);
       CFX_Point16 vertical_origin = cid_font->GetVertOrigin(cid);
       char_rect.Offset(-vertical_origin.x, -vertical_origin.y);
-      min_x = std::min({min_x, static_cast<float>(char_rect.left),
-                        static_cast<float>(char_rect.right)});
-      max_x = std::max({max_x, static_cast<float>(char_rect.left),
-                        static_cast<float>(char_rect.right)});
+      min_x = std::min({min_x, pdfium::strict_cast<float>(char_rect.left),
+                        pdfium::strict_cast<float>(char_rect.right)});
+      max_x = std::max({max_x, pdfium::strict_cast<float>(char_rect.left),
+                        pdfium::strict_cast<float>(char_rect.right)});
       const float char_top =
           current_position + char_rect.top * font_size / 1000;
       const float char_bottom =
@@ -320,10 +321,10 @@ float CPDF_TextObject::CalcPositionDataInternal(
       max_y = std::max({max_y, char_top, char_bottom});
       char_width = cid_font->GetVertWidth(cid) * font_size / 1000;
     } else {
-      min_y = std::min({min_y, static_cast<float>(char_rect.top),
-                        static_cast<float>(char_rect.bottom)});
-      max_y = std::max({max_y, static_cast<float>(char_rect.top),
-                        static_cast<float>(char_rect.bottom)});
+      min_y = std::min({min_y, pdfium::strict_cast<float>(char_rect.top),
+                        pdfium::strict_cast<float>(char_rect.bottom)});
+      max_y = std::max({max_y, pdfium::strict_cast<float>(char_rect.top),
+                        pdfium::strict_cast<float>(char_rect.bottom)});
       const float char_left =
           current_position + char_rect.left * font_size / 1000;
       const float char_right =

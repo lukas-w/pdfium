@@ -12,6 +12,7 @@
 #include <optional>
 
 #include "core/fxcrt/check_op.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 
 namespace {
 
@@ -28,7 +29,7 @@ constexpr uint16_t kMirrorMax = (1 << kMirrorBitCount) - 1;
 #undef CHARPROP____
 #define CHARPROP____(mirror, ct, bd, bt) \
   ((mirror << kMirrorBitPos) |           \
-   (static_cast<uint16_t>(BidiClass::bd) << kBidiClassBitPos)),
+   (pdfium::strict_cast<uint16_t>(BidiClass::bd) << kBidiClassBitPos)),
 constexpr auto kTextLayoutCodeProperties = std::to_array<uint16_t>({
 #include "core/fxcrt/fx_ucddata.inc"  // NOLINT(build/include)
 });
@@ -57,9 +58,9 @@ constexpr uint16_t kCharTypeBitMask =
     (((1u << kCharTypeBitCount) - 1) << kCharTypeBitPos);
 
 #undef CHARPROP____
-#define CHARPROP____(mirror, ct, bd, bt)                      \
-  ((static_cast<uint16_t>(CharType::ct) << kCharTypeBitPos) | \
-   (static_cast<uint16_t>(BreakProperty::bt) << kBreakTypeBitPos)),
+#define CHARPROP____(mirror, ct, bd, bt)                              \
+  ((pdfium::strict_cast<uint16_t>(CharType::ct) << kCharTypeBitPos) | \
+   (pdfium::strict_cast<uint16_t>(BreakProperty::bt) << kBreakTypeBitPos)),
 constexpr auto kExtendedTextLayoutCodeProperties = std::to_array<uint16_t>({
 #include "core/fxcrt/fx_ucddata.inc"  // NOLINT(build/include)
 });
@@ -153,7 +154,7 @@ BidiClass GetBidiClass(wchar_t wch) {
     return BidiClass::kON;
   }
   uint16_t result = (prop.value() & kBidiClassBitMask) >> kBidiClassBitPos;
-  DCHECK_LE(result, static_cast<uint16_t>(BidiClass::kPDF));
+  DCHECK_LE(result, pdfium::strict_cast<uint16_t>(BidiClass::kPDF));
   return static_cast<BidiClass>(result);
 }
 
@@ -161,14 +162,14 @@ BidiClass GetBidiClass(wchar_t wch) {
 CharType GetCharType(wchar_t wch) {
   uint16_t prop = GetExtendedUnicodeProperties(wch);
   uint16_t result = (prop & kCharTypeBitMask) >> kCharTypeBitPos;
-  DCHECK_LE(result, static_cast<uint16_t>(CharType::kArabic));
+  DCHECK_LE(result, pdfium::strict_cast<uint16_t>(CharType::kArabic));
   return static_cast<CharType>(result);
 }
 
 BreakProperty GetBreakProperty(wchar_t wch) {
   uint16_t prop = GetExtendedUnicodeProperties(wch);
   uint16_t result = (prop & kBreakTypeBitMask) >> kBreakTypeBitPos;
-  DCHECK_LE(result, static_cast<uint16_t>(BreakProperty::kTB));
+  DCHECK_LE(result, pdfium::strict_cast<uint16_t>(BreakProperty::kTB));
   return static_cast<BreakProperty>(result);
 }
 #endif  // PDF_ENABLE_XFA

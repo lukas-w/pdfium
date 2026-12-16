@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "build/build_config.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 
 namespace fxcrt {
@@ -74,23 +75,27 @@ inline uint32_t FromBE32(uint32_t x) {
 
 // Transfer to/from spans irrespective of alignments.
 inline uint16_t GetUInt16MSBFirst(pdfium::span<const uint8_t, 2> span) {
-  return (static_cast<uint32_t>(span[0]) << 8) | static_cast<uint32_t>(span[1]);
+  return (pdfium::strict_cast<uint32_t>(span[0]) << 8) |
+         pdfium::strict_cast<uint32_t>(span[1]);
 }
 
 inline uint32_t GetUInt32MSBFirst(pdfium::span<const uint8_t, 4> span) {
-  return (static_cast<uint32_t>(span[0]) << 24) |
-         (static_cast<uint32_t>(span[1]) << 16) |
-         (static_cast<uint32_t>(span[2]) << 8) | static_cast<uint32_t>(span[3]);
+  return (pdfium::strict_cast<uint32_t>(span[0]) << 24) |
+         (pdfium::strict_cast<uint32_t>(span[1]) << 16) |
+         (pdfium::strict_cast<uint32_t>(span[2]) << 8) |
+         pdfium::strict_cast<uint32_t>(span[3]);
 }
 
 inline uint16_t GetUInt16LSBFirst(pdfium::span<const uint8_t, 2> span) {
-  return (static_cast<uint32_t>(span[1]) << 8) | static_cast<uint32_t>(span[0]);
+  return (pdfium::strict_cast<uint32_t>(span[1]) << 8) |
+         pdfium::strict_cast<uint32_t>(span[0]);
 }
 
 inline uint32_t GetUInt32LSBFirst(pdfium::span<const uint8_t, 4> span) {
-  return (static_cast<uint32_t>(span[3]) << 24) |
-         (static_cast<uint32_t>(span[2]) << 16) |
-         (static_cast<uint32_t>(span[1]) << 8) | static_cast<uint32_t>(span[0]);
+  return (pdfium::strict_cast<uint32_t>(span[3]) << 24) |
+         (pdfium::strict_cast<uint32_t>(span[2]) << 16) |
+         (pdfium::strict_cast<uint32_t>(span[1]) << 8) |
+         pdfium::strict_cast<uint32_t>(span[0]);
 }
 
 inline void PutUInt16MSBFirst(uint16_t value, pdfium::span<uint8_t, 2> span) {

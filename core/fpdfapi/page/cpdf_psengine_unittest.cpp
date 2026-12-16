@@ -8,6 +8,7 @@
 #include <limits>
 
 #include "core/fxcrt/notreached.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace {
@@ -212,7 +213,7 @@ TEST(CPDFPSEngineTest, Truncate) {
   // Truncate does not behave according to the PostScript Language Reference for
   // values beyond the range of integers. This seems to match Acrobat's
   // behavior. See https://crbug.com/42270316.
-  float max_int = static_cast<float>(std::numeric_limits<int>::max());
+  float max_int = pdfium::strict_cast<float>(std::numeric_limits<int>::max());
   EXPECT_FLOAT_EQ(-max_int,
                   DoOperator1(&engine, max_int * -1.5f, PSOP_TRUNCATE));
 }

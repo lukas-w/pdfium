@@ -11,7 +11,7 @@ namespace fxcrt {
 
 constexpr uint8_t CeilLog2(uint32_t value) {
   uint8_t temp = 0;
-  while (static_cast<uint32_t>(1u << temp) < value) {
+  while ((1u << temp) < value) {
     ++temp;
   }
   return temp;

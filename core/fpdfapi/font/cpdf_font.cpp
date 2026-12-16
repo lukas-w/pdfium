@@ -30,6 +30,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/fx_codepage.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/stl_util.h"
 #include "core/fxge/cfx_standardfont.h"
 #include "core/fxge/cfx_substfont.h"
@@ -458,7 +459,8 @@ std::vector<TextCharPos> CPDF_Font::GetCharPosList(
             (pdf_glyph_width - font_glyph_width) * font_size / 2000.0f;
       } else if (pdf_glyph_width && font_glyph_width &&
                  pdf_glyph_width < font_glyph_width) {
-        scaling_factor = static_cast<float>(pdf_glyph_width) / font_glyph_width;
+        scaling_factor =
+            pdfium::strict_cast<float>(pdf_glyph_width) / font_glyph_width;
         text_char_pos.adjust_matrix_[0] = scaling_factor;
         text_char_pos.adjust_matrix_[1] = 0.0f;
         text_char_pos.adjust_matrix_[2] = 0.0f;

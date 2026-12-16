@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/cfx_glyphbitmap.h"
 #include "core/fxge/fx_font.h"
 
@@ -23,7 +24,7 @@ int AdjustBlueHelper(float pos, std::vector<int>* blues) {
   float min_distance = 1000000.0f;
   int closest_pos = -1;
   for (int i = 0; i < static_cast<int>(blues->size()); ++i) {
-    float distance = fabs(pos - static_cast<float>(blues->at(i)));
+    float distance = fabs(pos - pdfium::strict_cast<float>(blues->at(i)));
     if (distance < std::min(0.8f, min_distance)) {
       min_distance = distance;
       closest_pos = i;

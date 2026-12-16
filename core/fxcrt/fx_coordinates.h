@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 
 template <class BaseType>
@@ -295,10 +296,10 @@ class CFX_RectF {
   CFX_RectF(const PointType& p1, const SizeType& s2)
       : left(p1.x), top(p1.y), width(s2.width), height(s2.height) {}
   explicit CFX_RectF(const FX_RECT& that)
-      : left(static_cast<float>(that.left)),
-        top(static_cast<float>(that.top)),
-        width(static_cast<float>(that.Width())),
-        height(static_cast<float>(that.Height())) {}
+      : left(pdfium::strict_cast<float>(that.left)),
+        top(pdfium::strict_cast<float>(that.top)),
+        width(pdfium::strict_cast<float>(that.Width())),
+        height(pdfium::strict_cast<float>(that.Height())) {}
 
   CFX_RectF& operator+=(const PointType& p) {
     left += p.x;
@@ -471,10 +472,11 @@ class CFX_Matrix {
   void Translate(float x, float y);
   void TranslatePrepend(float x, float y);
   void Translate(int32_t x, int32_t y) {
-    Translate(static_cast<float>(x), static_cast<float>(y));
+    Translate(pdfium::strict_cast<float>(x), pdfium::strict_cast<float>(y));
   }
   void TranslatePrepend(int32_t x, int32_t y) {
-    TranslatePrepend(static_cast<float>(x), static_cast<float>(y));
+    TranslatePrepend(pdfium::strict_cast<float>(x),
+                     pdfium::strict_cast<float>(y));
   }
 
   void Scale(float sx, float sy);

@@ -18,6 +18,7 @@
 #include "core/fxcrt/fx_ceil_div.h"
 #include "core/fxcrt/fx_memory_wrappers.h"
 #include "core/fxcrt/fx_safe_types.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "third_party/abseil-cpp/absl/container/inlined_vector.h"
 
 namespace {
@@ -181,7 +182,7 @@ bool CPDF_SampledFunc::v_Call(pdfium::span<const float> inputs,
         CFX_BitStream bitstream2(pSampleData);
         bitstream2.SkipBits(bits_to_skip2);
         float sample2 =
-            static_cast<float>(bitstream2.GetBits(bits_per_sample_));
+            pdfium::strict_cast<float>(bitstream2.GetBits(bits_per_sample_));
         encoded += (encoded_input[j] - index[j]) * (sample2 - sample);
       }
     }

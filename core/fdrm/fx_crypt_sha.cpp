@@ -387,10 +387,11 @@ void CryptSha1Update(CryptSha1Context* context,
                 block_span.subspan(context->blkused));
     data = data.subspan(64 - context->blkused);
     for (int i = 0; i < 16; i++) {
-      wordblock[i] = (((uint32_t)context->block[i * 4 + 0]) << 24) |
-                     (((uint32_t)context->block[i * 4 + 1]) << 16) |
-                     (((uint32_t)context->block[i * 4 + 2]) << 8) |
-                     (((uint32_t)context->block[i * 4 + 3]) << 0);
+      wordblock[i] =
+          (pdfium::strict_cast<uint32_t>(context->block[i * 4 + 0]) << 24) |
+          (pdfium::strict_cast<uint32_t>(context->block[i * 4 + 1]) << 16) |
+          (pdfium::strict_cast<uint32_t>(context->block[i * 4 + 2]) << 8) |
+          (pdfium::strict_cast<uint32_t>(context->block[i * 4 + 3]) << 0);
     }
     SHATransform(context->h, wordblock);
     context->blkused = 0;
