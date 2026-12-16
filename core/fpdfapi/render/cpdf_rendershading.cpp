@@ -375,8 +375,8 @@ void DrawGouraud(const RetainPtr<CFX_DIBitmap>& pBitmap,
     return;
   }
 
-  int min_yi = std::max(static_cast<int>(floorf(min_y)), 0);
-  int max_yi = static_cast<int>(ceilf(max_y));
+  int min_yi = std::max(pdfium::saturated_cast<int>(floorf(min_y)), 0);
+  int max_yi = pdfium::saturated_cast<int>(ceilf(max_y));
   if (max_yi >= pBitmap->GetHeight()) {
     max_yi = pBitmap->GetHeight() - 1;
   }
@@ -416,13 +416,13 @@ void DrawGouraud(const RetainPtr<CFX_DIBitmap>& pBitmap,
     int start_index;
     int end_index;
     if (inter_x[0] < inter_x[1]) {
-      min_x = static_cast<int>(floorf(inter_x[0]));
-      max_x = static_cast<int>(ceilf(inter_x[1]));
+      min_x = pdfium::saturated_cast<int>(floorf(inter_x[0]));
+      max_x = pdfium::saturated_cast<int>(ceilf(inter_x[1]));
       start_index = 0;
       end_index = 1;
     } else {
-      min_x = static_cast<int>(floorf(inter_x[1]));
-      max_x = static_cast<int>(ceilf(inter_x[0]));
+      min_x = pdfium::saturated_cast<int>(floorf(inter_x[1]));
+      max_x = pdfium::saturated_cast<int>(ceilf(inter_x[0]));
       start_index = 1;
       end_index = 0;
     }

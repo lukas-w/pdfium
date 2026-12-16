@@ -11,14 +11,18 @@
 #include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/fx_coordinates_test_support.h"
 #include "core/fxcrt/retain_ptr.h"
+#include "core/fxcrt/span.h"
 #include "core/fxge/cfx_fillrenderoptions.h"
+#include "core/fxge/cfx_font.h"
 #include "core/fxge/cfx_graphstatedata.h"
 #include "core/fxge/cfx_path.h"
 #include "core/fxge/cfx_renderdevice.h"
+#include "core/fxge/cfx_textrenderoptions.h"
 #include "core/fxge/dib/cfx_dibitmap.h"
 #include "core/fxge/dib/fx_dib.h"
 #include "core/fxge/display_list_device_driver.h"
 #include "core/fxge/renderdevicedriver_iface.h"
+#include "core/fxge/text_char_pos.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 #if BUILDFLAG(IS_WIN)
@@ -325,3 +329,20 @@ TEST(CFXRenderDeviceTest, WindowsEmfPostScriptClipRgn) {
   EXPECT_EQ(FX_RECT(0, 2 * vert_res, 2 * horz_res, 0), device->GetClipBox());
 }
 #endif  // BUILDFLAG(IS_WIN)
+
+// Regression test for the float-cast-overflow in
+// CFX_RenderDevice::DrawNormalText() with LCD anti-aliasing.
+TEST(CFXRenderDeviceTest, DrawNormalTextHugeOrigin) {
+  std::unique_ptr<CFX_RenderDevice> device = CreateDeviceForBitmap(16, 16);
+  ASSERT_TRUE(device);
+
+  CFX_Font font;
+  TextCharPos char_pos;
+  char_pos.origin_ = CFX_PointF(3.0e38f, 0.0f);
+  char_pos.glyph_index_ = std::numeric_limits<uint32_t>::max();
+
+  CFX_TextRenderOptions options(CFX_TextRenderOptions::kLcd);
+  options.native_text = false;
+  EXPECT_TRUE(device->DrawNormalText(pdfium::span_from_ref(char_pos), &font,
+                                     10.0f, CFX_Matrix(), 0xff000000, options));
+}
