@@ -131,7 +131,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling fast_float
   # and whatever else without interference from each other.
-  'fast_float_revision': '42f254836ee416ffcf2f4e6576260003ac33d48c',
+  'fast_float_revision': 'dd25733fc73159330a883da357632ca517e17703',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling fp16
   # and whatever else without interference from each other.
