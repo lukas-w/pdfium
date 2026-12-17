@@ -122,13 +122,12 @@ bool CPDF_Type1Font::Load() {
 }
 
 #if BUILDFLAG(IS_APPLE)
-int CPDF_Type1Font::GlyphFromCharCodeExt(uint32_t charcode) {
+uint32_t CPDF_Type1Font::GlyphFromCharCodeExt(uint32_t charcode) {
   auto maybe_byte = pdfium::try_cast<uint8_t>(charcode);
   if (!maybe_byte.has_value()) {
-    return -1;
+    return CFX_Face::kInvalidGlyphIndex;
   }
-  uint32_t index = ext_gid_[maybe_byte.value()];
-  return index != CFX_Face::kInvalidGlyphIndex ? static_cast<int>(index) : -1;
+  return ext_gid_[maybe_byte.value()];
 }
 #endif
 

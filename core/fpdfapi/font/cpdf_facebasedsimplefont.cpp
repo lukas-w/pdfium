@@ -25,22 +25,17 @@ CPDF_FaceBasedSimpleFont::CPDF_FaceBasedSimpleFont(
 
 CPDF_FaceBasedSimpleFont::~CPDF_FaceBasedSimpleFont() = default;
 
-int CPDF_FaceBasedSimpleFont::GlyphFromCharCode(uint32_t charcode,
-                                                bool* pVertGlyph) {
+uint32_t CPDF_FaceBasedSimpleFont::GlyphFromCharCode(uint32_t charcode,
+                                                     bool* pVertGlyph) {
   if (pVertGlyph) {
     *pVertGlyph = false;
   }
 
   if (charcode > 0xff) {
-    return -1;
+    return CFX_Face::kInvalidGlyphIndex;
   }
 
-  uint32_t index = glyph_index_[charcode];
-  if (index == CFX_Face::kInvalidGlyphIndex) {
-    return -1;
-  }
-
-  return static_cast<int>(index);
+  return glyph_index_[charcode];
 }
 
 void CPDF_FaceBasedSimpleFont::LoadCharMetrics(int charcode) {

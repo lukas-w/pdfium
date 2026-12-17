@@ -24,7 +24,7 @@ class CPDF_Type1Font final : public CPDF_FaceBasedSimpleFont {
   // CPDF_Font:
   CPDF_Type1Font* AsType1Font() override;
 #if BUILDFLAG(IS_APPLE)
-  int GlyphFromCharCodeExt(uint32_t charcode) override;
+  uint32_t GlyphFromCharCodeExt(uint32_t charcode) override;
 #endif
 
   bool IsBase14Font() const { return base14_font_.has_value(); }

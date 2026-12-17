@@ -186,9 +186,9 @@ end)");
 
   uint32_t period = 0x2E;
   bool unused_is_vert;
-  int cmap31_glyph = cmap31->GlyphFromCharCode(period, &unused_is_vert);
-  int cmap03_glyph = cmap03->GlyphFromCharCode(period, &unused_is_vert);
+  uint32_t cmap31_glyph = cmap31->GlyphFromCharCode(period, &unused_is_vert);
+  uint32_t cmap03_glyph = cmap03->GlyphFromCharCode(period, &unused_is_vert);
 
-  EXPECT_EQ(cmap31_glyph, 1);
+  EXPECT_EQ(cmap31_glyph, 1u);
   EXPECT_EQ(cmap31_glyph, cmap03_glyph);
 }

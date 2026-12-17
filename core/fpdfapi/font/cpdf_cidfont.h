@@ -55,7 +55,7 @@ class CPDF_CIDFont final : public CPDF_Font {
 
   // CPDF_Font:
   CPDF_CIDFont* AsCIDFont() override;
-  int GlyphFromCharCode(uint32_t charcode, bool* pVertGlyph) override;
+  uint32_t GlyphFromCharCode(uint32_t charcode, bool* pVertGlyph) override;
   int GetCharWidth(uint32_t charcode) override;
   FX_RECT GetCharBBox(uint32_t charcode) override;
   uint32_t GetNextChar(ByteStringView pString, size_t* pOffset) const override;
@@ -82,8 +82,8 @@ class CPDF_CIDFont final : public CPDF_Font {
   CPDF_CIDFont(CPDF_Document* document, RetainPtr<CPDF_Dictionary> font_dict);
 
   void LoadGB2312();
-  int GetGlyphIndex(uint32_t unicodeb, bool* pVertGlyph);
-  int GetVerticalGlyph(int index, bool* pVertGlyph);
+  uint32_t GetGlyphIndex(uint32_t unicodeb, bool* pVertGlyph);
+  uint32_t GetVerticalGlyph(uint32_t index, bool* pVertGlyph);
   void LoadSubstFace();
   wchar_t GetUnicodeFromCharCode(uint32_t charcode) const;
 

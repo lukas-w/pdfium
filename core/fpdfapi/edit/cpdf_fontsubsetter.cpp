@@ -40,6 +40,7 @@
 #include "core/fxcrt/retain_ptr.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/widestring.h"
+#include "core/fxge/cfx_face.h"
 #include "core/fxge/fx_font.h"
 
 namespace {
@@ -308,9 +309,9 @@ void CPDF_FontSubsetter::AddUsedText(const CPDF_TextObject* text,
   const std::vector<uint32_t>& char_codes = text->GetCharCodes();
   std::set<uint32_t>& used_gids = candidate.used_gids;
   for (uint32_t char_code : char_codes) {
-    int gid = font->GlyphFromCharCode(char_code, /*pVertGlyph=*/nullptr);
-    if (gid != -1) {
-      used_gids.insert(static_cast<uint32_t>(gid));
+    uint32_t gid = font->GlyphFromCharCode(char_code, /*pVertGlyph=*/nullptr);
+    if (gid != CFX_Face::kInvalidGlyphIndex) {
+      used_gids.insert(gid);
     }
 
     if (subset_widths) {

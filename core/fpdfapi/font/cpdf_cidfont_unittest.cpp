@@ -38,7 +38,7 @@ TEST_F(CPDFCIDFontTest, Bug920636) {
   // indices are sometimes machine dependent.
   struct {
     uint32_t charcode;
-    int glyph;
+    uint32_t glyph;
   } static constexpr kTestCases[] = {
       {0, 31},
       {256, 287},

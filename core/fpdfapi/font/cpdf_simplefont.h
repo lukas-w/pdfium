@@ -23,7 +23,7 @@ class CPDF_SimpleFont : public CPDF_Font {
 
   // CPDF_Font
   bool IsUnicodeCompatible() const override;
-  int GlyphFromCharCode(uint32_t charcode, bool* pVertGlyph) override;
+  uint32_t GlyphFromCharCode(uint32_t charcode, bool* pVertGlyph) override;
   WideString UnicodeFromCharCode(uint32_t charcode) const override;
   uint32_t CharCodeFromUnicode(uint32_t unicode) const override;
 

@@ -82,7 +82,7 @@ size_t CPDF_Font::CountChar(ByteStringView pString) const {
 }
 
 #if BUILDFLAG(IS_APPLE)
-int CPDF_Font::GlyphFromCharCodeExt(uint32_t charcode) {
+uint32_t CPDF_Font::GlyphFromCharCodeExt(uint32_t charcode) {
   return GlyphFromCharCode(charcode, nullptr);
 }
 #endif
@@ -549,16 +549,17 @@ uint32_t CPDF_Font::FallbackFontFromCharcode(uint32_t charcode) {
   return 0;
 }
 
-int CPDF_Font::FallbackGlyphFromCharcode(int fallbackFont, uint32_t charcode) {
+uint32_t CPDF_Font::FallbackGlyphFromCharcode(int fallbackFont,
+                                              uint32_t charcode) {
   if (!fxcrt::IndexInBounds(font_fallbacks_, fallbackFont)) {
-    return -1;
+    return CFX_Face::kInvalidGlyphIndex;
   }
 
   WideString str = UnicodeFromCharCode(charcode);
   uint32_t unicode = !str.IsEmpty() ? str.Front() : charcode;
-  int glyph = font_fallbacks_[fallbackFont]->GetCharIndex(unicode);
+  uint32_t glyph = font_fallbacks_[fallbackFont]->GetCharIndex(unicode);
   if (glyph == 0) {
-    return -1;
+    return CFX_Face::kInvalidGlyphIndex;
   }
 
   return glyph;

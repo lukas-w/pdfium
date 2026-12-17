@@ -26,7 +26,7 @@ class CPDF_FaceBasedSimpleFont : public CPDF_SimpleFont {
   // CPDF_Font:
   int GetCharWidth(uint32_t charcode) override;
   FX_RECT GetCharBBox(uint32_t charcode) override;
-  int GlyphFromCharCode(uint32_t charcode, bool* pVertGlyph) override;
+  uint32_t GlyphFromCharCode(uint32_t charcode, bool* pVertGlyph) override;
   bool HasFontWidths() const override;
 
  protected:
