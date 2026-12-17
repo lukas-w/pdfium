@@ -5,7 +5,6 @@
 #include "core/fpdfapi/parser/cpdf_array.h"
 
 #include <array>
-#include <iterator>
 #include <memory>
 #include <utility>
 
@@ -52,8 +51,8 @@ TEST(ArrayTest, RemoveAt) {
     arr->RemoveAt(4);
     arr->RemoveAt(4);
     static constexpr std::array<int, 5> expected2 = {{1, 2, 3, 7, 10}};
-    ASSERT_EQ(std::size(expected2), arr->size());
-    for (size_t i = 0; i < std::size(expected2); ++i) {
+    ASSERT_EQ(expected2.size(), arr->size());
+    for (size_t i = 0; i < expected2.size(); ++i) {
       EXPECT_EQ(expected2[i], arr->GetIntegerAt(i));
     }
   }
@@ -90,11 +89,11 @@ TEST(ArrayTest, InsertAt) {
   static constexpr std::array<int, 10> elems = {
       {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}};
   auto arr = pdfium::MakeRetain<CPDF_Array>();
-  for (size_t i = 0; i < std::size(elems); ++i) {
+  for (size_t i = 0; i < elems.size(); ++i) {
     arr->InsertNewAt<CPDF_Number>(i, elems[i]);
   }
-  ASSERT_EQ(std::size(elems), arr->size());
-  for (size_t i = 0; i < std::size(elems); ++i) {
+  ASSERT_EQ(elems.size(), arr->size());
+  for (size_t i = 0; i < elems.size(); ++i) {
     EXPECT_EQ(elems[i], arr->GetIntegerAt(i));
   }
   arr->InsertNewAt<CPDF_Number>(3, 33);
@@ -121,12 +120,12 @@ TEST(ArrayTest, Clone) {
     static constexpr std::array<int, 10> elems = {
         {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}};
     auto arr = pdfium::MakeRetain<CPDF_Array>();
-    for (size_t i = 0; i < std::size(elems); ++i) {
+    for (size_t i = 0; i < elems.size(); ++i) {
       arr->InsertNewAt<CPDF_Number>(i, elems[i]);
     }
     RetainPtr<CPDF_Array> arr2 = ToArray(arr->Clone());
     ASSERT_EQ(arr->size(), arr2->size());
-    for (size_t i = 0; i < std::size(elems); ++i) {
+    for (size_t i = 0; i < elems.size(); ++i) {
       // Clone() always create new objects.
       EXPECT_NE(arr->GetObjectAt(i), arr2->GetObjectAt(i));
       EXPECT_EQ(arr->GetIntegerAt(i), arr2->GetIntegerAt(i));
@@ -243,7 +242,7 @@ TEST(ArrayTest, Iterator) {
   static constexpr std::array<int, 10> elems = {
       {-23, -11, 3, 455, 2345877, 0, 7895330, -12564334, 10000, -100000}};
   auto arr = pdfium::MakeRetain<CPDF_Array>();
-  for (size_t i = 0; i < std::size(elems); ++i) {
+  for (size_t i = 0; i < elems.size(); ++i) {
     arr->InsertNewAt<CPDF_Number>(i, elems[i]);
   }
   size_t index = 0;
@@ -251,5 +250,5 @@ TEST(ArrayTest, Iterator) {
   for (const auto& it : locker) {
     EXPECT_EQ(elems[index++], it->AsNumber()->GetInteger());
   }
-  EXPECT_EQ(std::size(elems), index);
+  EXPECT_EQ(elems.size(), index);
 }

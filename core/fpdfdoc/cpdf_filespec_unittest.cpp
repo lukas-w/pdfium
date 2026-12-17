@@ -17,6 +17,7 @@
 #include "core/fpdfapi/parser/cpdf_reference.h"
 #include "core/fpdfapi/parser/cpdf_stream.h"
 #include "core/fpdfapi/parser/cpdf_string.h"
+#include "core/fxcrt/zip.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "testing/test_support.h"
 
@@ -104,7 +105,7 @@ TEST(CPDFFileSpecTest, GetFileName) {
     auto dict_obj = pdfium::MakeRetain<CPDF_Dictionary>();
     CPDF_FileSpec file_spec(dict_obj);
     EXPECT_TRUE(file_spec.GetFileName().IsEmpty());
-    for (size_t i = 0; i < std::size(keywords); ++i) {
+    for (size_t i = 0; i < keywords.size(); ++i) {
       dict_obj->SetNewFor<CPDF_String>(keywords[i], test_data[i].input);
       EXPECT_EQ(test_data[i].expected, file_spec.GetFileName());
     }
@@ -165,28 +166,27 @@ TEST(CPDFFileSpecTest, GetFileStream) {
         {"Unix", "Mac", "DOS", "F", "UF"}};
     static constexpr std::array<const char*, 5> streams = {
         {"test1", "test2", "test3", "test4", "test5"}};
-    static_assert(std::size(keys) == std::size(streams), "size mismatch");
+    static_assert(keys.size() == streams.size(), "size mismatch");
     RetainPtr<CPDF_Dictionary> file_dict = dict_obj->GetMutableDictFor("EF");
 
     // Keys in reverse order of precedence to retrieve the file content stream.
-    for (size_t i = 0; i < std::size(keys); ++i) {
+    for (auto [key, stream] : fxcrt::Zip(keys, streams)) {
       // Set the file name.
-      dict_obj->SetNewFor<CPDF_String>(keys[i], file_name);
+      dict_obj->SetNewFor<CPDF_String>(key, file_name);
 
       // Set the file stream.
       auto stream_object = object_holder.NewIndirect<CPDF_Stream>(
-          ByteStringView(streams[i]).unsigned_span());
+          ByteStringView(stream).unsigned_span());
       ASSERT_TRUE(stream_object);
       const uint32_t stream_object_number = stream_object->GetObjNum();
       ASSERT_GT(stream_object_number, 0u);
-      file_dict->SetNewFor<CPDF_Reference>(keys[i], &object_holder,
+      file_dict->SetNewFor<CPDF_Reference>(key, &object_holder,
                                            stream_object_number);
 
       // Check that the file content stream is as expected.
-      EXPECT_EQ(streams[i],
-                file_spec.GetFileStream()->GetUnicodeText().ToUTF8());
+      EXPECT_EQ(stream, file_spec.GetFileStream()->GetUnicodeText().ToUTF8());
 
-      if (i == 2) {
+      if (ByteStringView(key) == "DOS") {
         dict_obj->SetNewFor<CPDF_String>("FS", "URL");
         EXPECT_FALSE(file_spec.GetFileStream());
       }

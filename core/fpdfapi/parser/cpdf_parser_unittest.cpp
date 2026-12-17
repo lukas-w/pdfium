@@ -157,10 +157,10 @@ TEST(ParserTest, RebuildCrossRefCorrectly) {
   static constexpr std::array<FX_FILESIZE, 7> offsets = {
       {0, 15, 61, 154, 296, 374, 450}};
   static constexpr std::array<uint16_t, 7> versions = {{0, 0, 2, 4, 6, 8, 0}};
-  for (size_t i = 0; i < std::size(offsets); ++i) {
+  for (size_t i = 0; i < offsets.size(); ++i) {
     EXPECT_EQ(offsets[i], GetObjInfo(parser, i).pos);
   }
-  for (size_t i = 0; i < std::size(versions); ++i) {
+  for (size_t i = 0; i < versions.size(); ++i) {
     EXPECT_EQ(versions[i], GetObjInfo(parser, i).gennum);
   }
 
@@ -203,7 +203,7 @@ TEST(ParserTest, LoadCrossRefTable) {
     CPDF_TestParser parser;
     ASSERT_TRUE(parser.InitTestFromBuffer(kXrefTable));
     ASSERT_TRUE(parser.LoadCrossRefTable(/*pos=*/0, /*skip=*/false));
-    for (size_t i = 0; i < std::size(kExpected); ++i) {
+    for (size_t i = 0; i < kExpected.size(); ++i) {
       EXPECT_EQ(kExpected[i].offset, GetObjInfo(parser, i).pos);
       EXPECT_EQ(kExpected[i].type, GetObjInfo(parser, i).type);
     }
@@ -239,7 +239,7 @@ TEST(ParserTest, LoadCrossRefTable) {
     CPDF_TestParser parser;
     ASSERT_TRUE(parser.InitTestFromBuffer(kXrefTable));
     ASSERT_TRUE(parser.LoadCrossRefTable(/*pos=*/0, /*skip=*/false));
-    for (size_t i = 0; i < std::size(kExpected); ++i) {
+    for (size_t i = 0; i < kExpected.size(); ++i) {
       EXPECT_EQ(kExpected[i].offset, GetObjInfo(parser, i).pos);
       EXPECT_EQ(kExpected[i].type, GetObjInfo(parser, i).type);
     }
@@ -275,7 +275,7 @@ TEST(ParserTest, LoadCrossRefTable) {
     CPDF_TestParser parser;
     ASSERT_TRUE(parser.InitTestFromBuffer(kXrefTable));
     ASSERT_TRUE(parser.LoadCrossRefTable(/*pos=*/0, /*skip=*/false));
-    for (size_t i = 0; i < std::size(kExpected); ++i) {
+    for (size_t i = 0; i < kExpected.size(); ++i) {
       EXPECT_EQ(kExpected[i].offset, GetObjInfo(parser, i).pos);
       EXPECT_EQ(kExpected[i].type, GetObjInfo(parser, i).type);
     }
@@ -304,7 +304,7 @@ TEST(ParserTest, LoadCrossRefTable) {
     CPDF_TestParser parser;
     ASSERT_TRUE(parser.InitTestFromBuffer(kXrefTable));
     ASSERT_TRUE(parser.LoadCrossRefTable(/*pos=*/0, /*skip=*/false));
-    for (size_t i = 0; i < std::size(kExpected); ++i) {
+    for (size_t i = 0; i < kExpected.size(); ++i) {
       EXPECT_EQ(kExpected[i].offset, GetObjInfo(parser, i).pos);
       EXPECT_EQ(kExpected[i].type, GetObjInfo(parser, i).type);
     }

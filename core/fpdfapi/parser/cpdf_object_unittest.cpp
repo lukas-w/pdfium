@@ -400,7 +400,7 @@ TEST_F(PDFObjectsTest, SetString) {
       {"true", "fake", "3.125f", "097", "changed", "", "NewName"});
   static constexpr auto expected = std::to_array<const char*>(
       {"true", "false", "3.125", "97", "changed", "", "NewName"});
-  for (size_t i = 0; i < std::size(set_values); ++i) {
+  for (size_t i = 0; i < set_values.size(); ++i) {
     direct_objs_[i]->SetString(set_values[i]);
     EXPECT_EQ(expected[i], direct_objs_[i]->GetString());
   }
@@ -612,7 +612,7 @@ TEST(PDFArrayTest, GetTypeAt) {
       string_array->InsertNewAt<CPDF_String>(i, vals[i]);
       name_array->InsertNewAt<CPDF_Name>(i, vals[i]);
     }
-    for (size_t i = 0; i < std::size(vals); ++i) {
+    for (size_t i = 0; i < vals.size(); ++i) {
       TestArrayAccessors(string_array.Get(), i,  // Array and index.
                          vals[i],                // String value.
                          vals[i],                // Const string value.
@@ -831,7 +831,7 @@ TEST(PDFArrayTest, AddStringAndName) {
     string_array->AppendNew<CPDF_String>(val);
     name_array->AppendNew<CPDF_Name>(val);
   }
-  for (size_t i = 0; i < std::size(kVals); ++i) {
+  for (size_t i = 0; i < kVals.size(); ++i) {
     EXPECT_EQ(CPDF_Object::kString, string_array->GetObjectAt(i)->GetType());
     EXPECT_EQ(kVals[i], string_array->GetObjectAt(i)->GetString());
     EXPECT_EQ(CPDF_Object::kName, name_array->GetObjectAt(i)->GetType());
@@ -853,7 +853,7 @@ TEST(PDFArrayTest, AddReferenceAndGetObjectAt) {
   auto arr = pdfium::MakeRetain<CPDF_Array>();
   auto arr1 = pdfium::MakeRetain<CPDF_Array>();
   // Create two arrays of references by different AddReference() APIs.
-  for (size_t i = 0; i < std::size(indirect_objs); ++i) {
+  for (size_t i = 0; i < indirect_objs.size(); ++i) {
     ASSERT_TRUE(holder->ReplaceIndirectObjectIfHigherGeneration(
         obj_nums[i], indirect_objs[i]));
     arr->AppendNew<CPDF_Reference>(holder.get(), obj_nums[i]);
@@ -861,7 +861,7 @@ TEST(PDFArrayTest, AddReferenceAndGetObjectAt) {
                                     indirect_objs[i]->GetObjNum());
   }
   // Check indirect objects.
-  for (size_t i = 0; i < std::size(obj_nums); ++i) {
+  for (size_t i = 0; i < obj_nums.size(); ++i) {
     EXPECT_EQ(indirect_objs[i], holder->GetOrParseIndirectObject(obj_nums[i]));
   }
   // Check arrays.
