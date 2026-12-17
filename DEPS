@@ -257,7 +257,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling tools_win_revision
   # and whatever else without interference from each other.
-  'tools_win_revision': 'd72db9e3040567a7589e00c0ad7ddf25c3b070bc',
+  'tools_win_revision': '3e4f38b01ed7dc8380cf62a69edfba4754f07789',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling v8
   # and whatever else without interference from each other.
