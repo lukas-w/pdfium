@@ -24,7 +24,6 @@
 
 #include <algorithm>
 #include <array>
-#include <iterator>
 #include <memory>
 
 #include "core/fxcrt/compiler_specific.h"
@@ -38,13 +37,13 @@ constexpr auto kOnedCode39Alphabet = std::to_array<const char>(
     {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E',
      'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
      'U', 'V', 'W', 'X', 'Y', 'Z', '-', '.', ' ', '*', '$', '/', '+', '%'});
-constexpr size_t kOnedCode39AlphabetLen = std::size(kOnedCode39Alphabet);
+constexpr size_t kOnedCode39AlphabetLen = kOnedCode39Alphabet.size();
 
 constexpr auto kOnedCode39Checksum = std::to_array<const char>(
     {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E',
      'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
      'U', 'V', 'W', 'X', 'Y', 'Z', '-', '.', ' ', '$', '/', '+', '%'});
-static_assert(std::size(kOnedCode39Checksum) == 43, "Wrong size");
+static_assert(kOnedCode39Checksum.size() == 43, "Wrong size");
 
 constexpr auto kOnedCode39CharacterEncoding = std::to_array<const uint16_t>(
     {0x0034, 0x0121, 0x0061, 0x0160, 0x0031, 0x0130, 0x0070, 0x0025, 0x0124,
@@ -52,7 +51,7 @@ constexpr auto kOnedCode39CharacterEncoding = std::to_array<const uint16_t>(
      0x004C, 0x001C, 0x0103, 0x0043, 0x0142, 0x0013, 0x0112, 0x0052, 0x0007,
      0x0106, 0x0046, 0x0016, 0x0181, 0x00C1, 0x01C0, 0x0091, 0x0190, 0x00D0,
      0x0085, 0x0184, 0x00C4, 0x0094, 0x00A8, 0x00A2, 0x008A, 0x002A});
-static_assert(std::size(kOnedCode39CharacterEncoding) == 44, "Wrong size");
+static_assert(kOnedCode39CharacterEncoding.size() == 44, "Wrong size");
 
 bool IsInOnedCode39Alphabet(wchar_t ch) {
   return FXSYS_IsDecimalDigit(ch) || (ch >= L'A' && ch <= L'Z') || ch == L'-' ||
@@ -80,7 +79,7 @@ char CalcCheckSum(const ByteString& contents) {
       return '*';
     }
   }
-  return kOnedCode39Checksum[checksum % std::size(kOnedCode39Checksum)];
+  return kOnedCode39Checksum[checksum % kOnedCode39Checksum.size()];
 }
 
 void ToIntArray(int16_t value, uint8_t ratio, pdfium::span<uint8_t> span) {

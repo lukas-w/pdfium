@@ -23,7 +23,6 @@
 #include "fxbarcode/qrcode/BC_QRCoderMatrixUtil.h"
 
 #include <array>
-#include <iterator>
 
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/check_op.h"
@@ -385,7 +384,7 @@ bool MaybeEmbedPositionAdjustmentPatterns(int32_t version,
   }
 
   const size_t index = version - 2;
-  if (index >= std::size(kPositionCoordinatePatternTable)) {
+  if (index >= kPositionCoordinatePatternTable.size()) {
     return false;
   }
 

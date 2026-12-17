@@ -11,7 +11,6 @@
 #include <algorithm>
 #include <array>
 #include <iomanip>
-#include <iterator>
 #include <limits>
 #include <optional>
 #include <sstream>
@@ -983,7 +982,7 @@ double CJS_PublicMethods::ParseDateAsGMT(v8::Isolate* isolate,
 
   int nMonth = 1;
   sTemp = wsArray[1];
-  for (size_t i = 0; i < std::size(fxjs::kMonths); ++i) {
+  for (size_t i = 0; i < fxjs::kMonths.size(); ++i) {
     if (sTemp.EqualsASCII(fxjs::kMonths[i])) {
       nMonth = static_cast<int>(i) + 1;
       break;
@@ -1048,7 +1047,7 @@ CJS_Result CJS_PublicMethods::AFDate_Format(
   }
 
   int index = WithinBoundsOrZero(pRuntime->ToInt32Reentrant(params[0]),
-                                 std::size(kDateFormats));
+                                 kDateFormats.size());
   v8::LocalVector<v8::Value> newParams(pRuntime->GetIsolate());
   newParams.push_back(pRuntime->NewString(kDateFormats[index]));
   return AFDate_FormatEx(pRuntime, newParams);
@@ -1063,7 +1062,7 @@ CJS_Result CJS_PublicMethods::AFDate_Keystroke(
   }
 
   int index = WithinBoundsOrZero(pRuntime->ToInt32Reentrant(params[0]),
-                                 std::size(kDateFormats));
+                                 kDateFormats.size());
   v8::LocalVector<v8::Value> newParams(pRuntime->GetIsolate());
   newParams.push_back(pRuntime->NewString(kDateFormats[index]));
   return AFDate_KeystrokeEx(pRuntime, newParams);
@@ -1078,7 +1077,7 @@ CJS_Result CJS_PublicMethods::AFTime_Format(
   }
 
   int index = WithinBoundsOrZero(pRuntime->ToInt32Reentrant(params[0]),
-                                 std::size(kTimeFormats));
+                                 kTimeFormats.size());
   v8::LocalVector<v8::Value> newParams(pRuntime->GetIsolate());
   newParams.push_back(pRuntime->NewString(kTimeFormats[index]));
   return AFDate_FormatEx(pRuntime, newParams);
@@ -1092,7 +1091,7 @@ CJS_Result CJS_PublicMethods::AFTime_Keystroke(
   }
 
   int index = WithinBoundsOrZero(pRuntime->ToInt32Reentrant(params[0]),
-                                 std::size(kTimeFormats));
+                                 kTimeFormats.size());
   v8::LocalVector<v8::Value> newParams(pRuntime->GetIsolate());
   newParams.push_back(pRuntime->NewString(kTimeFormats[index]));
   return AFDate_KeystrokeEx(pRuntime, newParams);

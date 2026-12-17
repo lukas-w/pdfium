@@ -23,7 +23,6 @@
 #include "fxbarcode/oned/BC_OnedCodaBarWriter.h"
 
 #include <array>
-#include <iterator>
 
 #include "core/fxcrt/containers/contains.h"
 #include "core/fxcrt/fx_2d_size.h"
@@ -36,12 +35,12 @@ namespace {
 constexpr auto kOnedCodaAlphabet = std::to_array<const char>(
     {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-',
      '$', ':', '/', '.', '+', 'A', 'B', 'C', 'D', 'T', 'N'});
-static_assert(std::size(kOnedCodaAlphabet) == 22, "Wrong size");
+static_assert(kOnedCodaAlphabet.size() == 22, "Wrong size");
 
 constexpr auto kOnedCodaCharacterEncoding = std::to_array<const int8_t>(
     {0x03, 0x06, 0x09, 0x60, 0x12, 0x42, 0x21, 0x24, 0x30, 0x48, 0x0c,
      0x18, 0x45, 0x51, 0x54, 0x15, 0x1A, 0x29, 0x0B, 0x0E, 0x1A, 0x29});
-static_assert(std::size(kOnedCodaCharacterEncoding) == 22, "Wrong size");
+static_assert(kOnedCodaCharacterEncoding.size() == 22, "Wrong size");
 
 const char kStartEndChars[] = {'A', 'B', 'C', 'D', 'T', 'N', '*', 'E',
                                'a', 'b', 'c', 'd', 't', 'n', 'e'};
@@ -149,7 +148,7 @@ DataVector<uint8_t> CBC_OnedCodaBarWriter::Encode(const ByteString& contents) {
         break;
     }
     int8_t code = 0;
-    for (size_t i = 0; i < std::size(kOnedCodaAlphabet); i++) {
+    for (size_t i = 0; i < kOnedCodaAlphabet.size(); i++) {
       if (ch == kOnedCodaAlphabet[i]) {
         code = kOnedCodaCharacterEncoding[i];
         break;

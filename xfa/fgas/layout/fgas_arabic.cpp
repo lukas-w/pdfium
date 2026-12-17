@@ -7,7 +7,6 @@
 #include "xfa/fgas/layout/fgas_arabic.h"
 
 #include <array>
-#include <iterator>
 
 #include "core/fxcrt/fx_unicode.h"
 #include "core/fxcrt/numerics/safe_conversions.h"
@@ -121,7 +120,7 @@ constexpr auto kFormTable = std::to_array<const FX_ARBFORMTABLE>({
 });
 constexpr uint16_t kFirstFormTableEntry = 0x0622;
 constexpr uint16_t kLastFormTableEntry =
-    kFirstFormTableEntry + std::size(kFormTable) - 1;
+    kFirstFormTableEntry + kFormTable.size() - 1;
 
 constexpr FX_ARAALEF kAlefTable[] = {
     {0x0622, 0xFEF5},
@@ -139,7 +138,7 @@ constexpr auto kShaddaTable = std::to_array<const uint16_t>({
 });
 constexpr uint16_t kFirstShaddaTableEntry = 0x064c;
 constexpr uint16_t kLastShaddaTableEntry =
-    kFirstShaddaTableEntry + std::size(kShaddaTable) - 1;
+    kFirstShaddaTableEntry + kShaddaTable.size() - 1;
 
 const FX_ARBFORMTABLE* GetArabicFormTable(wchar_t unicode) {
   if (unicode < kFirstFormTableEntry || unicode > kLastFormTableEntry) {

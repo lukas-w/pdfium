@@ -11,7 +11,6 @@
 #include <wctype.h>
 
 #include <array>
-#include <iterator>
 
 #include "build/build_config.h"
 #include "core/fxcrt/fx_extension.h"
@@ -128,7 +127,7 @@ int MonthFromTime(double t) {
   // Check for February onwards.
   static constexpr std::array<int, 11> kCumulativeDaysInMonths = {
       {59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365}};
-  for (size_t i = 0; i < std::size(kCumulativeDaysInMonths); ++i) {
+  for (size_t i = 0; i < kCumulativeDaysInMonths.size(); ++i) {
     if (day < kCumulativeDaysInMonths[i]) {
       return static_cast<int>(i) + 1;
     }
@@ -432,7 +431,7 @@ ConversionStatus FX_ParseDateUsingFormat(const WideString& value,
               if (chars_to_skip == KMonthAbbreviationLength) {
                 const WideString month_str =
                     value.Substr(value_idx, KMonthAbbreviationLength);
-                for (size_t m = 0; m < std::size(kMonths); ++m) {
+                for (size_t m = 0; m < kMonths.size(); ++m) {
                   if (month_str.EqualsASCIINoCase(kMonths[m])) {
                     month = static_cast<int>(m) + 1;
                     format_idx += 3;
@@ -471,7 +470,7 @@ ConversionStatus FX_ParseDateUsingFormat(const WideString& value,
               if (chars_to_skip <= kLongestFullMonthLength) {
                 WideString month_str = value.Substr(value_idx, chars_to_skip);
                 month_str.MakeLower();
-                for (size_t m = 0; m < std::size(kFullMonths); ++m) {
+                for (size_t m = 0; m < kFullMonths.size(); ++m) {
                   auto full_month = WideString::FromASCII(kFullMonths[m]);
                   full_month.MakeLower();
                   if (full_month.Contains(month_str.AsStringView())) {

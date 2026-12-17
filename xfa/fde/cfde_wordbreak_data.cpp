@@ -7,7 +7,6 @@
 #include "xfa/fde/cfde_wordbreak_data.h"
 
 #include <array>
-#include <iterator>
 
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/fx_system.h"
@@ -2841,7 +2840,7 @@ bool FX_CheckStateChangeForWordBreak(WordBreakProperty from,
 
 WordBreakProperty FX_GetWordBreakProperty(wchar_t wcCodePoint) {
   size_t index = static_cast<size_t>(wcCodePoint) / 2;
-  if (index >= std::size(kCodePointProperties)) {
+  if (index >= kCodePointProperties.size()) {
     return WordBreakProperty::kNone;
   }
 

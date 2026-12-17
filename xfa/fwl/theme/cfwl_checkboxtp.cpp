@@ -9,7 +9,6 @@
 #include <math.h>
 
 #include <array>
-#include <iterator>
 
 #include "core/fxge/cfx_path.h"
 #include "xfa/fde/cfde_textout.h"
@@ -145,8 +144,8 @@ void CFWL_CheckBoxTP::DrawSignStar(CFGAS_GEGraphics* pGraphics,
 
   path.MoveTo(points[0]);
   int next = 0;
-  for (size_t i = 0; i < std::size(points); ++i) {
-    next = (next + 2) % std::size(points);
+  for (size_t i = 0; i < points.size(); ++i) {
+    next = (next + 2) % points.size();
     path.LineTo(points[next]);
   }
 

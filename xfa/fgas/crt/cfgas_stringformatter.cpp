@@ -495,7 +495,7 @@ bool ParseLocaleTime(const WideString& wsTime,
         ResolveZone(tz_diff_minutes, pLocale, &hour, &minute);
       } else {
         // Search the timezone list. There are only 8 of them, so linear scan.
-        for (size_t i = 0; i < std::size(kFXLocaleTimeZoneData); ++i) {
+        for (size_t i = 0; i < kFXLocaleTimeZoneData.size(); ++i) {
           const FX_LOCALETIMEZONEINFO& info = kFXLocaleTimeZoneData[i];
           if (tz != info.name) {
             continue;

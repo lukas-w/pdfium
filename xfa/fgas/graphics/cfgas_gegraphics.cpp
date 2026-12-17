@@ -9,7 +9,6 @@
 #include <math.h>
 
 #include <array>
-#include <iterator>
 #include <memory>
 #include <utility>
 
@@ -110,8 +109,8 @@ const FX_HATCHDATA kHatchPlaceHolder = {
     }};
 
 const FX_HATCHDATA& GetHatchBitmapData(size_t index) {
-  return index < std::size(kHatchBitmapData) ? kHatchBitmapData[index]
-                                             : kHatchPlaceHolder;
+  return index < kHatchBitmapData.size() ? kHatchBitmapData[index]
+                                         : kHatchPlaceHolder;
 }
 
 }  // namespace

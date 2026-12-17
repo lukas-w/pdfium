@@ -71,7 +71,7 @@ int32_t GetAlphaNumericCode(int32_t code) {
     return -1;
   }
   size_t code_index = static_cast<size_t>(code - 32);
-  if (code_index >= std::size(kAlphaNumericTable)) {
+  if (code_index >= kAlphaNumericTable.size()) {
     return -1;
   }
   return kAlphaNumericTable[code_index];
