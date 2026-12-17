@@ -103,7 +103,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling clang format
   # and whatever else without interference from each other.
-  'clang_format_revision': '9f796802e5d633c96dbe97e0b6683d5e62594f9f',
+  'clang_format_revision': '65b9a76faeba5f10c1f331ad729b3bae89defbbb',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling clang
   # and whatever else without interference from each other.
