@@ -222,9 +222,6 @@ config("skia_library_config") {
   if (pdf_enable_freetype && use_blink && !use_system_freetype) {
     defines += [ "SK_FREETYPE_MINIMUM_RUNTIME_VERSION=(((FREETYPE_MAJOR) * 0x01000000) | ((FREETYPE_MINOR) * 0x00010000) | ((FREETYPE_PATCH) * 0x00000100))" ]
   }
-  if (pdf_enable_freetype && use_blink) {
-    defines += [ "SK_TYPEFACE_FACTORY_FREETYPE" ]
-  }
   if (is_win) {
     defines += [ "SK_TYPEFACE_FACTORY_DIRECTWRITE" ]
   }
