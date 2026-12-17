@@ -133,7 +133,6 @@ CXFA_Object* CFXJSE_Engine::ToObject(v8::Isolate* pIsolate,
   return ToObject(FXJSE_RetrieveObjectBinding(value.As<v8::Object>()));
 }
 
-
 // static
 CXFA_Object* CFXJSE_Engine::ToObject(CFXJSE_HostObject* pHostObj) {
   if (!pHostObj) {

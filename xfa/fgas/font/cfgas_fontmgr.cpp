@@ -398,7 +398,6 @@ uint16_t FX_GetUnicodeBit(wchar_t wcUnicode) {
   return x ? x->wBitField : FGAS_FONTUSB::kNoBitField;
 }
 
-
 RetainPtr<CFX_ReadOnlyFixedSizeDataVectorStream> CreateFontStream(
     CFX_FontMapper* font_mapper,
     size_t index) {

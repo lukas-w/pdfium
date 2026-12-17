@@ -23,8 +23,7 @@ constexpr size_t kImageSizeLimitBytes = 30 * 1024 * 1024;
 
 CPDF_ScaledRenderBuffer::CPDF_ScaledRenderBuffer(CFX_RenderDevice* device,
                                                  const FX_RECT& rect)
-    : device_(device),
-      rect_(rect) {}
+    : device_(device), rect_(rect) {}
 
 CPDF_ScaledRenderBuffer::~CPDF_ScaledRenderBuffer() = default;
 

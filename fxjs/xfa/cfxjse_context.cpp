@@ -28,7 +28,6 @@
 
 namespace {
 
-
 const char szCompatibleModeScript[] =
     "(function(global, list) {\n"
     "  'use strict';\n"

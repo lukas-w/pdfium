@@ -24,7 +24,6 @@ class CJS_TimerObj final : public CJS_Object {
   int GetTimerID() const { return timer_id_; }
 
  private:
-
   int timer_id_ = 0;  // Weak reference to GlobalTimer through global map.
 };
 

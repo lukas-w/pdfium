@@ -324,7 +324,10 @@ constexpr std::array<uint8_t, 8> kTestBytes = {0,   1,   84,  127,
 // different phase per (column, tap) so consecutive seeds exercise different
 // combinations -- deliberately, rather than hoping random search eventually
 // covers the same positions and weights.
-StretchHorzGroup BuildTestGroup(int seed, int gathered, uint32_t taps, bool wide) {
+StretchHorzGroup BuildTestGroup(int seed,
+                                int gathered,
+                                uint32_t taps,
+                                bool wide) {
   const int load_bytes = wide ? 32 : 16;
   const int max_pos = load_bytes - gathered;
   const std::array<int, 3> positions = {0, max_pos / 2, max_pos};

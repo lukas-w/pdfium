@@ -32,7 +32,6 @@ using pdfium::fxjse::kFuncTag;
 
 namespace {
 
-
 FXJSE_FUNCTION_DESCRIPTOR* AsFunctionDescriptor(void* ptr) {
   auto* result = static_cast<FXJSE_FUNCTION_DESCRIPTOR*>(ptr);
   return result && result->tag == kFuncTag ? result : nullptr;

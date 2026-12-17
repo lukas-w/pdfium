@@ -231,9 +231,9 @@ FPDF_BITMAP RenderTilingPatternToBitmap(CPDF_Pattern* pattern,
 
   // An uncolored pattern gets its color from the stroke/fill color operands.
   const CPDF_ColorState& color_state = page_obj->color_state();
-  const FX_COLORREF colorref =
-      use_stroke_color ? color_state.GetStrokeColorRef()
-                       : color_state.GetFillColorRef();
+  const FX_COLORREF colorref = use_stroke_color
+                                   ? color_state.GetStrokeColorRef()
+                                   : color_state.GetFillColorRef();
   // 0xFFFFFFFF is the unusable color, see FX_COLORREF.
   if (colorref == 0xFFFFFFFF) {
     return nullptr;
@@ -245,9 +245,8 @@ FPDF_BITMAP RenderTilingPatternToBitmap(CPDF_Pattern* pattern,
     return nullptr;
   }
   const CPDF_GeneralState& general_state = page_obj->general_state();
-  const float float_alpha = use_stroke_color
-                                ? general_state.GetStrokeAlpha()
-                                : general_state.GetFillAlpha();
+  const float float_alpha = use_stroke_color ? general_state.GetStrokeAlpha()
+                                             : general_state.GetFillAlpha();
   const int alpha = static_cast<int>(float_alpha * 255);
   if (!result_bitmap->CompositeMask(
           /*dest_left=*/0, /*dest_top=*/0, rect.Width(), rect.Height(),
@@ -276,9 +275,8 @@ FPDF_BITMAP GetRenderedPattern(FPDF_DOCUMENT document,
   }
 
   const CPDF_ColorState& color_state = object->color_state();
-  const CPDF_Color* color = use_stroke_color
-                                ? color_state.GetStrokeColor()
-                                : color_state.GetFillColor();
+  const CPDF_Color* color = use_stroke_color ? color_state.GetStrokeColor()
+                                             : color_state.GetFillColor();
   if (!color || !color->IsPattern()) {
     return nullptr;
   }

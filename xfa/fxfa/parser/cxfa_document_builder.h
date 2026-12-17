@@ -62,7 +62,7 @@ class CXFA_DocumentBuilder {
                         XFA_PacketType ePacketID);
 
   CXFA_Document* const node_factory_ = nullptr;  // OK, stack-only.
-  CXFA_Node* root_node_ = nullptr;     // OK, stack-only.
+  CXFA_Node* root_node_ = nullptr;               // OK, stack-only.
   UnownedPtr<CFX_XMLDocument> xml_doc_;
   size_t execute_recursion_depth_ = 0;
 };

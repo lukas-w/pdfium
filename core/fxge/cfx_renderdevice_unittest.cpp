@@ -126,8 +126,8 @@ TEST(CFXRenderDeviceTest, DrawPathSimpleLineLargeCoordinates) {
 
   const CFX_FillRenderOptions fill_options(
       CFX_FillRenderOptions::FillType::kWinding);
-  EXPECT_TRUE(device->DrawPath(path, nullptr, nullptr, 0xFF000000, 0,
-                               fill_options));
+  EXPECT_TRUE(
+      device->DrawPath(path, nullptr, nullptr, 0xFF000000, 0, fill_options));
 }
 
 TEST(CFXRenderDeviceTest, DrawPathStrokeOverflowingCoords) {

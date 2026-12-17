@@ -2,8 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include <array>
 #include <stdint.h>
+
+#include <array>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -17,10 +18,8 @@
 
 namespace {
 
-using JpxSeed = std::tuple<CJPX_Decoder::ColorSpaceOption,
-                           uint8_t,
-                           bool,
-                           std::vector<uint8_t>>;
+using JpxSeed = std::
+    tuple<CJPX_Decoder::ColorSpaceOption, uint8_t, bool, std::vector<uint8_t>>;
 
 // Relative to the source root.
 constexpr char kCorpusDir[] = "pdf/pdfium/fuzzers/corpora/pdf_jpx";
@@ -48,14 +47,14 @@ void DecodeJpx(CJPX_Decoder::ColorSpaceOption color_space_option,
                uint8_t resolution_levels_to_skip,
                bool strict_mode,
                pdfium::span<const uint8_t> data) {
-  DecodeJpxForFuzzing(data, color_space_option,
-                      resolution_levels_to_skip, strict_mode);
+  DecodeJpxForFuzzing(data, color_space_option, resolution_levels_to_skip,
+                      strict_mode);
 }
 
 }  // namespace
 
-FUZZ_TEST(PdfJpxFuzzTest, DecodeJpx).WithDomains(
-                 fuzztest::ElementOf({
+FUZZ_TEST(PdfJpxFuzzTest, DecodeJpx)
+    .WithDomains(fuzztest::ElementOf({
                      CJPX_Decoder::ColorSpaceOption::kNone,
                      CJPX_Decoder::ColorSpaceOption::kNormal,
                      CJPX_Decoder::ColorSpaceOption::kIndexed,

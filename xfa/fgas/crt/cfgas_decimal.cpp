@@ -65,7 +65,6 @@ inline void decimal_helper_mul10(uint64_t& phi, uint64_t& pmid, uint64_t& plo) {
   pmid = pdfium::truncated_cast<uint32_t>(pmid);
 }
 
-
 inline void decimal_helper_normalize(uint64_t& phi,
                                      uint64_t& pmid,
                                      uint64_t& plo) {
@@ -89,7 +88,6 @@ inline void decimal_helper_normalize_any(uint64_t nums[], uint8_t len) {
     }
   });
 }
-
 
 inline void decimal_helper_inc_any(uint64_t a[], uint8_t al) {
   UNSAFE_TODO({

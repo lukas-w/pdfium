@@ -1423,4 +1423,3 @@ bool CFX_RenderDevice::AttachAggImpl(RetainPtr<CFX_DIBitmap> pBitmap,
       std::move(pBitmap), bRgbByteOrder, std::move(pBackdropBitmap)));
   return true;
 }
-

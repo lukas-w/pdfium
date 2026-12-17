@@ -444,8 +444,8 @@ TEST(fxcrt, BidiStringRightLeftWeakLeftRight) {
 }
 
 TEST(fxcrt, BidiStringReverse) {
-  constexpr wchar_t kStr[] = {kLeftChar, kNeutralChar, kRightChar,
-                              kLeftWeakChar, kLeftChar, 0};
+  constexpr wchar_t kStr[] = {kLeftChar,     kNeutralChar, kRightChar,
+                              kLeftWeakChar, kLeftChar,    0};
   CFX_BidiString bidi(kStr, /*auto_order=*/true);
   EXPECT_EQ(CFX_BidiChar::Direction::kLeft, bidi.OverallDirection());
   bidi.SetOverallDirectionRight();

@@ -40,7 +40,6 @@
 #include "testing/utils/compare_coordinates.h"
 #include "testing/utils/hash.h"
 
-
 namespace {
 
 const wchar_t kStreamData[] =

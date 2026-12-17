@@ -1701,4 +1701,3 @@ bool CFX_RenderDevice::AttachSkiaImpl(RetainPtr<CFX_DIBitmap> pBitmap,
   SetDeviceDriver(std::move(driver));
   return true;
 }
-

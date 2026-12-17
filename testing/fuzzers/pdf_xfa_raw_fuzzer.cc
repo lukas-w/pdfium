@@ -100,8 +100,8 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
 
   // Compose the fuzzer
   std::string xfa_final_str;
-  xfa_final_str.reserve(
-      kTemplate.size() + xfa_stream_len.size() + xfa_string.size());
+  xfa_final_str.reserve(kTemplate.size() + xfa_stream_len.size() +
+                        xfa_string.size());
   xfa_final_str = kTemplate;
   xfa_final_str.replace(xfa_final_str.find("$1"), 2, xfa_stream_len);
   xfa_final_str.replace(xfa_final_str.find("$2"), 2, xfa_string);

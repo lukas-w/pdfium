@@ -446,8 +446,7 @@ void CStretchEngine::PlanHorzSpan(int start,
   const size_t original_group_count = horz_groups_.size();
   const size_t original_run_count = horz_runs_.size();
   const std::optional<StretchHorzRun> original_last_run =
-      horz_runs_.empty() ? std::nullopt
-                         : std::make_optional(horz_runs_.back());
+      horz_runs_.empty() ? std::nullopt : std::make_optional(horz_runs_.back());
   int fitting = 0;
   for (int i = 0; i < candidate_groups; ++i) {
     std::optional<StretchHorzGroup> group =
