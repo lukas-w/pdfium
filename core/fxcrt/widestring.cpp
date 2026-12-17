@@ -85,7 +85,7 @@ std::optional<size_t> GuessSizeForVSWPrintf(const wchar_t* pFormat,
     }
     if (iWidth == 0) {
       iWidth = StringToInt(view);
-      while (FXSYS_IsDecimalDigit(static_cast<wchar_t>(view.Front()))) {
+      while (FXSYS_IsDecimalDigit(pdfium::sign_cast<wchar_t>(view.Front()))) {
         view = view.Substr(1u);
       }
     }
@@ -101,7 +101,7 @@ std::optional<size_t> GuessSizeForVSWPrintf(const wchar_t* pFormat,
         view = view.Substr(1u);
       } else {
         iPrecision = StringToInt(view);
-        while (FXSYS_IsDecimalDigit(static_cast<wchar_t>(view.Front()))) {
+        while (FXSYS_IsDecimalDigit(pdfium::sign_cast<wchar_t>(view.Front()))) {
           view = view.Substr(1u);
         }
       }

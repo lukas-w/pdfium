@@ -12,6 +12,7 @@
 #include <optional>
 
 #include "core/fxcrt/css/cfx_cssvalue.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/widestring.h"
 
 class CFX_CSSValueListParser {
@@ -34,7 +35,9 @@ class CFX_CSSValueListParser {
   void Advance() { cur_ = cur_.Substr(1); }
 
   // Safe to call even when input exhausted, returns NUL.
-  wchar_t CurrentChar() const { return static_cast<wchar_t>(cur_.Front()); }
+  wchar_t CurrentChar() const {
+    return pdfium::sign_cast<wchar_t>(cur_.Front());
+  }
 
   size_t SkipToChar(wchar_t wch);
   size_t SkipToCharMatchingParens(wchar_t wch);

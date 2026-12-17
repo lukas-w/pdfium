@@ -10,6 +10,7 @@
 #include <iterator>
 
 #include "core/fxcrt/fx_unicode.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "xfa/fgas/layout/cfgas_char.h"
 
 namespace {
@@ -158,7 +159,7 @@ const FX_ARBFORMTABLE* ParseChar(const CFGAS_Char* pTC,
   }
 
   *eType = pTC->GetCharType();
-  *wChar = static_cast<wchar_t>(pTC->char_code());
+  *wChar = pdfium::strict_cast<wchar_t>(pTC->char_code());
   const FX_ARBFORMTABLE* pFT = GetArabicFormTable(*wChar);
   if (!pFT || *eType >= CharType::kArabicNormal) {
     *eType = CharType::kUnknown;

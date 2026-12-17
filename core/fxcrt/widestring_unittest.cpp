@@ -14,6 +14,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/containers/contains.h"
 #include "core/fxcrt/fx_string.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxcrt/span.h"
 #include "core/fxcrt/utf16.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -1573,9 +1574,9 @@ TEST(WideStringView, FromVector) {
 
 TEST(WideStringView, ElementAccess) {
   WideStringView abc(L"abc");
-  EXPECT_EQ(L'a', static_cast<wchar_t>(abc[0]));
-  EXPECT_EQ(L'b', static_cast<wchar_t>(abc[1]));
-  EXPECT_EQ(L'c', static_cast<wchar_t>(abc[2]));
+  EXPECT_EQ(L'a', pdfium::sign_cast<wchar_t>(abc[0]));
+  EXPECT_EQ(L'b', pdfium::sign_cast<wchar_t>(abc[1]));
+  EXPECT_EQ(L'c', pdfium::sign_cast<wchar_t>(abc[2]));
   EXPECT_DEATH_IF_SUPPORTED({ abc[4]; }, "");
 }
 

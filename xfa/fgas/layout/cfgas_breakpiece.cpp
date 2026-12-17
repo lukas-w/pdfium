@@ -38,7 +38,7 @@ WideString CFGAS_BreakPiece::GetString() const {
   WideString ret;
   ret.Reserve(char_count_);
   for (int32_t i = start_char_; i < start_char_ + char_count_; i++) {
-    ret += static_cast<wchar_t>((*chars_)[i].char_code());
+    ret += pdfium::strict_cast<wchar_t>((*chars_)[i].char_code());
   }
   return ret;
 }

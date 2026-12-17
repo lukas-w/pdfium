@@ -56,13 +56,13 @@ CFX_CTTNameTable::CFX_CTTNameTable(pdfium::span<const uint8_t> name_table) {
     if (nPlatformID != 1) {
       family.Reserve(nNameLength / 2);
       for (uint16_t j = 0; j < nNameLength / 2; ++j) {
-        family += static_cast<wchar_t>(
+        family += pdfium::strict_cast<wchar_t>(
             ReadUInt16FromSpanAtOffset(str, nNameOffset + j * 2));
       }
     } else {
       family.Reserve(nNameLength);
       for (uint16_t j = 0; j < nNameLength; ++j) {
-        family += static_cast<wchar_t>(str[nNameOffset + j]);
+        family += pdfium::strict_cast<wchar_t>(str[nNameOffset + j]);
       }
     }
     family_names_.push_back(std::move(family));

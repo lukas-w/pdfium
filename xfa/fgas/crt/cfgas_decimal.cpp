@@ -237,7 +237,7 @@ CFGAS_Decimal::CFGAS_Decimal(WideStringView str) {
       str = str.Substr(1);
       continue;
     }
-    if (!FXSYS_IsDecimalDigit(static_cast<wchar_t>(str.Front()))) {
+    if (!FXSYS_IsDecimalDigit(pdfium::sign_cast<wchar_t>(str.Front()))) {
       break;
     }
     hi_ = hi_ * 0xA + Rshift32Bit(pdfium::strict_cast<uint64_t>(mid_) * 0xA);

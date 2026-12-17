@@ -914,7 +914,7 @@ size_t CFGAS_TxtBreak::GetDisplayPos(const Run& run,
       }
     }
     if (iWidth > 0) {
-      wPrev = static_cast<wchar_t>(form_chars[0].wch);
+      wPrev = pdfium::strict_cast<wchar_t>(form_chars[0].wch);
     }
     wLast = wch;
   }
