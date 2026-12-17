@@ -495,15 +495,12 @@ bool ParseLocaleTime(const WideString& wsTime,
         ResolveZone(tz_diff_minutes, pLocale, &hour, &minute);
       } else {
         // Search the timezone list. There are only 8 of them, so linear scan.
-        for (size_t i = 0; i < kFXLocaleTimeZoneData.size(); ++i) {
-          const FX_LOCALETIMEZONEINFO& info = kFXLocaleTimeZoneData[i];
-          if (tz != info.name) {
-            continue;
+        for (const FX_LOCALETIMEZONEINFO& info : kFXLocaleTimeZoneData) {
+          if (tz == info.name) {
+            hour += info.iHour;
+            minute += info.iHour > 0 ? info.iMinute : -info.iMinute;
+            break;
           }
-
-          hour += info.iHour;
-          minute += info.iHour > 0 ? info.iMinute : -info.iMinute;
-          break;
         }
       }
     } else if (symbol.EqualsASCII("z")) {
