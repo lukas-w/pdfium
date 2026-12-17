@@ -112,7 +112,7 @@ float CBC_OneDimWriter::CalcTextInfo(const ByteString& text,
   float char_width = 0;
   for (size_t i = 0; i < length; ++i) {
     charcodes[i] = text[i];
-    int32_t glyph_code = charmap_resolver->GlyphFromCharCode(charcodes[i]);
+    uint32_t glyph_code = charmap_resolver->GlyphFromCharCode(charcodes[i]);
     int glyph_value = cFont->GetGlyphWidth(glyph_code);
     char_width += (glyph_value * fontSize / 1000.0);
   }
