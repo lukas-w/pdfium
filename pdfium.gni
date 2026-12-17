@@ -102,8 +102,5 @@ assert(
 assert(!pdf_bundle_freetype || pdf_enable_freetype,
        "pdf_bundle_freetype=true requires pdf_enable_freetype=true")
 
-assert(pdf_use_skia || pdf_enable_freetype,
-       "pdf_enable_freetype=true is required when building without Skia")
-
 assert(enable_rust, "enable_rust=true is required to build PDFium")
 assert(enable_rust_cxx, "enable_rust_cxx=true is required to build PDFium")
