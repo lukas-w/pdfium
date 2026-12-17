@@ -120,7 +120,7 @@ std::unique_ptr<CFX_GlyphBitmap> CFX_GlyphCache::RenderGlyph(
 const CFX_Path* CFX_GlyphCache::LoadGlyphPath(const CFX_Font* font,
                                               uint32_t glyph_index,
                                               int dest_width) {
-  if (!face_ || glyph_index == CFX_Font::kInvalidGlyphIndex) {
+  if (!face_ || glyph_index == CFX_Face::kInvalidGlyphIndex) {
     return nullptr;
   }
 
@@ -147,7 +147,7 @@ const CFX_GlyphBitmap* CFX_GlyphCache::LoadGlyphBitmap(
     int dest_width,
     FontAntiAliasingMode anti_alias,
     CFX_TextRenderOptions* text_options) {
-  if (glyph_index == CFX_Font::kInvalidGlyphIndex) {
+  if (glyph_index == CFX_Face::kInvalidGlyphIndex) {
     return nullptr;
   }
 

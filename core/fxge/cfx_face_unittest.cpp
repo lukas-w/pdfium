@@ -35,8 +35,8 @@ TEST(CFXFaceTest, BuiltInGenericFontScaling) {
   subst_font.SetIsBuiltInGenericFont();
 
   EXPECT_TRUE(face->SelectCharMap(fxge::FontEncoding::kAdobeCustom));
-  int gid_x = face->GetCharIndex(120);
-  ASSERT_EQ(gid_x, 103);
+  uint32_t gid_x = face->GetCharIndex(120);
+  ASSERT_EQ(gid_x, 103u);
 
   int unscaled_width = face->GetGlyphWidth(gid_x, /*dest_width=*/0,
                                            /*weight=*/0, &subst_font);
@@ -111,9 +111,8 @@ TEST(CFXFaceTest, RenderGlyphOverflowingMatrix) {
   ASSERT_TRUE(face);
 
   ASSERT_TRUE(face->SelectCharMap(fxge::FontEncoding::kAdobeCustom));
-  int gid_x = face->GetCharIndex(120);
-  ASSERT_GT(gid_x, 0);
-  const uint32_t glyph_index = static_cast<uint32_t>(gid_x);
+  const uint32_t glyph_index = face->GetCharIndex(120);
+  ASSERT_GT(glyph_index, 0u);
 
   const std::array<CFX_Matrix, 5> overflow_matrices = {
       CFX_Matrix(12.0f, 0.0f, 0.0f, 2.1e27f, 0.0f, 0.0f),

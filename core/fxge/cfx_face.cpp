@@ -1578,7 +1578,7 @@ ByteString CFX_Face::GetGlyphName(uint32_t glyph_index) {
   NOTREACHED();
 }
 
-int CFX_Face::GetCharIndex(uint32_t code) {
+uint32_t CFX_Face::GetCharIndex(uint32_t code) {
 #if defined(PDF_ENABLE_FONTATIONS)
   if (CFX_GEModule::IsFontations()) {
     const bool unicode_or_none =
@@ -1586,11 +1586,10 @@ int CFX_Face::GetCharIndex(uint32_t code) {
         selected_encoding_ == fxge::FontEncoding::kNone;
     if (IsPostScriptFont()) {
       if (unicode_or_none) {
-        return static_cast<int>(skrifa_font_->font->unicode_to_gid(code));
+        return skrifa_font_->font->unicode_to_gid(code);
       }
       if (code <= 0xFF) {
-        return static_cast<int>(
-            skrifa_font_->font->code_to_gid(static_cast<uint8_t>(code)));
+        return skrifa_font_->font->code_to_gid(static_cast<uint8_t>(code));
       }
       return 0;
     }
@@ -1598,18 +1597,18 @@ int CFX_Face::GetCharIndex(uint32_t code) {
       uint32_t gid = skrifa_font_->font->cmap_char_to_gid(
           selected_charmap_index_.value(), code);
       if (gid != 0) {
-        return static_cast<int>(gid);
+        return gid;
       }
     }
     if (unicode_or_none) {
       uint32_t gid = skrifa_font_->font->unicode_to_gid(code);
       if (gid != 0) {
-        return static_cast<int>(gid);
+        return gid;
       }
     }
     if (selected_charmap_index_.has_value()) {
-      return static_cast<int>(skrifa_font_->font->cmap_char_to_gid(
-          selected_charmap_index_.value(), code));
+      return skrifa_font_->font->cmap_char_to_gid(
+          selected_charmap_index_.value(), code);
     }
     return 0;
   }
@@ -1623,10 +1622,10 @@ int CFX_Face::GetCharIndex(uint32_t code) {
   NOTREACHED();
 }
 
-int CFX_Face::GetNameIndex(const char* name) {
+uint32_t CFX_Face::GetNameIndex(const char* name) {
 #if defined(PDF_ENABLE_FONTATIONS)
   if (CFX_GEModule::IsFontations()) {
-    return static_cast<int>(skrifa_font_->font->name_index(name));
+    return skrifa_font_->font->name_index(name);
   }
 #endif  // defined(PDF_ENABLE_FONTATIONS)
 #if defined(PDF_ENABLE_FREETYPE)
@@ -1744,11 +1743,12 @@ std::optional<FX_RECT> CFX_Face::GetFontGlyphBBox(uint32_t glyph_index) {
 #endif  // defined(PDF_ENABLE_FREETYPE)
 }
 
-FX_RECT CFX_Face::GetCharBBox(uint32_t code, int glyph_index) {
+FX_RECT CFX_Face::GetCharBBox(uint32_t code, uint32_t glyph_index) {
   FX_RECT rect;
 #if defined(PDF_ENABLE_FONTATIONS)
   if (CFX_GEModule::IsFontations()) {
-    if (glyph_index < 0 || LoadGlyph(glyph_index, /*scale=*/false) != 0) {
+    if (glyph_index == kInvalidGlyphIndex ||
+        LoadGlyph(glyph_index, /*scale=*/false) != 0) {
       return rect;
     }
     rect = GetGlyphBBox(glyph_index);
@@ -2165,7 +2165,7 @@ SkTypeface* CFX_Face::GetOrCreateSkTypeface() {
 CFX_Face::~CFX_Face() = default;
 
 #if defined(PDF_ENABLE_FREETYPE)
-void CFX_Face::AdjustVariationParams(int glyph_index,
+void CFX_Face::AdjustVariationParams(uint32_t glyph_index,
                                      int dest_width,
                                      int weight) {
   DCHECK_GE(dest_width, 0);

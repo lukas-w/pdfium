@@ -271,8 +271,8 @@ TEST(FxSkrifaTest, TestType1Face) {
   EXPECT_NE(face->GetBBox(), FX_RECT(-1000, -1000, 1000, 1000));
 
   EXPECT_TRUE(face->SelectCharMap(fxge::FontEncoding::kAdobeCustom));
-  int gid_x = face->GetCharIndex(120);
-  EXPECT_EQ(gid_x, 103);
+  uint32_t gid_x = face->GetCharIndex(120);
+  EXPECT_EQ(gid_x, 103u);
 
   EXPECT_TRUE(face->SelectCharMap(fxge::FontEncoding::kUnicode));
   EXPECT_EQ(face->GetCharIndex(L'x'), gid_x);
@@ -334,8 +334,8 @@ TEST(FxSkrifaTest, TestBareCffFace) {
             fxge::FontEncoding::kAdobeCustom);
 
   EXPECT_TRUE(face->SelectCharMap(fxge::FontEncoding::kAdobeCustom));
-  int gid_x = face->GetCharIndex(120);
-  EXPECT_EQ(gid_x, 222);
+  uint32_t gid_x = face->GetCharIndex(120);
+  EXPECT_EQ(gid_x, 222u);
 
   EXPECT_TRUE(face->SelectCharMap(fxge::FontEncoding::kUnicode));
   EXPECT_EQ(face->GetCharIndex(L'x'), gid_x);

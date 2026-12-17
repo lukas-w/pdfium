@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "core/fxge/cfx_cttgsubtable.h"
+#include "core/fxge/cfx_face.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "testing/utils/file_util.h"
 #include "testing/utils/path_service.h"
@@ -38,7 +39,7 @@ TEST(CfxFontTest, GetCharBBox) {
   EXPECT_EQ(FX_RECT(0, 812, 1000, -199), *bbox);
 
   std::optional<FX_RECT> invalid_bbox =
-      font.GetCharBBox(33, CFX_Font::kInvalidGlyphIndex);
+      font.GetCharBBox(33, CFX_Face::kInvalidGlyphIndex);
   ASSERT_TRUE(invalid_bbox.has_value());
   EXPECT_EQ(FX_RECT(0, 0, 0, 0), *invalid_bbox);
 }
