@@ -1621,8 +1621,14 @@ void CPDF_StreamContentParser::AddPathObject(
     return;
   }
 
+  const bool stroke = render_type == RenderType::kStroke;
+  const bool should_paint =
+      stroke || fill_type != CFX_FillRenderOptions::FillType::kNoFill;
+  const bool should_clip =
+      path_clip_type != CFX_FillRenderOptions::FillType::kNoFill;
+
   if (path_points.size() == 1) {
-    if (path_clip_type != CFX_FillRenderOptions::FillType::kNoFill) {
+    if (should_clip) {
       CPDF_Path path;
       path.AppendRect(0, 0, 0, 0);
       cur_states_->mutable_clip_path().AppendPathWithAutoMerge(
@@ -1661,17 +1667,16 @@ void CPDF_StreamContentParser::AddPathObject(
 
   CFX_Matrix matrix =
       cur_states_->current_transformation_matrix() * mt_content_to_user_;
-  bool bStroke = render_type == RenderType::kStroke;
-  if (bStroke || fill_type != CFX_FillRenderOptions::FillType::kNoFill) {
-    auto pPathObj = std::make_unique<CPDF_PathObject>(GetCurrentStreamIndex());
-    pPathObj->set_stroke(bStroke);
-    pPathObj->set_filltype(fill_type);
-    pPathObj->path() = path;
-    SetGraphicStates(pPathObj.get(), true, false, true);
-    pPathObj->SetPathMatrix(matrix);
-    object_holder_->AppendPageObject(std::move(pPathObj));
+  if (should_paint) {
+    auto path_obj = std::make_unique<CPDF_PathObject>(GetCurrentStreamIndex());
+    path_obj->set_stroke(stroke);
+    path_obj->set_filltype(fill_type);
+    path_obj->path() = path;
+    SetGraphicStates(path_obj.get(), true, false, true);
+    path_obj->SetPathMatrix(matrix);
+    object_holder_->AppendPageObject(std::move(path_obj));
   }
-  if (path_clip_type != CFX_FillRenderOptions::FillType::kNoFill) {
+  if (should_clip) {
     if (!matrix.IsIdentity()) {
       path.Transform(matrix);
     }
