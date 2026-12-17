@@ -13,6 +13,7 @@
 #include <iterator>
 
 #include "core/fxcrt/check_op.h"
+#include "core/fxcrt/containers/extend.h"
 #include "core/fxcrt/fx_system.h"
 
 namespace {
@@ -365,8 +366,8 @@ void CFX_Path::AppendPoint(const CFX_PointF& point, Point::Type type) {
   points_.emplace_back(point, type, /*close=*/false);
 }
 
-void CFX_Path::AppendPointAndClose(const CFX_PointF& point, Point::Type type) {
-  points_.emplace_back(point, type, /*close=*/true);
+void CFX_Path::AppendPoints(pdfium::span<const Point> points) {
+  pdfium::Extend(points_, points);
 }
 
 void CFX_Path::AppendLine(const CFX_PointF& pt1, const CFX_PointF& pt2) {

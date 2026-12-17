@@ -14,6 +14,7 @@
 
 #include "core/fxcrt/fx_coordinates.h"
 #include "core/fxcrt/retain_ptr.h"
+#include "core/fxcrt/span.h"
 
 class CFX_Path {
  public:
@@ -68,7 +69,8 @@ class CFX_Path {
   void AppendRect(float left, float bottom, float right, float top);
   void AppendLine(const CFX_PointF& pt1, const CFX_PointF& pt2);
   void AppendPoint(const CFX_PointF& point, Point::Type type);
-  void AppendPointAndClose(const CFX_PointF& point, Point::Type type);
+  // Appends `points`, which must not overlap with GetPoints().
+  void AppendPoints(pdfium::span<const Point> points);
   void ClosePath();
 
  private:

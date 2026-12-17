@@ -106,3 +106,43 @@ TEST_F(CPDFStreamContentParserPathTest, PathsDoNotKeepPointsOfPreviousPaths) {
     EXPECT_EQ(test_case.is_clip, path_obj->clip_path().HasRef());
   }
 }
+
+TEST_F(CPDFStreamContentParserPathTest, LargePathFollowedByAnotherPath) {
+  // Exceeds kMaxRetainedPathPoints (256) so the parser frees the path point
+  // buffer before parsing the next path.
+  static constexpr size_t kLargePathLineCount = 256;
+  ByteString contents;
+  contents.Reserve(kLargePathLineCount * 6 + 32);
+  contents = "0 0 m ";
+  for (size_t i = 0; i < kLargePathLineCount; ++i) {
+    contents += "1 0 l ";
+  }
+  contents += "S 9 9 m 8 8 l S\n";
+
+  CPDF_TestDocument doc;
+  CPDF_PageObjectHolder holder(&doc, pdfium::MakeRetain<CPDF_Dictionary>(),
+                               nullptr, nullptr);
+  CPDF_Form::RecursionState recursion_state;
+  CPDF_StreamContentParser parser(&doc, nullptr, nullptr, nullptr, &holder,
+                                  nullptr, CFX_FloatRect(), nullptr,
+                                  &recursion_state);
+  EXPECT_EQ(contents.GetLength(),
+            parser.Parse(contents.unsigned_span(), /*start_offset=*/0,
+                         /*max_cost=*/0, /*stream_start_offsets=*/{0}));
+  ASSERT_EQ(2u, holder.GetPageObjectCount());
+
+  const CPDF_PathObject* large_path_obj =
+      holder.GetPageObjectByIndex(0)->AsPath();
+  ASSERT_TRUE(large_path_obj);
+  EXPECT_EQ(kLargePathLineCount + 1, large_path_obj->path().GetPoints().size());
+
+  const CPDF_PathObject* next_path_obj =
+      holder.GetPageObjectByIndex(1)->AsPath();
+  ASSERT_TRUE(next_path_obj);
+  const std::vector<CFX_Path::Point>& points =
+      next_path_obj->path().GetPoints();
+  ASSERT_EQ(2u, points.size());
+  EXPECT_EQ(CFX_PointF(9, 9), points[0].point_);
+  EXPECT_EQ(CFX_PointF(8, 8), points[1].point_);
+  EXPECT_FALSE(next_path_obj->clip_path().HasRef());
+}

@@ -5,6 +5,7 @@
 #include "core/fxge/cfx_path.h"
 
 #include "core/fxcrt/fx_coordinates.h"
+#include "core/fxcrt/span.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 TEST(CFXPath, BasicTest) {
@@ -180,7 +181,8 @@ TEST(CFXPath, ClosePath) {
   EXPECT_TRUE(path.IsRect());
   EXPECT_EQ(CFX_FloatRect(0, 0, 1, 1), path.GetRect(nullptr));
 
-  path.AppendPointAndClose({0, 0}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 0}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(5u, path.GetPoints().size());
   EXPECT_EQ(CFX_Path::Point::Type::kLine, path.GetType(3));
   EXPECT_TRUE(path.IsClosingFigure(3));
@@ -231,7 +233,8 @@ TEST(CFXPath, FivePointRect) {
   path.AppendPoint({1, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(5u, path.GetPoints().size());
   EXPECT_TRUE(path.IsRect());
   EXPECT_EQ(CFX_FloatRect(0, 0, 2, 1), path.GetRect(nullptr));
@@ -242,7 +245,8 @@ TEST(CFXPath, FivePointRect) {
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 0.1f}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 0.1f}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(5u, path.GetPoints().size());
   EXPECT_TRUE(path.IsRect());
   EXPECT_EQ(CFX_FloatRect(0, 0, 2, 1), path.GetRect(nullptr));
@@ -287,7 +291,8 @@ TEST(CFXPath, SixPlusPointRect) {
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(6u, path.GetPoints().size());
   EXPECT_TRUE(path.IsRect());
   EXPECT_EQ(CFX_FloatRect(0, 0, 2, 1), path.GetRect(nullptr));
@@ -317,7 +322,8 @@ TEST(CFXPath, GetRectOppositeCorner) {
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 0}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 0}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(CFX_PointF(2, 0), path.GetPoints()[2].point_);
   EXPECT_EQ(CFX_PointF(2, 1), path.GetRectOppositeCorner());
 
@@ -327,7 +333,8 @@ TEST(CFXPath, GetRectOppositeCorner) {
   path.AppendPoint({1, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(CFX_PointF(2, 0), path.GetPoints()[2].point_);
   EXPECT_EQ(CFX_PointF(2, 1), path.GetRectOppositeCorner());
 
@@ -335,7 +342,8 @@ TEST(CFXPath, GetRectOppositeCorner) {
   path.AppendPoint({0, 0}, CFX_Path::Point::Type::kMove);
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({3, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   EXPECT_FALSE(path.GetRectOppositeCorner().has_value());
 }
 
@@ -348,7 +356,8 @@ TEST(CFXPath, SixPlusPointRectWithCollinearPoints) {
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({1, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({0, 0}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(6u, path.GetPoints().size());
   EXPECT_TRUE(path.IsRect());
   EXPECT_EQ(CFX_FloatRect(0, 0, 2, 1), path.GetRect(nullptr));
@@ -363,7 +372,8 @@ TEST(CFXPath, SixPlusPointRectWithCollinearPoints) {
   path.AppendPoint({2, 0.5f}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 0}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 0}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   EXPECT_TRUE(path.IsRect());
   EXPECT_EQ(CFX_FloatRect(0, 0, 2, 1), path.GetRect(nullptr));
 
@@ -375,7 +385,8 @@ TEST(CFXPath, SixPlusPointRectWithCollinearPoints) {
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({1, 1}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 0}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 0}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(7u, path.GetPoints().size());
   EXPECT_TRUE(path.IsRect());
   EXPECT_EQ(CFX_FloatRect(60, 70, 62, 72), path.GetRect(&kScaleMatrix));
@@ -387,7 +398,8 @@ TEST(CFXPath, SixPlusPointRectWithCollinearPoints) {
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({1, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   ASSERT_EQ(6u, path.GetPoints().size());
   EXPECT_TRUE(path.IsRect());
   EXPECT_EQ(CFX_FloatRect(0, 0, 2, 1), path.GetRect(nullptr));
@@ -401,7 +413,8 @@ TEST(CFXPath, SixPlusPointRectWithCollinearPoints) {
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 0}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 0}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   EXPECT_FALSE(path.IsRect());
   EXPECT_FALSE(path.GetRect(nullptr).has_value());
 
@@ -412,7 +425,8 @@ TEST(CFXPath, SixPlusPointRectWithCollinearPoints) {
   path.AppendPoint({2, 2}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 3}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({0, 3}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 0}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 0}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   EXPECT_FALSE(path.IsRect());
   EXPECT_FALSE(path.GetRect(nullptr).has_value());
 }
@@ -432,7 +446,8 @@ TEST(CFXPath, NotRect) {
   path.AppendPoint({0, 0}, CFX_Path::Point::Type::kMove);
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({3, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   EXPECT_FALSE(path.IsRect());
   EXPECT_FALSE(path.GetRect(nullptr).has_value());
   EXPECT_EQ(CFX_FloatRect(0, 0, 3, 1), path.GetBoundingBox());
@@ -441,7 +456,8 @@ TEST(CFXPath, NotRect) {
   path.AppendPoint({0, 0}, CFX_Path::Point::Type::kMove);
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kMove);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kMove);
+  path.ClosePath();
   EXPECT_FALSE(path.IsRect());
   EXPECT_FALSE(path.GetRect(nullptr).has_value());
   EXPECT_EQ(CFX_FloatRect(0, 0, 2, 1), path.GetBoundingBox());
@@ -450,7 +466,8 @@ TEST(CFXPath, NotRect) {
   path.AppendPoint({0, 0}, CFX_Path::Point::Type::kMove);
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({3, 0}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({0, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   EXPECT_FALSE(path.IsRect());
   EXPECT_FALSE(path.GetRect(nullptr).has_value());
   EXPECT_EQ(CFX_FloatRect(0, 0, 3, 1), path.GetBoundingBox());
@@ -479,7 +496,8 @@ TEST(CFXPath, NotRect) {
   path.AppendPoint({0, 0}, CFX_Path::Point::Type::kMove);
   path.AppendPoint({2, 0}, CFX_Path::Point::Type::kLine);
   path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
-  path.AppendPointAndClose({2, 1}, CFX_Path::Point::Type::kLine);
+  path.AppendPoint({2, 1}, CFX_Path::Point::Type::kLine);
+  path.ClosePath();
   path.AppendPoint({0, 1}, CFX_Path::Point::Type::kLine);
   EXPECT_FALSE(path.IsRect());
   EXPECT_FALSE(path.GetRect(nullptr).has_value());
@@ -533,6 +551,42 @@ TEST(CFXPath, Append) {
   EXPECT_EQ(CFX_PointF(5, 6), path.GetPoint(1));
   EXPECT_EQ(CFX_PointF(65, 82), path.GetPoint(2));
   EXPECT_EQ(CFX_PointF(65, 82), path.GetPoint(3));
+}
+
+TEST(CFXPath, AppendPoints) {
+  CFX_Path src;
+  src.AppendPoint({1, 2}, CFX_Path::Point::Type::kMove);
+  src.AppendPoint({3, 4}, CFX_Path::Point::Type::kBezier);
+  src.AppendPoint({5, 6}, CFX_Path::Point::Type::kLine);
+  src.ClosePath();
+
+  CFX_Path path;
+  path.AppendPoints({});
+  EXPECT_TRUE(path.GetPoints().empty());
+
+  path.AppendPoints(src.GetPoints());
+  ASSERT_EQ(3u, path.GetPoints().size());
+  EXPECT_EQ(CFX_PointF(1, 2), path.GetPoint(0));
+  EXPECT_EQ(CFX_Path::Point::Type::kMove, path.GetType(0));
+  EXPECT_FALSE(path.IsClosingFigure(0));
+  EXPECT_EQ(CFX_PointF(3, 4), path.GetPoint(1));
+  EXPECT_EQ(CFX_Path::Point::Type::kBezier, path.GetType(1));
+  EXPECT_FALSE(path.IsClosingFigure(1));
+  EXPECT_EQ(CFX_PointF(5, 6), path.GetPoint(2));
+  EXPECT_EQ(CFX_Path::Point::Type::kLine, path.GetType(2));
+  EXPECT_TRUE(path.IsClosingFigure(2));
+
+  // Appending to a path with points keeps the existing points.
+  path.AppendPoints(pdfium::span(src.GetPoints()).first<1u>());
+  ASSERT_EQ(4u, path.GetPoints().size());
+  EXPECT_EQ(CFX_PointF(5, 6), path.GetPoint(2));
+  EXPECT_TRUE(path.IsClosingFigure(2));
+  EXPECT_EQ(CFX_PointF(1, 2), path.GetPoint(3));
+  EXPECT_EQ(CFX_Path::Point::Type::kMove, path.GetType(3));
+  EXPECT_FALSE(path.IsClosingFigure(3));
+
+  path.AppendPoints({});
+  EXPECT_EQ(4u, path.GetPoints().size());
 }
 
 TEST(CFXPath, GetBoundingBoxForStrokePath) {
