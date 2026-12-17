@@ -378,8 +378,10 @@ FPDFText_SetText(FPDF_PAGEOBJECT text_object, FPDF_WIDESTRING text) {
   WideString encoded_text = UNSAFE_BUFFERS(WideStringFromFPDFWideString(text));
   ByteString byte_text;
   for (wchar_t wc : encoded_text) {
-    text_obj->GetFont()->AppendChar(
-        &byte_text, text_obj->GetFont()->CharCodeFromUnicode(wc));
+    uint32_t charcode = text_obj->GetFont()->CharCodeFromUnicode(wc);
+    if (charcode != CPDF_Font::kInvalidCharCode) {
+      text_obj->GetFont()->AppendChar(&byte_text, charcode);
+    }
   }
   if (byte_text.IsEmpty()) {
     return false;
@@ -821,7 +823,10 @@ FPDF_EXPORT FPDF_BOOL FPDF_CALLCONV FPDFFont_GetGlyphWidth(FPDF_FONT font,
     return false;
   }
 
-  uint32_t charcode = pFont->CharCodeFromUnicode(static_cast<wchar_t>(glyph));
+  uint32_t charcode = pFont->CharCodeFromUnicode(glyph);
+  if (charcode == CPDF_Font::kInvalidCharCode) {
+    return false;
+  }
 
   CPDF_CIDFont* pCIDFont = pFont->AsCIDFont();
   if (pCIDFont && pCIDFont->IsVertWriting()) {
@@ -841,12 +846,10 @@ FPDFFont_GetGlyphPath(FPDF_FONT font, uint32_t glyph, float font_size) {
     return nullptr;
   }
 
-  auto maybe_glyph = pdfium::try_cast<wchar_t>(glyph);
-  if (!maybe_glyph.has_value()) {
+  uint32_t charcode = pFont->CharCodeFromUnicode(glyph);
+  if (charcode == CPDF_Font::kInvalidCharCode) {
     return nullptr;
   }
-
-  uint32_t charcode = pFont->CharCodeFromUnicode(maybe_glyph.value());
   static constexpr float kCharCodePosition = 0;
   std::vector<TextCharPos> pos = pFont->GetCharPosList(
       pdfium::span_from_ref(charcode), pdfium::span_from_ref(kCharCodePosition),

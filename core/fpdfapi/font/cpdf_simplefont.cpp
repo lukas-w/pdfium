@@ -132,9 +132,9 @@ WideString CPDF_SimpleFont::UnicodeFromCharCode(uint32_t charcode) const {
   return WideString(ret);
 }
 
-uint32_t CPDF_SimpleFont::CharCodeFromUnicode(wchar_t unicode) const {
+uint32_t CPDF_SimpleFont::CharCodeFromUnicode(uint32_t unicode) const {
   uint32_t ret = CPDF_Font::CharCodeFromUnicode(unicode);
-  if (ret) {
+  if (ret != kInvalidCharCode) {
     return ret;
   }
   return encoding_.CharCodeFromUnicode(unicode);

@@ -33,7 +33,7 @@ class CPDF_BAFontMap final : public IPVT_FontMap {
   int32_t GetWordFontIndex(uint16_t word,
                            FX_Charset nCharset,
                            int32_t nFontIndex) override;
-  int32_t CharCodeFromUnicode(int32_t nFontIndex, uint16_t word) override;
+  uint32_t CharCodeFromUnicode(int32_t nFontIndex, uint16_t word) override;
   FX_Charset CharSetFromUnicode(uint16_t word, FX_Charset nOldCharset) override;
 
  private:

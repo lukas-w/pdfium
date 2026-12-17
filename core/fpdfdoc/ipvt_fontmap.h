@@ -24,7 +24,8 @@ class IPVT_FontMap {
   virtual int32_t GetWordFontIndex(uint16_t word,
                                    FX_Charset charset,
                                    int32_t nFontIndex) = 0;
-  virtual int32_t CharCodeFromUnicode(int32_t nFontIndex, uint16_t word) = 0;
+  // Returns the charcode, or `CPDF_Font::kInvalidCharCode` on error.
+  virtual uint32_t CharCodeFromUnicode(int32_t nFontIndex, uint16_t word) = 0;
   virtual FX_Charset CharSetFromUnicode(uint16_t word,
                                         FX_Charset nOldCharset) = 0;
 };

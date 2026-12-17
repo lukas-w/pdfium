@@ -84,7 +84,7 @@ int32_t CPVT_FontMap::GetWordFontIndex(uint16_t word,
   NOTREACHED();
 }
 
-int32_t CPVT_FontMap::CharCodeFromUnicode(int32_t nFontIndex, uint16_t word) {
+uint32_t CPVT_FontMap::CharCodeFromUnicode(int32_t nFontIndex, uint16_t word) {
   NOTREACHED();
 }
 

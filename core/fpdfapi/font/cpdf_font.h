@@ -108,7 +108,8 @@ class CPDF_Font : public Retainable, public Observable {
   virtual int GlyphFromCharCodeExt(uint32_t charcode);
 #endif
   virtual WideString UnicodeFromCharCode(uint32_t charcode) const;
-  virtual uint32_t CharCodeFromUnicode(wchar_t Unicode) const;
+  // Returns the charcode, or `kInvalidCharCode` on error.
+  virtual uint32_t CharCodeFromUnicode(uint32_t unicode) const;
   virtual bool HasFontWidths() const;
 
   bool ShouldUseFont(uint32_t glyph_id, bool has_to_unicode) const;

@@ -2081,7 +2081,7 @@ ByteString CPWL_EditImpl::GetPDFWordString(int32_t nFontIndex,
     uint32_t dwCharCode = pPDFFont->IsUnicodeCompatible()
                               ? pPDFFont->CharCodeFromUnicode(Word)
                               : font_map->CharCodeFromUnicode(nFontIndex, Word);
-    if (dwCharCode > 0) {
+    if (dwCharCode > 0 && dwCharCode != CPDF_Font::kInvalidCharCode) {
       pPDFFont->AppendChar(&sWord, dwCharCode);
       return sWord;
     }

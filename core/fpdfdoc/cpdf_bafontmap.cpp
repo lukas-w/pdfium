@@ -150,21 +150,22 @@ int32_t CPDF_BAFontMap::GetWordFontIndex(uint16_t word,
   return -1;
 }
 
-int32_t CPDF_BAFontMap::CharCodeFromUnicode(int32_t nFontIndex, uint16_t word) {
+uint32_t CPDF_BAFontMap::CharCodeFromUnicode(int32_t nFontIndex,
+                                             uint16_t word) {
   if (!fxcrt::IndexInBounds(data_, nFontIndex)) {
-    return -1;
+    return CPDF_Font::kInvalidCharCode;
   }
 
   Data* pData = data_[nFontIndex].get();
   if (!pData->font) {
-    return -1;
+    return CPDF_Font::kInvalidCharCode;
   }
 
   if (pData->font->IsUnicodeCompatible()) {
     return pData->font->CharCodeFromUnicode(word);
   }
 
-  return word < 0xFF ? word : -1;
+  return word < 0xFF ? word : CPDF_Font::kInvalidCharCode;
 }
 
 FX_Charset CPDF_BAFontMap::CharSetFromUnicode(uint16_t word,
@@ -358,7 +359,7 @@ void CPDF_BAFontMap::AddFontToAnnotDict(const RetainPtr<CPDF_Font>& font,
 
 bool CPDF_BAFontMap::KnowWord(int32_t nFontIndex, uint16_t word) {
   return fxcrt::IndexInBounds(data_, nFontIndex) &&
-         CharCodeFromUnicode(nFontIndex, word) >= 0;
+         CharCodeFromUnicode(nFontIndex, word) != CPDF_Font::kInvalidCharCode;
 }
 
 int32_t CPDF_BAFontMap::GetFontIndex(const ByteString& sFontName,

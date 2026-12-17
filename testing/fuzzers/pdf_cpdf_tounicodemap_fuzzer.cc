@@ -13,7 +13,7 @@
 #include "core/fxcrt/retain_ptr.h"
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
-  static constexpr size_t kParameterSize = sizeof(uint32_t) + sizeof(wchar_t);
+  static constexpr size_t kParameterSize = sizeof(uint32_t) + sizeof(uint32_t);
   if (size <= kParameterSize) {
     return 0;
   }
@@ -26,7 +26,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
 
   FuzzedDataProvider data_provider(data, size);
   uint32_t charcode_to_lookup = data_provider.ConsumeIntegral<uint32_t>();
-  wchar_t char_for_reverse_lookup = data_provider.ConsumeIntegral<wchar_t>();
+  uint32_t char_for_reverse_lookup = data_provider.ConsumeIntegral<uint32_t>();
 
   std::vector<uint8_t> remaining =
       data_provider.ConsumeRemainingBytes<uint8_t>();

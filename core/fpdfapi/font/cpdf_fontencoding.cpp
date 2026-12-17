@@ -10,12 +10,14 @@
 #include <optional>
 
 #include "constants/font_encodings.h"
+#include "core/fpdfapi/font/cpdf_font.h"
 #include "core/fpdfapi/parser/cpdf_array.h"
 #include "core/fpdfapi/parser/cpdf_dictionary.h"
 #include "core/fpdfapi/parser/cpdf_name.h"
 #include "core/fpdfapi/parser/cpdf_number.h"
 #include "core/fpdfapi/parser/fpdf_parser_decode.h"
 #include "core/fxcrt/compiler_specific.h"
+#include "core/fxcrt/numerics/safe_conversions.h"
 #include "core/fxge/fx_font.h"
 #include "core/fxge/fx_fontencoding.h"
 
@@ -1649,7 +1651,7 @@ constexpr std::array<const char*, kEncodingNamesTableSize> kZapfEncodingNames =
 uint32_t PDF_FindCode(pdfium::span<const uint16_t> pCodes, uint16_t unicode) {
   for (size_t i = 0; i < pCodes.size(); i++) {
     if (pCodes[i] == unicode) {
-      return static_cast<uint32_t>(i);
+      return pdfium::checked_cast<uint32_t>(i);
     }
   }
   return 0;
@@ -1657,13 +1659,17 @@ uint32_t PDF_FindCode(pdfium::span<const uint16_t> pCodes, uint16_t unicode) {
 
 }  // namespace
 
-int CPDF_FontEncoding::CharCodeFromUnicode(wchar_t unicode) const {
+uint32_t CPDF_FontEncoding::CharCodeFromUnicode(uint32_t unicode) const {
+  auto maybe_wchar = pdfium::try_cast<wchar_t>(unicode);
+  if (!maybe_wchar.has_value()) {
+    return CPDF_Font::kInvalidCharCode;
+  }
   for (size_t i = 0; i < std::size(unicodes_); i++) {
-    if (unicodes_[i] == unicode) {
-      return static_cast<int>(i);
+    if (unicodes_[i] == maybe_wchar.value()) {
+      return pdfium::checked_cast<uint32_t>(i);
     }
   }
-  return -1;
+  return CPDF_Font::kInvalidCharCode;
 }
 
 CPDF_FontEncoding::CPDF_FontEncoding(FontEncoding predefined_encoding) {

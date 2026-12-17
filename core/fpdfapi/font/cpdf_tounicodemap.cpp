@@ -11,6 +11,7 @@
 #include <variant>
 
 #include "core/fpdfapi/font/cpdf_cid2unicodemap.h"
+#include "core/fpdfapi/font/cpdf_font.h"
 #include "core/fpdfapi/font/cpdf_fontglobals.h"
 #include "core/fpdfapi/parser/cpdf_simple_parser.h"
 #include "core/fpdfapi/parser/cpdf_stream.h"
@@ -74,9 +75,9 @@ WideString CPDF_ToUnicodeMap::Lookup(uint32_t charcode) const {
   return index < multi_char_vec_.size() ? multi_char_vec_[index] : WideString();
 }
 
-uint32_t CPDF_ToUnicodeMap::ReverseLookup(wchar_t unicode) const {
+uint32_t CPDF_ToUnicodeMap::ReverseLookup(uint32_t unicode) const {
   auto it = reverse_map_.find(unicode);
-  return it != reverse_map_.end() ? it->second : 0;
+  return it != reverse_map_.end() ? it->second : CPDF_Font::kInvalidCharCode;
 }
 
 size_t CPDF_ToUnicodeMap::GetUnicodeCountByCharcodeForTesting(
