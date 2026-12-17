@@ -57,6 +57,7 @@ crowbar_workflow(
                 "patches/0031-safe_size_ingtStripContig.patch",
                 "patches/0033-avail-out-overflow.patch",
                 "patches/0034-shrink-TIFFFaxTabEnt.patch",
+                "patches/0035-fax3-reject-bad-inputs.patch",
             ],
         ),
     ],

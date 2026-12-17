@@ -26,6 +26,7 @@ The patches are in patches/; copy.bara.sky applies them in this order.
 0031-safe_size_ingtStripContig.patch: return error if the size to read overflow from int32.
 0033-avail-out-overflow.patch: signed comparison in PixarLogDecode().
 0034-shrink-TIFFFaxTabEnt.patch: make Param member of TIFFFaxTabEnt uint16_t.
+0035-fax3-reject-bad-inputs.patch: Reject bad fax inputs.
 
 Update instructions:
 Update commit hashes in crowbar.txtpb, then run from
