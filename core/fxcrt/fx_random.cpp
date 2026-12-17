@@ -14,6 +14,7 @@
 #include "core/fxcrt/fx_string.h"
 #include "core/fxcrt/fx_system.h"
 #include "core/fxcrt/numerics/safe_conversions.h"
+#include "core/fxcrt/span.h"
 
 #if BUILDFLAG(IS_WIN)
 #include <wincrypt.h>
@@ -26,6 +27,8 @@ namespace {
 
 constexpr uint32_t kUpperMask = 0x80000000;
 constexpr uint32_t kLowerMask = 0x7fffffff;
+
+FX_Random::EntropySource g_entropy_source = nullptr;
 
 #if BUILDFLAG(IS_WIN)
 bool GenerateSeedFromCryptoRandom(uint32_t* seed) {
@@ -88,7 +91,21 @@ FX_Random::FX_Random(uint32_t seed) {
 FX_Random::~FX_Random() = default;
 
 // static
+void FX_Random::SetEntropySource(EntropySource source) {
+  g_entropy_source = source;
+}
+
+// static
 void FX_Random::Fill(pdfium::span<uint32_t> buffer) {
+  if (buffer.empty()) {
+    return;
+  }
+  if (g_entropy_source) {
+    pdfium::span<uint8_t> bytes = pdfium::as_writable_byte_span(buffer);
+    if (g_entropy_source(bytes.data(), bytes.size())) {
+      return;
+    }
+  }
   FX_Random next_generator(GetNextGlobalSeed());
   for (uint32_t& val : buffer) {
     val = next_generator.Generate();

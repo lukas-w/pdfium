@@ -40,6 +40,7 @@
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_extension.h"
 #include "core/fxcrt/fx_memcpy_wrappers.h"
+#include "core/fxcrt/fx_random.h"
 #include "core/fxcrt/fx_safe_types.h"
 #include "core/fxcrt/fx_string.h"
 #include "core/fxcrt/fx_system.h"
@@ -313,6 +314,11 @@ FPDF_EXPORT void FPDF_CALLCONV FPDF_DestroyLibrary() {
 FPDF_EXPORT void FPDF_CALLCONV FPDF_SetSandBoxPolicy(FPDF_DWORD policy,
                                                      FPDF_BOOL enable) {
   return SetPDFSandboxPolicy(policy, enable);
+}
+
+FPDF_EXPORT void FPDF_CALLCONV
+FPDF_SetEntropySource(FPDF_ENTROPY_SOURCE source) {
+  FX_Random::SetEntropySource(source);
 }
 
 #if BUILDFLAG(IS_WIN)

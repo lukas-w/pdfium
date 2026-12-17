@@ -563,6 +563,7 @@ int CheckPDFiumCApi() {
 #if defined(PDF_USE_SKIA)
     CHK(FPDF_RenderPageSkia);
 #endif
+    CHK(FPDF_SetEntropySource);
 #if defined(_WIN32)
     CHK(FPDF_SetPrintMode);
 #endif

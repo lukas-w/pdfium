@@ -21,6 +21,7 @@
 // clang-format off
 
 #include <stddef.h>
+#include <stdint.h>
 
 #if defined(_WIN32) && !defined(__WINDOWS__)
 #include <windows.h>
@@ -364,6 +365,36 @@ FPDF_EXPORT void FPDF_CALLCONV FPDF_DestroyLibrary();
 //          None.
 FPDF_EXPORT void FPDF_CALLCONV FPDF_SetSandBoxPolicy(FPDF_DWORD policy,
                                                      FPDF_BOOL enable);
+
+// Experimental API.
+// Callback function type that supplies entropy to PDFium's random number
+// generator. Implementations fill |length| bytes starting at |buffer| with
+// random data.
+// Parameters:
+//          buffer -   Pointer to the output buffer to fill.
+//          length -   Number of bytes to write to |buffer|.
+// Return value:
+//          True on success, false on failure.
+typedef FPDF_BOOL (*FPDF_ENTROPY_SOURCE)(uint8_t* buffer, size_t length);
+
+// Experimental API.
+// Function: FPDF_SetEntropySource
+//          Set the callback that supplies entropy for PDFium's random number
+//          generator.
+// Parameters:
+//          source -   Callback function to fill buffers with random bytes, or
+//                     NULL to restore the default generator.
+// Return value:
+//          None.
+// Comments:
+//          When set, PDFium calls |source| to obtain random bytes. If |source|
+//          is NULL or returns false, PDFium falls back to its built-in
+//          pseudo-random number generator.
+//          Embedders may call this before FPDF_InitLibrary() or
+//          FPDF_InitLibraryWithConfig(). This does not affect V8's entropy
+//          source when V8 is enabled.
+FPDF_EXPORT void FPDF_CALLCONV
+FPDF_SetEntropySource(FPDF_ENTROPY_SOURCE source);
 
 #if defined(_WIN32)
 // Experimental API.

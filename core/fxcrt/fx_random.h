@@ -17,8 +17,19 @@
 // A Mersenne Twister (MT) pseudo-random number generator.
 class FX_Random {
  public:
-  // Using a temporary MT generator, fills `buffer` with random 32-bit unsigned
-  // integers.
+  // Callback that fills `length` bytes starting at `buffer` with random bytes.
+  // Returns non-zero on success and zero on failure. This deliberately matches
+  // the FPDF_ENTROPY_SOURCE signature in public/fpdfview.h, rather than using
+  // a bool return type and a single span.
+  using EntropySource = int (*)(uint8_t* buffer, size_t length);
+
+  // Sets the entropy source callback used by Fill(), or restores the default
+  // generator when `source` is nullptr.
+  static void SetEntropySource(EntropySource source);
+
+  // Fills `buffer` with random 32-bit unsigned integers. Uses the configured
+  // entropy source when set; falls back to a temporary MT generator when unset
+  // or when the entropy source returns zero.
   static void Fill(pdfium::span<uint32_t> buffer);
 
  private:

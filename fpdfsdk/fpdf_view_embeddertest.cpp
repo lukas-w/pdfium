@@ -3,10 +3,14 @@
 // found in the LICENSE file.
 
 #include <math.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #include <algorithm>
+#include <array>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -14,11 +18,15 @@
 
 #include "build/build_config.h"
 #include "core/fpdfapi/parser/cpdf_document.h"
+#include "core/fxcrt/check.h"
+#include "core/fxcrt/compiler_specific.h"
+#include "core/fxcrt/span.h"
 #include "core/fxge/cfx_gemodule.h"
 #include "fpdfsdk/cpdfsdk_helpers.h"
 #include "fpdfsdk/fpdf_view_c_api_test.h"
 #include "public/cpp/fpdf_scopers.h"
 #include "public/fpdf_doc.h"
+#include "public/fpdf_save.h"
 #include "public/fpdfview.h"
 #include "testing/embedder_test.h"
 #include "testing/embedder_test_constants.h"
@@ -151,6 +159,35 @@ ScopedFPDFBitmap SkPictureToPdfiumBitmap(sk_sp<SkPicture> picture,
   return SkImageToPdfiumBitmap(*image);
 }
 #endif  // defined(PDF_USE_SKIA)
+
+class MockEntropySource {
+ public:
+  MOCK_METHOD(FPDF_BOOL, Generate, (uint8_t* buffer, size_t length));
+};
+
+MockEntropySource* g_mock_entropy_source = nullptr;
+
+class ScopedMockEntropySource {
+ public:
+  ScopedMockEntropySource() {
+    CHECK(!g_mock_entropy_source);
+    g_mock_entropy_source = &mock_;
+    FPDF_SetEntropySource(&Call);
+  }
+  ~ScopedMockEntropySource() {
+    FPDF_SetEntropySource(nullptr);
+    g_mock_entropy_source = nullptr;
+  }
+
+  MockEntropySource& mock() { return mock_; }
+
+ private:
+  static FPDF_BOOL Call(uint8_t* buffer, size_t length) {
+    return g_mock_entropy_source->Generate(buffer, length);
+  }
+
+  testing::StrictMock<MockEntropySource> mock_;
+};
 
 }  // namespace
 
@@ -615,6 +652,68 @@ TEST_F(FPDFViewEmbedderTest, SandboxDocument) {
   len = FPDF_GetMetaText(document(), "CreationDate", buf, sizeof(buf));
   EXPECT_GT(len, 2u);  // Not just "double NUL" end-of-string indicator.
   EXPECT_NE(0u, buf[0]);
+  CloseDocument();
+}
+
+TEST_F(FPDFViewEmbedderTest, SetEntropySource) {
+  static constexpr size_t kFileIdBytes = 16;
+  static constexpr size_t kFileIdSize = kFileIdBytes + 1;
+  static constexpr char kExpectedId[] = "ABCDEFGHIJKLMNOP";
+  std::array<char, kFileIdSize> buf = {};
+
+  auto fill_fixed_bytes = [](uint8_t* buffer, size_t length) {
+    // SAFETY: PDFium guarantees `buffer` has `length` writable bytes.
+    auto output = UNSAFE_BUFFERS(pdfium::span(buffer, length));
+    std::iota(output.begin(), output.end(), 'A');
+  };
+
+  ScopedMockEntropySource scoped;
+  EXPECT_CALL(scoped.mock(), Generate(testing::NotNull(), kFileIdBytes))
+      .WillOnce([&](uint8_t* buffer, size_t length) -> FPDF_BOOL {
+        fill_fixed_bytes(buffer, length);
+        return true;
+      });
+  CreateEmptyDocument();
+  ASSERT_TRUE(FPDF_SaveAsCopy(document(), this, 0));
+  EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&scoped.mock()));
+  {
+    ScopedSavedDoc saved_doc = OpenScopedSavedDocument();
+    ASSERT_TRUE(saved_doc);
+    ASSERT_EQ(kFileIdSize,
+              FPDF_GetFileIdentifier(saved_doc.get(), FILEIDTYPE_PERMANENT,
+                                     buf.data(), buf.size()));
+    EXPECT_EQ(kExpectedId, std::string_view(buf.data()));
+    ASSERT_EQ(kFileIdSize,
+              FPDF_GetFileIdentifier(saved_doc.get(), FILEIDTYPE_CHANGING,
+                                     buf.data(), buf.size()));
+    EXPECT_EQ(kExpectedId, std::string_view(buf.data()));
+  }
+  CloseDocument();
+  ClearString();
+
+  EXPECT_CALL(scoped.mock(), Generate(testing::NotNull(), kFileIdBytes))
+      .WillOnce([&](uint8_t* buffer, size_t length) -> FPDF_BOOL {
+        fill_fixed_bytes(buffer, length);
+        return false;
+      });
+  CreateEmptyDocument();
+  ASSERT_TRUE(FPDF_SaveAsCopy(document(), this, 0));
+  EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&scoped.mock()));
+  {
+    ScopedSavedDoc saved_doc = OpenScopedSavedDocument();
+    ASSERT_TRUE(saved_doc);
+    ASSERT_EQ(kFileIdSize,
+              FPDF_GetFileIdentifier(saved_doc.get(), FILEIDTYPE_PERMANENT,
+                                     buf.data(), buf.size()));
+    EXPECT_NE(kExpectedId, std::string_view(buf.data(), kFileIdSize - 1));
+  }
+  CloseDocument();
+  ClearString();
+
+  FPDF_SetEntropySource(nullptr);
+  EXPECT_CALL(scoped.mock(), Generate(testing::_, testing::_)).Times(0);
+  CreateEmptyDocument();
+  ASSERT_TRUE(FPDF_SaveAsCopy(document(), this, 0));
   CloseDocument();
 }
 
