@@ -420,7 +420,7 @@ bool CFDE_TextOut::RetrievePieces(CFGAS_Char::BreakType dwBreakStatus,
           line_pos_, iWidth / 20000.0f, fLineStep);
 
       if (FX_IsOdd(pPiece->GetBidiLevel())) {
-        piece.char_styles |= FX_TXTCHARSTYLE_OddBidiLevel;
+        piece.char_styles |= CFGAS_Char::LayoutState::kOddBidiLevel;
       }
 
       AppendPiece(piece, bNeedReload, (bReload && i == iCount - 1));

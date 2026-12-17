@@ -32,7 +32,7 @@ struct FDE_TEXTEDITPIECE {
   int32_t nStart = 0;
   int32_t nCount = 0;
   int32_t nBidiLevel = 0;
-  uint32_t dwCharStyles = 0;
+  Mask<CFGAS_Char::LayoutState> dwCharStyles;
 };
 
 inline FDE_TEXTEDITPIECE::FDE_TEXTEDITPIECE() = default;

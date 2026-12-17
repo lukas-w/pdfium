@@ -62,7 +62,7 @@ class CFDE_TextOut {
 
     size_t start_char = 0;
     size_t char_count = 0;
-    uint32_t char_styles = 0;
+    Mask<CFGAS_Char::LayoutState> char_styles;
     CFX_RectF bounds;
   };
 

@@ -66,7 +66,7 @@ void CFGAS_TxtBreak::AppendChar_Combination(CFGAS_Char* pCurChar) {
     wchar_t wch = pCurChar->char_code();
     CFGAS_Char* pLastChar = GetLastChar(0, false, false);
     if (pLastChar &&
-        (pLastChar->char_styles_ & FX_TXTCHARSTYLE_ArabicShadda) == 0) {
+        !(pLastChar->char_styles_ & CFGAS_Char::LayoutState::kArabicShadda)) {
       wchar_t wLast = pLastChar->char_code();
       std::optional<uint16_t> maybe_shadda;
       if (wch == pdfium::kArabicShadda) {
@@ -76,8 +76,8 @@ void CFGAS_TxtBreak::AppendChar_Combination(CFGAS_Char* pCurChar) {
       }
       if (maybe_shadda.has_value()) {
         wch = maybe_shadda.value();
-        pCurChar->char_styles_ |= FX_TXTCHARSTYLE_ArabicShadda;
-        pLastChar->char_styles_ |= FX_TXTCHARSTYLE_ArabicShadda;
+        pCurChar->char_styles_ |= CFGAS_Char::LayoutState::kArabicShadda;
+        pLastChar->char_styles_ |= CFGAS_Char::LayoutState::kArabicShadda;
         pLastChar->char_width_ = 0;
       }
     }
@@ -223,8 +223,6 @@ CFGAS_Char::BreakType CFGAS_TxtBreak::AppendChar(wchar_t wch) {
   CharType chartype = pdfium::unicode::GetCharType(wch);
   cur_line_->line_chars_.emplace_back(wch, horizontal_scale_, vertical_scale_);
   CFGAS_Char* pCurChar = &cur_line_->line_chars_.back();
-  pCurChar->char_styles_ = alignment_ | (1 << 8);
-
   CFGAS_Char::BreakType dwRet1 = CFGAS_Char::BreakType::kNone;
   if (chartype != CharType::kCombination &&
       GetUnifiedCharType(char_type_) != GetUnifiedCharType(chartype) &&
@@ -675,7 +673,8 @@ size_t CFGAS_TxtBreak::GetDisplayPos(const Run& run,
   RetainPtr<CFGAS_GEFont> font = run.font;
   Mask<LayoutStyle> dwStyles = run.dwStyles;
   CFX_RectF rtText(*run.pRect);
-  const bool bRTLPiece = (run.dwCharStyles & FX_TXTCHARSTYLE_OddBidiLevel) != 0;
+  const bool bRTLPiece =
+      !!(run.dwCharStyles & CFGAS_Char::LayoutState::kOddBidiLevel);
   const float fFontSize = run.fFontSize;
   const int32_t iFontSize = FXSYS_roundf(fFontSize * 20.0f);
   const int32_t iAscent = font->GetAscent();
@@ -932,7 +931,8 @@ std::vector<CFX_RectF> CFGAS_TxtBreak::GetCharRects(const Run& run) const {
   int32_t iLength = run.iLength;
   CFX_RectF rect(*run.pRect);
   float fFontSize = run.fFontSize;
-  bool bRTLPiece = !!(run.dwCharStyles & FX_TXTCHARSTYLE_OddBidiLevel);
+  bool bRTLPiece =
+      !!(run.dwCharStyles & CFGAS_Char::LayoutState::kOddBidiLevel);
   bool bSingleLine = !!(run.dwStyles & LayoutStyle::kSingleLine);
   float fStart = bRTLPiece ? rect.right() : rect.left;
 

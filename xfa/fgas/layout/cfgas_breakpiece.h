@@ -64,8 +64,10 @@ class CFGAS_BreakPiece {
   int32_t GetVerticalScale() const { return vertical_scale_; }
   void SetVerticalScale(int32_t scale) { vertical_scale_ = scale; }
 
-  uint32_t GetCharStyles() const { return char_styles_; }
-  void SetCharStyles(uint32_t styles) { char_styles_ = styles; }
+  Mask<CFGAS_Char::LayoutState> GetCharStyles() const { return char_styles_; }
+  void SetCharStyles(Mask<CFGAS_Char::LayoutState> styles) {
+    char_styles_ = styles;
+  }
 
   void SetChars(std::vector<CFGAS_Char>* chars) { chars_ = chars; }
 
@@ -85,7 +87,7 @@ class CFGAS_BreakPiece {
   int32_t font_size_ = 0;
   int32_t horizontal_scale_ = 100;
   int32_t vertical_scale_ = 100;
-  uint32_t char_styles_ = 0;
+  Mask<CFGAS_Char::LayoutState> char_styles_;
   UnownedPtr<std::vector<CFGAS_Char>> chars_;
   RetainPtr<CFGAS_TextUserData> user_data_;
 };

@@ -20,9 +20,6 @@
 class CFGAS_GEFont;
 struct TextCharPos;
 
-#define FX_TXTCHARSTYLE_ArabicShadda 0x0020
-#define FX_TXTCHARSTYLE_OddBidiLevel 0x0040
-
 enum CFX_TxtLineAlignment {
   CFX_TxtLineAlignment_Left = 0,
   CFX_TxtLineAlignment_Center = 1 << 0,
@@ -62,7 +59,7 @@ class CFGAS_TxtBreak final : public CFGAS_Break {
     Mask<LayoutStyle> dwStyles = LayoutStyle::kNone;
     int32_t iHorizontalScale = 100;
     int32_t iVerticalScale = 100;
-    uint32_t dwCharStyles = 0;
+    Mask<CFGAS_Char::LayoutState> dwCharStyles;
     UnownedPtr<const CFX_RectF> pRect;
     bool bSkipSpace = true;
   };

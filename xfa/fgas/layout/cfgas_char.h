@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "core/fxcrt/fx_unicode.h"
+#include "core/fxcrt/mask.h"
 #include "core/fxcrt/retain_ptr.h"
 #include "xfa/fgas/layout/cfgas_textuserdata.h"
 #include "xfa/fgas/layout/fgas_linebreak.h"
@@ -25,6 +26,11 @@ class CFGAS_Char {
     kLine,
     kParagraph,
     kPage
+  };
+
+  enum class LayoutState : uint8_t {
+    kArabicShadda = 1 << 0,
+    kOddBidiLevel = 1 << 1,
   };
 
   static void BidiLine(std::vector<CFGAS_Char>* chars, size_t iCount);
@@ -44,7 +50,7 @@ class CFGAS_Char {
   BreakType status_ = BreakType::kNone;
   BidiClass bidi_class_ = BidiClass::kON;
   pdfium::LineBreakType line_break_type_ = pdfium::LineBreakType::kUnknown;
-  uint32_t char_styles_ = 0;
+  Mask<LayoutState> char_styles_;
   int32_t char_width_ = 0;
   uint16_t bidi_level_ = 0;
   uint16_t bidi_pos_ = 0;

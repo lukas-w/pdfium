@@ -1157,7 +1157,7 @@ void CFDE_TextEditEngine::RebuildPieces() {
       txtEdtPiece.nBidiLevel = piece->GetBidiLevel();
       txtEdtPiece.dwCharStyles = piece->GetCharStyles();
       if (FX_IsOdd(piece->GetBidiLevel())) {
-        txtEdtPiece.dwCharStyles |= FX_TXTCHARSTYLE_OddBidiLevel;
+        txtEdtPiece.dwCharStyles |= CFGAS_Char::LayoutState::kOddBidiLevel;
       }
 
       text_piece_info_.push_back(txtEdtPiece);
