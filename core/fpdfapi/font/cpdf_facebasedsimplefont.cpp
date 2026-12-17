@@ -19,7 +19,7 @@ CPDF_FaceBasedSimpleFont::CPDF_FaceBasedSimpleFont(
     RetainPtr<CPDF_Dictionary> font_dict)
     : CPDF_SimpleFont(document, std::move(font_dict)) {
   char_width_.fill(0xffff);
-  glyph_index_.fill(0xffff);
+  glyph_index_.fill(CFX_Face::kInvalidGlyphIndex);
   char_bbox_.fill(FX_RECT(-1, -1, -1, -1));
 }
 
@@ -35,12 +35,12 @@ int CPDF_FaceBasedSimpleFont::GlyphFromCharCode(uint32_t charcode,
     return -1;
   }
 
-  int index = glyph_index_[charcode];
-  if (index == 0xffff) {
+  uint32_t index = glyph_index_[charcode];
+  if (index == CFX_Face::kInvalidGlyphIndex) {
     return -1;
   }
 
-  return index;
+  return static_cast<int>(index);
 }
 
 void CPDF_FaceBasedSimpleFont::LoadCharMetrics(int charcode) {
@@ -50,8 +50,8 @@ void CPDF_FaceBasedSimpleFont::LoadCharMetrics(int charcode) {
   if (charcode < 0 || charcode > 0xff) {
     return;
   }
-  int glyph_index = glyph_index_[charcode];
-  if (glyph_index == 0xffff) {
+  uint32_t glyph_index = glyph_index_[charcode];
+  if (glyph_index == CFX_Face::kInvalidGlyphIndex) {
     if (!font_file_ && charcode != 32) {
       LoadCharMetrics(32);
       char_bbox_[charcode] = char_bbox_[32];
@@ -169,7 +169,7 @@ bool CPDF_FaceBasedSimpleFont::LoadCommon() {
             {{'a', 'z'}, {0xe0, 0xf6}, {0xf8, 0xfd}});
     for (const auto& lower : kLowercases) {
       for (int i = lower.first; i <= lower.second; ++i) {
-        if (glyph_index_[i] != 0xffff && font_file_) {
+        if (glyph_index_[i] != CFX_Face::kInvalidGlyphIndex && font_file_) {
           continue;
         }
         int j = i - 32;

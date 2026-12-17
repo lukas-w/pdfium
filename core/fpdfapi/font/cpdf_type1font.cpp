@@ -81,7 +81,7 @@ CPDF_Type1Font::CPDF_Type1Font(CPDF_Document* document,
                                RetainPtr<CPDF_Dictionary> font_dict)
     : CPDF_FaceBasedSimpleFont(document, std::move(font_dict)) {
 #if BUILDFLAG(IS_APPLE)
-  ext_gid_.fill(0xffff);
+  ext_gid_.fill(CFX_Face::kInvalidGlyphIndex);
 #endif
 }
 
@@ -127,8 +127,8 @@ int CPDF_Type1Font::GlyphFromCharCodeExt(uint32_t charcode) {
   if (!maybe_byte.has_value()) {
     return -1;
   }
-  int index = ext_gid_[maybe_byte.value()];
-  return index != 0xffff ? index : -1;
+  uint32_t index = ext_gid_[maybe_byte.value()];
+  return index != CFX_Face::kInvalidGlyphIndex ? static_cast<int>(index) : -1;
 }
 #endif
 
@@ -248,7 +248,7 @@ void CPDF_Type1Font::LoadGlyphMap() {
 
       encoding_.SetUnicode(charcode, UnicodeFromAdobeName(name));
       const char* pStrUnicode = GlyphNameRemap(name);
-      int name_index = font_.GetNameIndex(name);
+      uint32_t name_index = font_.GetNameIndex(name);
       if (pStrUnicode && name_index == 0) {
         name = pStrUnicode;
       }
@@ -265,7 +265,8 @@ void CPDF_Type1Font::LoadGlyphMap() {
         CalcExtGID(charcode);
       } else {
         encoding_.SetUnicode(charcode, 0x20);
-        glyph_index_[charcode] = bUnicode ? face->GetCharIndex(0x20) : 0xffff;
+        glyph_index_[charcode] =
+            bUnicode ? face->GetCharIndex(0x20) : CFX_Face::kInvalidGlyphIndex;
         CalcExtGID(charcode);
       }
     }
@@ -320,7 +321,7 @@ void CPDF_Type1Font::LoadGlyphMap() {
                                       : static_cast<uint32_t>(charcode));
     } else {
       encoding_.SetUnicode(charcode, 0x20);
-      glyph_index_[charcode] = 0xffff;
+      glyph_index_[charcode] = CFX_Face::kInvalidGlyphIndex;
     }
   }
 #if BUILDFLAG(IS_APPLE)

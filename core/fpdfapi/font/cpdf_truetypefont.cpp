@@ -17,11 +17,11 @@ namespace {
 
 constexpr uint8_t kPrefix[4] = {0x00, 0xf0, 0xf1, 0xf2};
 
-uint16_t GetGlyphIndexForMSSymbol(const RetainPtr<CFX_Face>& face,
+uint32_t GetGlyphIndexForMSSymbol(const RetainPtr<CFX_Face>& face,
                                   uint32_t charcode) {
   for (uint8_t c : kPrefix) {
     uint16_t unicode = c * 256 + charcode;
-    uint16_t val = face->GetCharIndex(unicode);
+    uint32_t val = face->GetCharIndex(unicode);
     if (val) {
       return val;
     }
@@ -69,7 +69,8 @@ void CPDF_TrueTypeFont::LoadGlyphMap() {
     for (uint32_t charcode = 0; charcode < 256; charcode++) {
       const char* name = GetAdobeCharName(base_encoding, char_names_, charcode);
       if (!name) {
-        glyph_index_[charcode] = font_file_ ? face->GetCharIndex(charcode) : -1;
+        glyph_index_[charcode] = font_file_ ? face->GetCharIndex(charcode)
+                                            : CFX_Face::kInvalidGlyphIndex;
         continue;
       }
       encoding_.SetUnicode(charcode, UnicodeFromAdobeName(name));
@@ -90,7 +91,8 @@ void CPDF_TrueTypeFont::LoadGlyphMap() {
           }
         }
       }
-      if ((glyph_index_[charcode] != 0 && glyph_index_[charcode] != 0xffff) ||
+      if ((glyph_index_[charcode] != 0 &&
+           glyph_index_[charcode] != CFX_Face::kInvalidGlyphIndex) ||
           !name) {
         continue;
       }

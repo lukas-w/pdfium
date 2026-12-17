@@ -45,7 +45,7 @@ class CPDF_Type1Font final : public CPDF_FaceBasedSimpleFont {
   void SetExtGID(const char* name, uint32_t charcode);
   void CalcExtGID(uint32_t charcode);
 
-  std::array<uint16_t, kInternalTableSize> ext_gid_;
+  std::array<uint32_t, kInternalTableSize> ext_gid_;
 #endif
 
   std::optional<CFX_StandardFont::Index> base14_font_;
