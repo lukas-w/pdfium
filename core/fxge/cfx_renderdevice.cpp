@@ -1196,10 +1196,10 @@ bool CFX_RenderDevice::DrawNormalText(pdfium::span<const TextCharPos> pCharPos,
   const bool anti_alias_is_lcd = anti_alias == FontAntiAliasingMode::kLcd;
   for (auto [charpos, glyph] : fxcrt::Zip(pCharPos, pdfium::span(glyphs))) {
     glyph.device_origin_ = text2Device.Transform(charpos.origin_);
-    glyph.origin_.x = anti_alias_is_lcd
-                          ? pdfium::saturated_cast<int>(
-                                floor(glyph.device_origin_.x))
-                          : FXSYS_roundf(glyph.device_origin_.x);
+    glyph.origin_.x =
+        anti_alias_is_lcd
+            ? pdfium::saturated_cast<int>(floor(glyph.device_origin_.x))
+            : FXSYS_roundf(glyph.device_origin_.x);
     glyph.origin_.y = FXSYS_roundf(glyph.device_origin_.y);
 
     CFX_Matrix matrix = charpos.GetEffectiveMatrix(char2device);
