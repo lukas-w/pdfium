@@ -27,6 +27,7 @@
 #include "core/fxcrt/containers/contains.h"
 #include "core/fxcrt/fx_2d_size.h"
 #include "core/fxcrt/fx_extension.h"
+#include "core/fxcrt/zip.h"
 #include "fxbarcode/BC_Writer.h"
 #include "fxbarcode/oned/BC_OneDimWriter.h"
 
@@ -148,9 +149,10 @@ DataVector<uint8_t> CBC_OnedCodaBarWriter::Encode(const ByteString& contents) {
         break;
     }
     int8_t code = 0;
-    for (size_t i = 0; i < kOnedCodaAlphabet.size(); i++) {
-      if (ch == kOnedCodaAlphabet[i]) {
-        code = kOnedCodaCharacterEncoding[i];
+    for (auto [letter, encoded] :
+         fxcrt::Zip(kOnedCodaAlphabet, kOnedCodaCharacterEncoding)) {
+      if (ch == letter) {
+        code = encoded;
         break;
       }
     }
