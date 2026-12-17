@@ -193,7 +193,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling libyuv
   # and whatever else without interference from each other.
-  'libyuv_revision': '1e2e3a35993609da1d89ac170b907719d555f4b3',
+  'libyuv_revision': '8fde69a1903629131d371cc072e6409cbe646014',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling llvm-libc
   # and whatever else without interference from each other.
