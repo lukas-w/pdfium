@@ -52,8 +52,6 @@ class CPDF_DocPageData final : public CPDF_Document::PageDataIface,
       RetainPtr<CPDF_Dictionary> pPageResources,
       RetainPtr<CPDF_Stream> pFormStream) override;
 
-  bool IsForceClear() const { return force_clear_; }
-
   RetainPtr<CPDF_Font> AddFont(std::unique_ptr<CFX_Font> font,
                                FX_Charset charset);
   RetainPtr<CPDF_Font> GetFont(RetainPtr<CPDF_Dictionary> font_dict);
@@ -116,8 +114,6 @@ class CPDF_DocPageData final : public CPDF_Document::PageDataIface,
       FX_Charset charset,
       ByteString basefont,
       std::function<void(wchar_t, wchar_t, CPDF_Array*)> Insert);
-
-  bool force_clear_ = false;
 
   // Specific destruction order may be required between maps.
   std::map<HashIccProfileKey, RetainPtr<const CPDF_Stream>>
