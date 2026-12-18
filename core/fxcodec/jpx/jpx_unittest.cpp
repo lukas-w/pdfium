@@ -8,13 +8,19 @@
 #include <algorithm>
 #include <array>
 #include <limits>
+#include <string>
 #include <type_traits>
+#include <vector>
 
 #include "core/fxcodec/jpx/cjpx_decoder.h"
 #include "core/fxcodec/jpx/jpx_decode_utils.h"
 #include "core/fxcrt/fx_memcpy_wrappers.h"
 #include "core/fxcrt/fx_memory.h"
+#include "core/fxcrt/span.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "testing/utils/file_util.h"
+#include "testing/utils/path_service.h"
 #include "third_party/libopenjpeg/src/opj_malloc.h"
 
 namespace fxcodec {
@@ -27,6 +33,11 @@ constexpr auto kStreamData = std::to_array<const uint8_t>({
     0x84, 0x85, 0x86, 0x87,  // Include some hi-bytes, too.
     // clang-format on
 });
+
+std::vector<uint8_t> LoadTestFile(const char* filename) {
+  std::string file_path = PathService::GetTestFilePath(filename);
+  return GetFileContents(file_path.c_str());
+}
 
 }  // namespace
 
@@ -641,6 +652,112 @@ TEST(fxcodec, ColorSyccToRGB) {
     opj_image_data_free(img.comps[2].data);
   });
   FX_Free(img.comps);
+}
+
+TEST(fxcodec, Decode1bppUnsigned) {
+  const std::vector<uint8_t> j2k_data = LoadTestFile("jpx_1bit_10x2.j2k");
+  ASSERT_FALSE(j2k_data.empty());
+  auto decoder =
+      CJPX_Decoder::Create(j2k_data, CJPX_Decoder::ColorSpaceOption::kNone,
+                           /*resolution_levels_to_skip=*/0,
+                           /*strict_mode=*/true);
+  ASSERT_TRUE(decoder);
+
+  constexpr uint32_t kPitch = 4;
+  std::array<uint8_t, kPitch * 2> dest;
+  dest.fill(0xA5);
+  // Before StartDecode().
+  EXPECT_FALSE(decoder->CanDecode1bpp());
+  EXPECT_FALSE(decoder->Decode1bpp(dest, kPitch));
+
+  ASSERT_TRUE(decoder->StartDecode());
+  EXPECT_TRUE(decoder->CanDecode1bpp());
+  const CJPX_Decoder::JpxImageInfo info = decoder->GetInfo();
+  EXPECT_EQ(10u, info.width);
+  EXPECT_EQ(2u, info.height);
+  EXPECT_EQ(1u, info.channels);
+
+  // Pitch or buffer too small.
+  EXPECT_FALSE(decoder->Decode1bpp(dest, kPitch - 1));
+  EXPECT_FALSE(
+      decoder->Decode1bpp(pdfium::span(dest).first(dest.size() - 1), kPitch));
+
+  ASSERT_TRUE(decoder->Decode1bpp(dest, kPitch));
+  EXPECT_THAT(dest, testing::ElementsAre(0xAC, 0x80, 0x00, 0x00, 0x53, 0x40,
+                                         0x00, 0x00));
+
+  // Larger pitch and trailing bytes past `height * pitch`.
+  constexpr uint32_t kWidePitch = 8;
+  std::array<uint8_t, kWidePitch * 2 + 2> wide_dest;
+  wide_dest.fill(0xA5);
+  ASSERT_TRUE(decoder->Decode1bpp(wide_dest, kWidePitch));
+  EXPECT_THAT(wide_dest,
+              testing::ElementsAre(0xAC, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                   0x00, 0x53, 0x40, 0x00, 0x00, 0x00, 0x00,
+                                   0x00, 0x00, 0xA5, 0xA5));
+}
+
+TEST(fxcodec, Decode1bppSigned) {
+  const std::vector<uint8_t> j2k_data = LoadTestFile("jpx_1bit_signed_8x2.j2k");
+  ASSERT_FALSE(j2k_data.empty());
+  auto decoder =
+      CJPX_Decoder::Create(j2k_data, CJPX_Decoder::ColorSpaceOption::kNone,
+                           /*resolution_levels_to_skip=*/0,
+                           /*strict_mode=*/true);
+  ASSERT_TRUE(decoder);
+  ASSERT_TRUE(decoder->StartDecode());
+  EXPECT_TRUE(decoder->CanDecode1bpp());
+
+  constexpr uint32_t kPitch = 4;
+  std::array<uint8_t, kPitch * 2> dest;
+  dest.fill(0xA5);
+  ASSERT_TRUE(decoder->Decode1bpp(dest, kPitch));
+  EXPECT_THAT(dest, testing::ElementsAre(0x6B, 0x00, 0x00, 0x00, 0x94, 0x00,
+                                         0x00, 0x00));
+}
+
+TEST(fxcodec, Decode1bppRejectsNon1BitOrMultiChannel) {
+  const std::vector<uint8_t> gray_data = LoadTestFile("gray.jp2");
+  ASSERT_FALSE(gray_data.empty());
+  auto decoder_8bit =
+      CJPX_Decoder::Create(gray_data, CJPX_Decoder::ColorSpaceOption::kNone,
+                           /*resolution_levels_to_skip=*/0,
+                           /*strict_mode=*/true);
+  ASSERT_TRUE(decoder_8bit);
+  ASSERT_TRUE(decoder_8bit->StartDecode());
+  EXPECT_EQ(1u, decoder_8bit->GetInfo().channels);
+  EXPECT_FALSE(decoder_8bit->CanDecode1bpp());
+
+  std::array<uint8_t, 16> dest = {};
+  EXPECT_FALSE(decoder_8bit->Decode1bpp(dest, 4));
+
+  const std::vector<uint8_t> rgb_data = LoadTestFile("jpx_1bit_rgb_2x2.j2k");
+  ASSERT_FALSE(rgb_data.empty());
+  auto decoder_3ch =
+      CJPX_Decoder::Create(rgb_data, CJPX_Decoder::ColorSpaceOption::kNone,
+                           /*resolution_levels_to_skip=*/0,
+                           /*strict_mode=*/true);
+  ASSERT_TRUE(decoder_3ch);
+  ASSERT_TRUE(decoder_3ch->StartDecode());
+  EXPECT_EQ(3u, decoder_3ch->GetInfo().channels);
+  EXPECT_FALSE(decoder_3ch->CanDecode1bpp());
+  EXPECT_FALSE(decoder_3ch->Decode1bpp(dest, 4));
+}
+
+TEST(fxcodec, Decode1bppAfterFailedStartDecode) {
+  const std::vector<uint8_t> j2k_data = LoadTestFile("jpx_1bit_10x2.j2k");
+  ASSERT_GT(j2k_data.size(), 118u);
+  // Truncate after main header.
+  auto decoder = CJPX_Decoder::Create(pdfium::span(j2k_data).first<118u>(),
+                                      CJPX_Decoder::ColorSpaceOption::kNone,
+                                      /*resolution_levels_to_skip=*/0,
+                                      /*strict_mode=*/true);
+  ASSERT_TRUE(decoder);
+  ASSERT_FALSE(decoder->StartDecode());
+  EXPECT_FALSE(decoder->CanDecode1bpp());
+
+  std::array<uint8_t, 8> dest = {};
+  EXPECT_FALSE(decoder->Decode1bpp(dest, 4));
 }
 
 }  // namespace fxcodec

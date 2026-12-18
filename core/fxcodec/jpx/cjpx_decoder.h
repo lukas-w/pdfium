@@ -78,6 +78,14 @@ class CJPX_Decoder {
               bool swap_rgb,
               uint32_t component_count);
 
+  // Returns true if StartDecode() succeeded for a 1-channel, 1-bit image.
+  bool CanDecode1bpp() const;
+
+  // Decodes a 1-channel, 1-bit image into 1bpp MSB-first scanlines. Sets a bit
+  // when the sample is positive after offsetting signed samples. `pitch` must
+  // be at least the 32-bit-aligned scanline pitch.
+  bool Decode1bpp(pdfium::span<uint8_t> dest_buf, uint32_t pitch) const;
+
  private:
   struct CodecDeleter {
     inline void operator()(opj_codec_t* ptr) const { opj_destroy_codec(ptr); }
