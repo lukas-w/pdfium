@@ -343,14 +343,11 @@ TEST(CPDFToUnicodeMapTest, HandleBeginBFRangeDestLargeValue) {
   CPDF_ToUnicodeMap map(stream);
   EXPECT_EQ(L"\xfff0", map.Lookup(0x10));
   EXPECT_EQ(L"\xfff1", map.Lookup(0x11));
-  // TODO(thestig): Should this return L"\xffff"?
-  EXPECT_EQ(L"", map.Lookup(0x1f));
-  EXPECT_EQ(L"", map.Lookup(0x20));
+  EXPECT_EQ(L"\xffff", map.Lookup(0x1f));
+  EXPECT_EQ(L"\U00010000", map.Lookup(0x20));
   EXPECT_EQ(16u, map.ReverseLookup(0xfff0));
   EXPECT_EQ(17u, map.ReverseLookup(0xfff1));
   EXPECT_EQ(31u, map.ReverseLookup(0xffff));
-  // TODO(thestig): Should this reverse lookup work when the corresponding
-  // Lookup() call does not work?
   EXPECT_EQ(32u, map.ReverseLookup(0x10000));
 }
 
@@ -432,4 +429,17 @@ TEST(CPDFToUnicodeMapTest, NonBmpUnicodeLookup) {
   EXPECT_EQ(L"\xd841\xde76", map.Lookup(0x01));
   // TODO(crbug.com/374947848): Should return 1u.
   EXPECT_EQ(CPDF_Font::kInvalidCharCode, map.ReverseLookup(0x20676));
+}
+
+TEST(CPDFToUnicodeMapTest, MultiCharReverseLookup) {
+  static constexpr uint8_t kInput[] =
+      "1 beginbfchar<01><00410042>endbfchar\n"
+      "1 beginbfrange<02><02>[<00430044>]endbfrange";
+  CPDF_ToUnicodeMap map(pdfium::MakeRetain<CPDF_Stream>(kInput));
+  EXPECT_EQ(L"AB", map.Lookup(0x01));
+  EXPECT_EQ(L"CD", map.Lookup(0x02));
+  EXPECT_EQ(CPDF_Font::kInvalidCharCode, map.ReverseLookup(0x80000000));
+  EXPECT_EQ(CPDF_Font::kInvalidCharCode, map.ReverseLookup(0x80000001));
+  EXPECT_EQ(0u, map.GetUnicodeCountByCharcodeForTesting(0x01));
+  EXPECT_EQ(0u, map.GetUnicodeCountByCharcodeForTesting(0x02));
 }

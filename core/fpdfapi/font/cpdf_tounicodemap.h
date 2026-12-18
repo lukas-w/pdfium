@@ -46,18 +46,21 @@ class CPDF_ToUnicodeMap {
   ByteStringView HandleBeginBFRange(CPDF_SimpleParser& parser,
                                     ByteStringView previous_word);
 
-  uint32_t GetMultiCharIndexIndicator() const;
+  // Appends `destcode` to `multi_char_vec_` and returns its index with bit 31
+  // set.
+  uint32_t AppendMultiChar(WideString destcode);
   void SetCode(uint32_t srccode, WideString destcode);
 
-  // Inserts a new entry into `map_` and `reverse_map_`.
+  // Inserts into `map_`, and into `reverse_map_` for single code points.
   void InsertIntoMaps(uint32_t code, uint32_t destcode);
 
   // Key: charcode
-  // Value: unicode
+  // Value: Unicode code point, or an index into `multi_char_vec_` if bit 31 is
+  // set.
   // If a charcode is mapped more than once, this stores the last mapping, as
   // later map entries supersede earlier ones.
   std::map<uint32_t, uint32_t> map_;
-  // Key: unicode
+  // Key: single Unicode code point (multi-char entries are excluded)
   // Value: charcode
   // Several charcodes may map to one unicode, so `reverse_map_` may have fewer
   // entries than `map_`. On such a collision this stores the last charcode,

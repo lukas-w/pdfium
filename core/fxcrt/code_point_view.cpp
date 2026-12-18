@@ -6,10 +6,6 @@
 
 #include "core/fxcrt/utf16.h"
 
-#if !defined(WCHAR_T_IS_16_BIT)
-#error "Building on wrong platform".
-#endif
-
 namespace pdfium {
 
 CodePointView::CodePointView(WideStringView backing) : backing_(backing) {}

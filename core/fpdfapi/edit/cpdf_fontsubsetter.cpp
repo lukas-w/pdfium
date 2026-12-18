@@ -31,6 +31,7 @@
 #include "core/fxcrt/byteorder.h"
 #include "core/fxcrt/bytestring.h"
 #include "core/fxcrt/check.h"
+#include "core/fxcrt/code_point_view.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_extension.h"
@@ -322,9 +323,10 @@ void CPDF_FontSubsetter::AddUsedText(const CPDF_TextObject* text,
     }
 
     WideString unicode = font->UnicodeFromCharCode(char_code);
-    if (!unicode.IsEmpty()) {
-      candidate.char_code_to_unicode.emplace(
-          char_code, static_cast<uint32_t>(unicode.Front()));
+    // Only map the first code point; `LoadUnicode()` takes one per `char_code`.
+    pdfium::CodePointView code_points(unicode.AsStringView());
+    if (auto it = code_points.begin(); it != code_points.end()) {
+      candidate.char_code_to_unicode.emplace(char_code, *it);
     }
   }
 }

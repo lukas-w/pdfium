@@ -5,16 +5,14 @@
 #ifndef CORE_FXCRT_CODE_POINT_VIEW_H_
 #define CORE_FXCRT_CODE_POINT_VIEW_H_
 
-#include "build/build_config.h"
 #include "core/fxcrt/check_op.h"
 #include "core/fxcrt/string_view_template.h"
 #include "core/fxcrt/utf16.h"
 
 namespace pdfium {
 
-#if defined(WCHAR_T_IS_16_BIT)
-// A view over a UTF-16 `WideStringView` suitable for iterating by code point
-// using a range-based `for` loop.
+// A view over a `WideStringView` suitable for iterating by Unicode code point
+// using a range-based `for` loop, decoding any UTF-16 surrogate pairs.
 class CodePointView final {
  public:
   class Iterator {
@@ -59,9 +57,6 @@ class CodePointView final {
  private:
   WideStringView backing_;
 };
-#else
-using CodePointView = WideStringView;
-#endif  // defined(WCHAR_T_IS_16_BIT)
 
 }  // namespace pdfium
 
