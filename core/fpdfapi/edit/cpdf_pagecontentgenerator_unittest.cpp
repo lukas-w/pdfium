@@ -48,6 +48,16 @@ std::unique_ptr<CPDF_PathObject> CreateDirtyRectPathObject(
   return path_obj;
 }
 
+std::vector<int32_t> GetPageObjectStreamIndexes(
+    const CPDF_PageObjectHolder& holder) {
+  std::vector<int32_t> result;
+  result.reserve(holder.GetPageObjectCount());
+  for (const auto& obj : holder) {
+    result.push_back(obj->GetContentStream());
+  }
+  return result;
+}
+
 std::vector<ByteString> GetStreamsData(const CPDF_Array& contents_array) {
   std::vector<ByteString> result;
   result.reserve(contents_array.size());
@@ -598,8 +608,7 @@ TEST_F(CPDFPageContentGeneratorTest,
 
   auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
   test_page->ParseContent();
-  ASSERT_EQ(1u, test_page->GetPageObjectCount());
-  EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0));
 
   test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
 
@@ -617,9 +626,7 @@ TEST_F(CPDFPageContentGeneratorTest,
                           "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
                           "q 0 0 10 10 re f Q\nQ\n"));
 
-  ASSERT_EQ(2u, test_page->GetPageObjectCount());
-  EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
-  EXPECT_EQ(1, test_page->GetPageObjectByIndex(1)->GetContentStream());
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
 }
 
 TEST_F(CPDFPageContentGeneratorTest, GenerateContentBalancesUnmatchedSaves) {
@@ -636,8 +643,7 @@ TEST_F(CPDFPageContentGeneratorTest, GenerateContentBalancesUnmatchedSaves) {
 
   auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
   test_page->ParseContent();
-  ASSERT_EQ(1u, test_page->GetPageObjectCount());
-  EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0));
 
   test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
 
@@ -655,9 +661,7 @@ TEST_F(CPDFPageContentGeneratorTest, GenerateContentBalancesUnmatchedSaves) {
                           "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
                           "q 0 0 10 10 re f Q\nQ\n"));
 
-  ASSERT_EQ(2u, test_page->GetPageObjectCount());
-  EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
-  EXPECT_EQ(1, test_page->GetPageObjectByIndex(1)->GetContentStream());
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
 }
 
 TEST_F(CPDFPageContentGeneratorTest,
@@ -679,9 +683,7 @@ TEST_F(CPDFPageContentGeneratorTest,
 
   auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
   test_page->ParseContent();
-  ASSERT_EQ(2u, test_page->GetPageObjectCount());
-  EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
-  EXPECT_EQ(1, test_page->GetPageObjectByIndex(1)->GetContentStream());
+  ASSERT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
 
   test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
 
@@ -749,9 +751,7 @@ TEST_F(CPDFPageContentGeneratorTest,
 
   auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
   test_page->ParseContent();
-  ASSERT_EQ(2u, test_page->GetPageObjectCount());
-  EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
-  EXPECT_EQ(1, test_page->GetPageObjectByIndex(1)->GetContentStream());
+  ASSERT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
 
   // Remove the only object from stream 0 so stream 0 will be deleted, and add
   // a new streamless object in the same GenerateContent() call.
@@ -774,7 +774,5 @@ TEST_F(CPDFPageContentGeneratorTest,
                           "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
                           "q 0 0 10 10 re f Q\nQ\n"));
 
-  ASSERT_EQ(2u, test_page->GetPageObjectCount());
-  EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
-  EXPECT_EQ(1, test_page->GetPageObjectByIndex(1)->GetContentStream());
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
 }
