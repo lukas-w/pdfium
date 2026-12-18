@@ -287,6 +287,45 @@ TEST(CPDFToUnicodeMapTest, HandleBeginBFRangeRejectsMismatchedBracket) {
   EXPECT_EQ(0u, map.GetUnicodeCountByCharcodeForTesting(3u));
 }
 
+TEST(CPDFToUnicodeMapTest, HandleBeginBFRangeRejectsEmptyDest) {
+  static constexpr const char* kInputs[] = {
+      "1 beginbfrange<1><2><>endbfrange",
+      "1 beginbfrange<1><2><00>endbfrange",
+      "1 beginbfrange<1><2>foo endbfrange",
+      "1 beginbfrange<1><2>endbfrange",
+      "1 beginbfrange<1><2>foo<3><4><0041>endbfrange",
+      "2 beginbfrange<1><2><><3><4><0041>endbfrange",
+      "2 beginbfrange<1><2><0041><3><4><>endbfrange",
+      "1 beginbfrange<1><2>endbfrange<3><4><0041>endbfrange",
+  };
+
+  for (const char* input : kInputs) {
+    SCOPED_TRACE(input);
+    auto stream =
+        pdfium::MakeRetain<CPDF_Stream>(ByteStringView(input).unsigned_span());
+    CPDF_ToUnicodeMap map(stream);
+    for (uint32_t charcode = 1; charcode <= 4; ++charcode) {
+      EXPECT_EQ(L"", map.Lookup(charcode));
+      EXPECT_EQ(0u, map.GetUnicodeCountByCharcodeForTesting(charcode));
+    }
+    EXPECT_EQ(CPDF_Font::kInvalidCharCode, map.ReverseLookup(0x0001));
+    EXPECT_EQ(CPDF_Font::kInvalidCharCode, map.ReverseLookup(0x0041));
+    EXPECT_EQ(CPDF_Font::kInvalidCharCode, map.ReverseLookup(0x0042));
+  }
+
+  static constexpr uint8_t kFollowedByValid[] =
+      "1 beginbfrange<1><2>foo endbfrange\n"
+      "1 beginbfrange<5><6><0050>endbfrange";
+  auto stream = pdfium::MakeRetain<CPDF_Stream>(kFollowedByValid);
+  CPDF_ToUnicodeMap map(stream);
+  EXPECT_EQ(L"", map.Lookup(1));
+  EXPECT_EQ(L"", map.Lookup(2));
+  EXPECT_EQ(0u, map.GetUnicodeCountByCharcodeForTesting(1u));
+  EXPECT_EQ(0u, map.GetUnicodeCountByCharcodeForTesting(2u));
+  EXPECT_EQ(L"P", map.Lookup(5));
+  EXPECT_EQ(L"Q", map.Lookup(6));
+}
+
 TEST(CPDFToUnicodeMapTest, HandleBeginBFRangeBadCount) {
   {
     static constexpr uint8_t kInput1[] =

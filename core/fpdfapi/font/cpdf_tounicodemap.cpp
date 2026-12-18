@@ -312,6 +312,10 @@ ByteStringView CPDF_ToUnicodeMap::HandleBeginBFRange(
     }
 
     WideString destcode = StringToWideString(start);
+    if (destcode.IsEmpty()) {
+      is_valid = false;
+      continue;
+    }
     if (destcode.GetLength() == 1) {
       uint32_t start_value = pdfium::checked_cast<uint32_t>(destcode.Front());
       CHECK_LE(start_value, 0xffff);
