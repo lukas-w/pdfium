@@ -16,6 +16,7 @@
 #include "core/fpdfapi/page/cpdf_docpagedata.h"
 #include "core/fpdfapi/page/cpdf_form.h"
 #include "core/fpdfapi/page/cpdf_page.h"
+#include "core/fpdfapi/page/cpdf_pageobject.h"
 #include "core/fpdfapi/page/cpdf_pathobject.h"
 #include "core/fpdfapi/page/cpdf_textobject.h"
 #include "core/fpdfapi/page/cpdf_textstate.h"
@@ -779,6 +780,274 @@ TEST_F(CPDFPageContentGeneratorTest,
               ElementsAre(kStream1,
                           "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
                           "q 0 0 10 10 re f Q\nQ\n"));
+
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
+}
+
+TEST_F(CPDFPageContentGeneratorTest,
+       GenerateContentInactiveObjectInRemovedStream) {
+  auto doc = std::make_unique<CPDF_TestDocument>();
+  doc->CreateNewDoc();
+
+  RetainPtr<CPDF_Dictionary> page_dict(doc->CreateNewPage(0));
+  static constexpr ByteStringView kStream0 = "-100 Tz 10 5 3 25 re f\n";
+  static constexpr ByteStringView kStream1 = "q 30 30 10 10 re f Q\n";
+  RetainPtr<CPDF_Array> contents =
+      CreateContentsArray(doc.get(), {kStream0, kStream1});
+  page_dict->SetNewFor<CPDF_Reference>("Contents", doc.get(),
+                                       contents->GetObjNum());
+
+  auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
+  test_page->ParseContent();
+  ASSERT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
+
+  // Deactivate the sole object in stream 1 so stream 1 is removed, and append
+  // a new streamless object in the same GenerateContent() call.
+  test_page->GetPageObjectByIndex(1)->SetIsActive(false);
+
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
+
+  {
+    CPDF_PageContentGenerator generator(test_page.Get());
+    generator.GenerateContent();
+  }
+
+  RetainPtr<const CPDF_Array> contents_array =
+      page_dict->GetArrayFor("Contents");
+  ASSERT_TRUE(contents_array);
+  // TODO(crbug.com/578639452): GenerateContent() should wrap `kStream0` in
+  // "q\n" and "Q\n" streams before appending the new stream, without letting
+  // the inactive object from removed stream 1 clobber index 0's graphics state.
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kStream0,
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
+
+  // TODO(crbug.com/578639452): ExecuteScheduledRemovals() uses `operator[]` on
+  // `stream_index_mapping`, mapping the inactive object from removed stream 1
+  // to index 0 instead of `CPDF_PageObject::kNoContentStream`.
+  ASSERT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 0, 1));
+
+  // Reactivate the object whose stream was removed and regenerate.
+  test_page->GetPageObjectByIndex(1)->SetIsActive(true);
+  {
+    CPDF_PageContentGenerator generator(test_page.Get());
+    generator.GenerateContent();
+  }
+
+  // TODO(crbug.com/578639452): Reactivating the object should append it in a
+  // new stream instead of regenerating stream 0 (which would also overwrite a
+  // prepended "q\n" stream once graphics state balancing is enabled).
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre("q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 0 rg 0 0 0 RG 10 5 3 25 re f Q\n"
+                          "q 0 0 0 rg 0 0 0 RG 30 30 10 10 re f Q\nQ\n",
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 0, 1));
+}
+
+TEST_F(CPDFPageContentGeneratorTest,
+       GenerateContentWrapsStreamWithBottomLevelOpAfterRestore) {
+  auto doc = std::make_unique<CPDF_TestDocument>();
+  doc->CreateNewDoc();
+
+  RetainPtr<CPDF_Dictionary> page_dict(doc->CreateNewPage(0));
+  static constexpr ByteStringView kOriginalContents =
+      "q 10 5 3 25 re f Q -100 Tz\n";
+  auto original_stream =
+      doc->NewIndirect<CPDF_Stream>(kOriginalContents.unsigned_span());
+  page_dict->SetNewFor<CPDF_Reference>("Contents", doc.get(),
+                                       original_stream->GetObjNum());
+
+  auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
+  test_page->ParseContent();
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0));
+
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
+
+  CPDF_PageContentGenerator generator(test_page.Get());
+  generator.GenerateContent();
+
+  RetainPtr<const CPDF_Array> contents_array =
+      page_dict->GetArrayFor("Contents");
+  ASSERT_TRUE(contents_array);
+  // TODO(crbug.com/578639452): Even though `kOriginalContents` starts with
+  // "q", "-100 Tz" modifies the bottom-level graphics state after "Q".
+  // GenerateContent() should wrap `kOriginalContents` in "q\n" and "Q\n"
+  // streams before appending the new stream.
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kOriginalContents,
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
+
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
+}
+
+TEST_F(CPDFPageContentGeneratorTest,
+       GenerateContentWrapsSubsequentStreamWithBottomLevelOp) {
+  auto doc = std::make_unique<CPDF_TestDocument>();
+  doc->CreateNewDoc();
+
+  RetainPtr<CPDF_Dictionary> page_dict(doc->CreateNewPage(0));
+  static constexpr ByteStringView kStream0 = "q 10 5 3 25 re f Q\n";
+  static constexpr ByteStringView kStream1 = "-100 Tz 30 30 10 10 re f\n";
+  RetainPtr<CPDF_Array> contents =
+      CreateContentsArray(doc.get(), {kStream0, kStream1});
+  page_dict->SetNewFor<CPDF_Reference>("Contents", doc.get(),
+                                       contents->GetObjNum());
+
+  auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
+  test_page->ParseContent();
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
+
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
+
+  CPDF_PageContentGenerator generator(test_page.Get());
+  generator.GenerateContent();
+
+  RetainPtr<const CPDF_Array> contents_array =
+      page_dict->GetArrayFor("Contents");
+  ASSERT_TRUE(contents_array);
+  // TODO(crbug.com/578639452): Even though `kStream0` starts with "q" and is
+  // balanced, `kStream1` runs at stack depth 0. GenerateContent() should wrap
+  // the existing streams in "q\n" and "Q\n" streams before appending the new
+  // stream.
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kStream0, kStream1,
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
+
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1, 2));
+}
+
+TEST_F(CPDFPageContentGeneratorTest,
+       GenerateContentBalancesRestoreThenSaveAfterRemovingSaveStream) {
+  auto doc = std::make_unique<CPDF_TestDocument>();
+  doc->CreateNewDoc();
+
+  RetainPtr<CPDF_Dictionary> page_dict(doc->CreateNewPage(0));
+  static constexpr ByteStringView kStream0 = "q 10 5 3 25 re f\n";
+  static constexpr ByteStringView kStream1 = "q Q Q q 30 30 10 10 re f\n";
+  RetainPtr<CPDF_Array> contents =
+      CreateContentsArray(doc.get(), {kStream0, kStream1});
+  page_dict->SetNewFor<CPDF_Reference>("Contents", doc.get(),
+                                       contents->GetObjNum());
+
+  auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
+  test_page->ParseContent();
+  ASSERT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
+
+  // Remove stream 0's unmatched "q" so stream 1's second "Q" becomes a no-op
+  // and its trailing "q" remains unmatched.
+  ASSERT_TRUE(test_page->RemovePageObject(test_page->GetPageObjectByIndex(0)));
+
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
+
+  CPDF_PageContentGenerator generator(test_page.Get());
+  generator.GenerateContent();
+
+  RetainPtr<const CPDF_Array> contents_array =
+      page_dict->GetArrayFor("Contents");
+  ASSERT_TRUE(contents_array);
+  // TODO(crbug.com/578639452): After removing stream 0, `kStream1` leaves 1
+  // unmatched "q" (its second "Q" runs on an empty stack). GenerateContent()
+  // should append a "Q\n" stream before the new stream.
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kStream1,
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
+
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
+}
+
+TEST_F(CPDFPageContentGeneratorTest,
+       GenerateContentPrependsSaveBeforeExcessRestore) {
+  auto doc = std::make_unique<CPDF_TestDocument>();
+  doc->CreateNewDoc();
+
+  RetainPtr<CPDF_Dictionary> page_dict(doc->CreateNewPage(0));
+  static constexpr ByteStringView kOriginalContents =
+      "-100 Tz 10 5 3 25 re f Q\n";
+  auto original_stream =
+      doc->NewIndirect<CPDF_Stream>(kOriginalContents.unsigned_span());
+  page_dict->SetNewFor<CPDF_Reference>("Contents", doc.get(),
+                                       original_stream->GetObjNum());
+
+  auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
+  test_page->ParseContent();
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0));
+
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
+
+  CPDF_PageContentGenerator generator(test_page.Get());
+  generator.GenerateContent();
+
+  RetainPtr<const CPDF_Array> contents_array =
+      page_dict->GetArrayFor("Contents");
+  ASSERT_TRUE(contents_array);
+  // TODO(crbug.com/578639452): GenerateContent() should prepend "q\n" before
+  // `kOriginalContents`, and should not append an extra "Q\n" because the
+  // trailing "Q" in `kOriginalContents` already pops the prepended "q\n".
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kOriginalContents,
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
+
+  EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
+}
+
+TEST_F(CPDFPageContentGeneratorTest,
+       GenerateContentRemovesMultipleStreamsBeforeCTM) {
+  auto doc = std::make_unique<CPDF_TestDocument>();
+  doc->CreateNewDoc();
+
+  RetainPtr<CPDF_Dictionary> page_dict(doc->CreateNewPage(0));
+  static constexpr ByteStringView kStream0 = "q 10 5 3 25 re f Q\n";
+  static constexpr ByteStringView kStream1 = "q 20 5 3 25 re f Q\n";
+  static constexpr ByteStringView kStream2 =
+      "q 1 0 0 1 50 50 cm 30 30 10 10 re f\n";
+  RetainPtr<CPDF_Array> contents =
+      CreateContentsArray(doc.get(), {kStream0, kStream1, kStream2});
+  page_dict->SetNewFor<CPDF_Reference>("Contents", doc.get(),
+                                       contents->GetObjNum());
+
+  auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
+  test_page->ParseContent();
+  ASSERT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1, 2));
+
+  // Remove the objects from streams 0 and 1 so both streams are deleted before
+  // stream 2, leaving stream 2 at index 0.
+  ASSERT_TRUE(test_page->RemovePageObject(test_page->GetPageObjectByIndex(0)));
+  ASSERT_TRUE(test_page->RemovePageObject(test_page->GetPageObjectByIndex(0)));
+
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
+
+  CPDF_PageContentGenerator generator(test_page.Get());
+  generator.GenerateContent();
+
+  RetainPtr<const CPDF_Array> contents_array =
+      page_dict->GetArrayFor("Contents");
+  ASSERT_TRUE(contents_array);
+  // TODO(crbug.com/578639452): GenerateContent() should re-index `all_ctms_`
+  // when streams 0 and 1 are removed and append a "Q\n" stream at index 1 to
+  // close the unmatched "q" in `kStream2`, so the new stream at index 2 does
+  // not emit an inverse `cm`.
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kStream2,
+                          "q\n1 0 0 1 -50 -50 cm\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 "
+                          "j\n/FXE1 gs q 0 0 10 10 re f Q\nQ\n"));
+
+  constexpr CFX_Matrix kExpectedCtm(1, 0, 0, 1, 50, 50);
+  // TODO(crbug.com/578639452): Re-indexing `all_ctms_` should leave index 0
+  // with `kExpectedCtm` (currently indexes 0 and 1 still hold identity from
+  // removed streams 0 and 1, and index 2 holds stale `kExpectedCtm`) and
+  // `kNoContentStream` with identity after the appended "Q\n" stream.
+  EXPECT_EQ(CFX_Matrix(), test_page->GetCTMAtEndOfStream(0));
+  EXPECT_EQ(CFX_Matrix(), test_page->GetCTMAtEndOfStream(1));
+  EXPECT_EQ(kExpectedCtm, test_page->GetCTMAtEndOfStream(2));
+  EXPECT_EQ(kExpectedCtm, test_page->GetCTMAtBeginningOfStream(
+                              CPDF_PageObject::kNoContentStream));
 
   EXPECT_THAT(GetPageObjectStreamIndexes(*test_page), ElementsAre(0, 1));
 }
