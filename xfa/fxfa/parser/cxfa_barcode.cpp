@@ -99,7 +99,7 @@ std::optional<int32_t> CXFA_Barcode::GetDataLength() {
     return std::nullopt;
   }
 
-  return FXSYS_wtoi(wsDataLength->c_str());
+  return wsDataLength->GetInteger();
 }
 
 std::optional<char> CXFA_Barcode::GetStartChar() {
@@ -126,7 +126,7 @@ std::optional<int32_t> CXFA_Barcode::GetECLevel() {
   if (!wsECLevel.has_value()) {
     return std::nullopt;
   }
-  return FXSYS_wtoi(wsECLevel->c_str());
+  return wsECLevel->GetInteger();
 }
 
 std::optional<int32_t> CXFA_Barcode::GetModuleWidth() {
@@ -170,18 +170,17 @@ std::optional<int8_t> CXFA_Barcode::GetWideNarrowRatio() {
 
   std::optional<size_t> ptPos = wsWideNarrowRatio->Find(':');
   if (!ptPos.has_value()) {
-    return static_cast<int8_t>(FXSYS_wtoi(wsWideNarrowRatio->c_str()));
+    return static_cast<int8_t>(wsWideNarrowRatio->GetInteger());
   }
 
-  int32_t fB = FXSYS_wtoi(
-      wsWideNarrowRatio
-          ->Last(wsWideNarrowRatio->GetLength() - (ptPos.value() + 1))
-          .c_str());
+  int32_t fB = wsWideNarrowRatio
+                   ->Last(wsWideNarrowRatio->GetLength() - (ptPos.value() + 1))
+                   .GetInteger();
   if (!fB) {
     return 0;
   }
 
-  int32_t fA = FXSYS_wtoi(wsWideNarrowRatio->First(ptPos.value()).c_str());
+  int32_t fA = wsWideNarrowRatio->First(ptPos.value()).GetInteger();
   float result =
       pdfium::strict_cast<float>(fA) / pdfium::strict_cast<float>(fB);
   return static_cast<int8_t>(result);

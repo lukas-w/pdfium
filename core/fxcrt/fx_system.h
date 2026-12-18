@@ -90,7 +90,6 @@ float FXSYS_sqrt2(float a, float b);
 int FXSYS_stricmp(const char* str1, const char* str2);
 int FXSYS_wcsicmp(const wchar_t* str1, const wchar_t* str2);
 int32_t FXSYS_atoi(const char* str);
-int32_t FXSYS_wtoi(const wchar_t* str);
 uint32_t FXSYS_atoui(const char* str);
 int64_t FXSYS_atoi64(const char* str);
 

@@ -316,10 +316,9 @@ void CJX_Field::defaultValue(v8::Isolate* pIsolate,
       *pValue = fxv8::NewNumberHelper(pIsolate, decimal.ToFloat());
     }
   } else if (pNode && pNode->GetElementType() == XFA_Element::Integer) {
-    *pValue = fxv8::NewNumberHelper(pIsolate, FXSYS_wtoi(content.c_str()));
+    *pValue = fxv8::NewNumberHelper(pIsolate, content.GetInteger());
   } else if (pNode && pNode->GetElementType() == XFA_Element::Boolean) {
-    *pValue =
-        fxv8::NewBooleanHelper(pIsolate, FXSYS_wtoi(content.c_str()) != 0);
+    *pValue = fxv8::NewBooleanHelper(pIsolate, content.GetInteger() != 0);
   } else if (pNode && pNode->GetElementType() == XFA_Element::Float) {
     CFGAS_Decimal decimal(content.AsStringView());
     *pValue = fxv8::NewNumberHelper(pIsolate, decimal.ToFloat());

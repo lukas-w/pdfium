@@ -131,9 +131,6 @@ int32_t FXSYS_atoi(const char* str) {
 uint32_t FXSYS_atoui(const char* str) {
   return FXSYS_StrToInt<uint32_t>(str);
 }
-int32_t FXSYS_wtoi(const wchar_t* str) {
-  return FXSYS_StrToInt<int32_t, wchar_t>(str);
-}
 int64_t FXSYS_atoi64(const char* str) {
   return FXSYS_StrToInt<int64_t, char>(str);
 }

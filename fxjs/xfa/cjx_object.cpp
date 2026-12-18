@@ -1388,7 +1388,7 @@ void CJX_Object::ScriptSomDefaultValue(v8::Isolate* pIsolate,
       eType != XFA_Element::SubmitUrl) {
     *pValue = fxv8::NewNullHelper(pIsolate);
   } else if (eType == XFA_Element::Integer) {
-    *pValue = fxv8::NewNumberHelper(pIsolate, FXSYS_wtoi(content.c_str()));
+    *pValue = fxv8::NewNumberHelper(pIsolate, content.GetInteger());
   } else if (eType == XFA_Element::Float || eType == XFA_Element::Decimal) {
     CFGAS_Decimal decimal(content.AsStringView());
     *pValue = fxv8::NewNumberHelper(pIsolate, decimal.ToFloat());

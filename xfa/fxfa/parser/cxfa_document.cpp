@@ -1586,10 +1586,10 @@ XFA_VERSION CXFA_Document::ParseXFAVersion(const WideString& wsTemplateNS) {
     return XFA_VERSION_UNKNOWN;
   }
 
-  int8_t iMajor = FXSYS_wtoi(
+  int8_t iMajor =
       wsTemplateNS.Substr(prefixLength, nDotPos.value() - prefixLength)
-          .c_str());
-  int8_t iMinor = FXSYS_wtoi(wsTemplateNS.Substr(nDotPos.value() + 1).c_str());
+          .GetInteger();
+  int8_t iMinor = wsTemplateNS.Substr(nDotPos.value() + 1).GetInteger();
   XFA_VERSION eVersion = static_cast<XFA_VERSION>(
       pdfium::strict_cast<int32_t>(iMajor) * 100 + iMinor);
   if (eVersion < XFA_VERSION_MIN || eVersion > XFA_VERSION_MAX) {

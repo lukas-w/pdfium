@@ -147,7 +147,7 @@ std::optional<FieldNameData> ParseFieldName(const WideString& field_name) {
     return std::nullopt;
   }
   WideString suffixal = field_name.Last(reverse_it - field_name.rbegin());
-  int control_index = FXSYS_wtoi(suffixal.c_str());
+  int control_index = suffixal.GetInteger();
   if (control_index == 0) {
     suffixal.TrimBack(L' ');
     if (suffixal != L"0") {
