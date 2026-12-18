@@ -45,10 +45,9 @@ constexpr auto kWeightPowShiftJis = std::to_array<const uint8_t>({
 });
 
 constexpr size_t kWeightPowArraySize = 100;
-static_assert(kWeightPowArraySize == std::size(kWeightPow), "Wrong size");
-static_assert(kWeightPowArraySize == std::size(kWeightPow11), "Wrong size");
-static_assert(kWeightPowArraySize == std::size(kWeightPowShiftJis),
-              "Wrong size");
+static_assert(kWeightPowArraySize == kWeightPow.size());
+static_assert(kWeightPowArraySize == kWeightPow11.size());
+static_assert(kWeightPowArraySize == kWeightPowShiftJis.size());
 
 constexpr auto kAngleSkew = std::to_array<const int8_t>({
     -0,  -2,  -3,  -5,  -7,  -9,  -11, -12, -14, -16, -18, -19, -21, -23, -25,
@@ -59,7 +58,7 @@ int GetSkewFromAngle(int angle) {
   // |angle| is non-positive so |-angle| is used as the index. Need to make sure
   // |angle| != INT_MIN since -INT_MIN is undefined.
   if (angle > 0 || angle == std::numeric_limits<int>::min() ||
-      static_cast<size_t>(-angle) >= std::size(kAngleSkew)) {
+      static_cast<size_t>(-angle) >= kAngleSkew.size()) {
     return -58;
   }
   return kAngleSkew[-angle];

@@ -287,8 +287,8 @@ void LoadMetricsArray(RetainPtr<const CPDF_Array> pArray,
 CPDF_CIDFont::CPDF_CIDFont(CPDF_Document* document,
                            RetainPtr<CPDF_Dictionary> font_dict)
     : CPDF_Font(document, std::move(font_dict)) {
-  for (size_t i = 0; i < std::size(char_bbox_); ++i) {
-    char_bbox_[i] = FX_RECT(-1, -1, -1, -1);
+  for (FX_RECT& bbox : char_bbox_) {
+    bbox = FX_RECT(-1, -1, -1, -1);
   }
 }
 

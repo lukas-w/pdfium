@@ -35,7 +35,7 @@ size_t RecursiveDecode(CJBig2_ArithDecoder* decoder,
                        std::vector<JBig2ArithCtx>* context,
                        int* prev,
                        size_t depth) {
-  static const size_t kDepthEnd = std::size(kArithIntDecodeData) - 1;
+  static constexpr size_t kDepthEnd = kArithIntDecodeData.size() - 1;
   if (depth == kDepthEnd) {
     return kDepthEnd;
   }

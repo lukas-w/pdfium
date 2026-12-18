@@ -743,7 +743,7 @@ uint32_t CPDF_CalRGB::v_Load(CPDF_Document* doc,
   RetainPtr<const CPDF_Array> pGamma = dict->GetArrayFor("Gamma");
   if (pGamma) {
     auto& gamma = gamma_.emplace();
-    for (size_t i = 0; i < std::size(gamma); ++i) {
+    for (size_t i = 0; i < gamma.size(); ++i) {
       gamma[i] = pGamma->GetFloatAt(i);
     }
   }
@@ -751,7 +751,7 @@ uint32_t CPDF_CalRGB::v_Load(CPDF_Document* doc,
   RetainPtr<const CPDF_Array> pMatrix = dict->GetArrayFor("Matrix");
   if (pMatrix) {
     auto& matrix = matrix_.emplace();
-    for (size_t i = 0; i < std::size(matrix); ++i) {
+    for (size_t i = 0; i < matrix.size(); ++i) {
       matrix[i] = pMatrix->GetFloatAt(i);
     }
   }
@@ -838,7 +838,7 @@ uint32_t CPDF_LabCS::v_Load(CPDF_Document* doc,
   RetainPtr<const CPDF_Array> pParam = dict->GetArrayFor("Range");
   static constexpr std::array<float, kRangesCount> kDefaultRanges = {
       {-100.0f, 100.0f, -100.0f, 100.0f}};
-  for (size_t i = 0; i < std::size(kDefaultRanges); ++i) {
+  for (size_t i = 0; i < kDefaultRanges.size(); ++i) {
     ranges_[i] = pParam ? pParam->GetFloatAt(i) : kDefaultRanges[i];
   }
   return 3;

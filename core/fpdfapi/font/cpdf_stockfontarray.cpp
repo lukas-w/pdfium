@@ -6,7 +6,6 @@
 
 #include "core/fpdfapi/font/cpdf_stockfontarray.h"
 
-#include <iterator>
 #include <utility>
 
 #include "core/fpdfapi/font/cpdf_font.h"
@@ -17,26 +16,25 @@
 CPDF_StockFontArray::CPDF_StockFontArray() = default;
 
 CPDF_StockFontArray::~CPDF_StockFontArray() {
-  for (size_t i = 0; i < std::size(stock_fonts_); ++i) {
-    if (stock_fonts_[i]) {
-      // Ensure stock_fonts_[i]'s dict is cleared before releasing what
-      // may be the last reference to it.
-      RetainPtr<CPDF_Dictionary> destroy =
-          stock_fonts_[i]->GetMutableFontDict();
-      stock_fonts_[i]->ClearFontDict();
+  for (const RetainPtr<CPDF_Font>& font : stock_fonts_) {
+    if (font) {
+      // Ensure `font`'s dict is cleared before releasing what may be the last
+      // reference to it.
+      RetainPtr<CPDF_Dictionary> destroy = font->GetMutableFontDict();
+      font->ClearFontDict();
     }
   }
 }
 
 RetainPtr<CPDF_Font> CPDF_StockFontArray::GetFont(
     CFX_StandardFont::Index index) const {
-  CHECK_LT(pdfium::strict_cast<size_t>(index), std::size(stock_fonts_));
+  CHECK_LT(pdfium::strict_cast<size_t>(index), stock_fonts_.size());
   return stock_fonts_[index];
 }
 
 void CPDF_StockFontArray::SetFont(CFX_StandardFont::Index index,
                                   RetainPtr<CPDF_Font> font) {
-  if (pdfium::strict_cast<size_t>(index) < std::size(stock_fonts_)) {
+  if (pdfium::strict_cast<size_t>(index) < stock_fonts_.size()) {
     stock_fonts_[index] = std::move(font);
   }
 }

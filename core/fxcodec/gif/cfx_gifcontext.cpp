@@ -11,7 +11,6 @@
 
 #include <algorithm>
 #include <array>
-#include <iterator>
 #include <optional>
 #include <utility>
 
@@ -401,7 +400,7 @@ ProgressiveDecoderContext::Status CFX_GifContext::DecodeImage() {
             if (gif_image->row_num >=
                 pdfium::strict_cast<int32_t>(gif_image->image_info.height)) {
               img_pass_num_++;
-              if (img_pass_num_ == std::size(kGifInterlaceStep)) {
+              if (img_pass_num_ == kGifInterlaceStep.size()) {
                 DecodingFailureAtTailCleanup(gif_image);
                 return ProgressiveDecoderContext::Status::kError;
               }

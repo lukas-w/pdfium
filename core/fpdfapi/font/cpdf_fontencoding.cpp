@@ -6,7 +6,6 @@
 
 #include "core/fpdfapi/font/cpdf_fontencoding.h"
 
-#include <iterator>
 #include <optional>
 
 #include "constants/font_encodings.h"
@@ -18,6 +17,7 @@
 #include "core/fpdfapi/parser/fpdf_parser_decode.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/numerics/safe_conversions.h"
+#include "core/fxcrt/zip.h"
 #include "core/fxge/fx_font.h"
 #include "core/fxge/fx_fontencoding.h"
 
@@ -1664,7 +1664,7 @@ uint32_t CPDF_FontEncoding::CharCodeFromUnicode(uint32_t unicode) const {
   if (!maybe_wchar.has_value()) {
     return CPDF_Font::kInvalidCharCode;
   }
-  for (size_t i = 0; i < std::size(unicodes_); i++) {
+  for (size_t i = 0; i < unicodes_.size(); i++) {
     if (unicodes_[i] == maybe_wchar.value()) {
       return pdfium::checked_cast<uint32_t>(i);
     }
@@ -1679,8 +1679,8 @@ CPDF_FontEncoding::CPDF_FontEncoding(FontEncoding predefined_encoding) {
     return;
   }
 
-  for (size_t i = 0; i < std::size(unicodes_); i++) {
-    unicodes_[i] = src[i];
+  for (auto [dst, src_unicode] : fxcrt::Zip(unicodes_, src)) {
+    dst = src_unicode;
   }
 }
 
@@ -1700,8 +1700,8 @@ RetainPtr<CPDF_Object> CPDF_FontEncoding::Realize(
   for (FontEncoding cs : kEncodings) {
     pdfium::span<const uint16_t> src = UnicodesForPredefinedCharSet(cs);
     bool match = true;
-    for (size_t i = 0; i < std::size(unicodes_); i++) {
-      if (unicodes_[i] != src[i]) {
+    for (auto [unicode, src_unicode] : fxcrt::Zip(unicodes_, src)) {
+      if (unicode != src_unicode) {
         match = false;
         break;
       }
@@ -1728,7 +1728,7 @@ RetainPtr<CPDF_Object> CPDF_FontEncoding::Realize(
   pdfium::span<const uint16_t> standard =
       UnicodesForPredefinedCharSet(FontEncoding::kWinAnsi);
   auto pDiff = pdfium::MakeRetain<CPDF_Array>();
-  for (size_t i = 0; i < std::size(unicodes_); i++) {
+  for (size_t i = 0; i < unicodes_.size(); i++) {
     if (standard[i] == unicodes_[i]) {
       continue;
     }

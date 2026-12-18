@@ -7,7 +7,6 @@
 #include "core/fpdfdoc/cpdf_formcontrol.h"
 
 #include <array>
-#include <iterator>
 #include <utility>
 
 #include "constants/form_fields.h"
@@ -140,7 +139,7 @@ void CPDF_FormControl::CheckControl(bool bChecked) {
 CPDF_FormControl::HighlightingMode CPDF_FormControl::GetHighlightingMode()
     const {
   ByteString csH = widget_dict_->GetByteStringFor("H", "I");
-  for (size_t i = 0; i < std::size(kHighlightModes); ++i) {
+  for (size_t i = 0; i < kHighlightModes.size(); ++i) {
     // TODO(tsepez): disambiguate string ctors.
     if (csH == ByteStringView(kHighlightModes[i])) {
       return static_cast<HighlightingMode>(i);

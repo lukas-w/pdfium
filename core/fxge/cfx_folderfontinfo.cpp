@@ -7,7 +7,6 @@
 #include "core/fxge/cfx_folderfontinfo.h"
 
 #include <array>
-#include <iterator>
 #include <limits>
 #include <utility>
 
@@ -361,10 +360,9 @@ void CFX_FolderFontInfo::ReportFace(CFX_FontMapper* mapper,
 }
 
 void* CFX_FolderFontInfo::GetSubstFont(const ByteString& face) {
-  for (size_t iBaseFont = 0; iBaseFont < std::size(kBase14Substs);
-       iBaseFont++) {
-    if (face == kBase14Substs[iBaseFont].name_) {
-      return GetFont(kBase14Substs[iBaseFont].subst_name_);
+  for (const FontSubst& subst : kBase14Substs) {
+    if (face == subst.name_) {
+      return GetFont(subst.subst_name_);
     }
   }
   return nullptr;

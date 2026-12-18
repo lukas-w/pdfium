@@ -7,7 +7,6 @@
 #include "core/fpdfdoc/cpdf_action.h"
 
 #include <array>
-#include <iterator>
 #include <utility>
 
 #include "constants/stream_dict_common.h"
@@ -61,10 +60,9 @@ CPDF_Action::Type CPDF_Action::GetType() const {
     return Type::kUnknown;
   }
 
-  static_assert(
-      std::size(kActionTypeStrings) == static_cast<size_t>(Type::kLast),
-      "Type mismatch");
-  for (size_t i = 0; i < std::size(kActionTypeStrings); ++i) {
+  static_assert(kActionTypeStrings.size() == static_cast<size_t>(Type::kLast),
+                "Type mismatch");
+  for (size_t i = 0; i < kActionTypeStrings.size(); ++i) {
     if (csType == kActionTypeStrings[i]) {
       return static_cast<Type>(i + 1);
     }

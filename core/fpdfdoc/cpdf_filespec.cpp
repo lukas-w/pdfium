@@ -7,7 +7,6 @@
 #include "core/fpdfdoc/cpdf_filespec.h"
 
 #include <array>
-#include <iterator>
 #include <utility>
 
 #include "build/build_config.h"
@@ -21,6 +20,7 @@
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/fx_system.h"
+#include "core/fxcrt/span.h"
 
 namespace {
 
@@ -143,9 +143,8 @@ RetainPtr<const CPDF_Stream> CPDF_FileSpec::GetFileStream() const {
   // Follows the same precedence order as GetFileName().
   static constexpr std::array<const char*, 5> kKeys = {
       {"UF", "F", "DOS", "Mac", "Unix"}};
-  size_t end = dict->GetByteStringFor("FS") == "URL" ? 2 : std::size(kKeys);
-  for (size_t i = 0; i < end; ++i) {
-    ByteStringView key = kKeys[i];
+  size_t end = dict->GetByteStringFor("FS") == "URL" ? 2 : kKeys.size();
+  for (ByteStringView key : pdfium::span(kKeys).first(end)) {
     if (!dict->GetUnicodeTextFor(key).IsEmpty()) {
       RetainPtr<const CPDF_Stream> pStream = pFiles->GetStreamFor(key);
       if (pStream) {

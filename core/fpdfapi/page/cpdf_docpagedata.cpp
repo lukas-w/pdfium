@@ -579,7 +579,7 @@ RetainPtr<CPDF_Font> CPDF_DocPageData::AddFont(std::unique_ptr<CFX_Font> font,
       }
     } else {
       size_t i = CalculateEncodingDict(charset, pBaseDict.Get());
-      if (i < std::size(kFX_CharsetUnicodes)) {
+      if (i < kFX_CharsetUnicodes.size()) {
         pdfium::span<const uint16_t> pUnicodes =
             kFX_CharsetUnicodes[i].unicodes_;
         for (int j = 0; j < 128; j++) {
@@ -724,12 +724,12 @@ RetainPtr<CPDF_Font> CPDF_DocPageData::AddWindowsFont(LOGFONTA* pLogFont) {
 size_t CPDF_DocPageData::CalculateEncodingDict(FX_Charset charset,
                                                CPDF_Dictionary* pBaseDict) {
   size_t i;
-  for (i = 0; i < std::size(kFX_CharsetUnicodes); ++i) {
+  for (i = 0; i < kFX_CharsetUnicodes.size(); ++i) {
     if (kFX_CharsetUnicodes[i].charset_ == charset) {
       break;
     }
   }
-  if (i == std::size(kFX_CharsetUnicodes)) {
+  if (i == kFX_CharsetUnicodes.size()) {
     return i;
   }
 

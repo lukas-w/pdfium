@@ -329,7 +329,7 @@ std::optional<std::pair<size_t, size_t>> IsSmallTriangle(
     const CFX_Matrix* pMatrix) {
   static constexpr std::array<std::pair<const size_t, const size_t>, 3> kPairs =
       {{{1, 2}, {0, 2}, {0, 1}}};
-  for (size_t i = 0; i < std::size(kPairs); ++i) {
+  for (size_t i = 0; i < kPairs.size(); ++i) {
     size_t pair1 = kPairs[i].first;
     size_t pair2 = kPairs[i].second;
     CFX_PointF p1(points[pair1].X, points[pair1].Y);

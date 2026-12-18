@@ -858,12 +858,12 @@ CFX_FontMapper::FontCacheEntry::~FontCacheEntry() = default;
 
 void CFX_FontMapper::FontCacheEntry::SetFace(uint32_t face_index,
                                              CFX_Face* face) {
-  CHECK_LT(face_index, std::size(ttc_faces_));
+  CHECK_LT(face_index, ttc_faces_.size());
   ttc_faces_[face_index].Reset(face);
 }
 
 CFX_Face* CFX_FontMapper::FontCacheEntry::GetFace(uint32_t face_index) const {
-  CHECK_LT(face_index, std::size(ttc_faces_));
+  CHECK_LT(face_index, ttc_faces_.size());
   return ttc_faces_[face_index].Get();
 }
 

@@ -8,7 +8,6 @@
 
 #include <algorithm>
 #include <array>
-#include <iterator>
 #include <utility>
 
 #include "core/fpdfapi/parser/cpdf_array.h"
@@ -93,7 +92,7 @@ int CPDF_Dest::GetZoomMode() const {
     return 0;
   }
   ByteString mode = pArray->GetString();
-  for (size_t i = 1; i < std::size(kZoomModes); ++i) {
+  for (size_t i = 1; i < kZoomModes.size(); ++i) {
     if (mode == kZoomModes[i]) {
       return static_cast<int>(i);
     }

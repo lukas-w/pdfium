@@ -7,7 +7,6 @@
 #include "core/fxcodec/jbig2/jbig2_arith_decoder.h"
 
 #include <array>
-#include <iterator>
 
 #include "core/fxcodec/jbig2/jbig2_bit_stream.h"
 #include "core/fxcrt/check_op.h"
@@ -46,13 +45,13 @@ int JBig2ArithCtx::DecodeNLPS(const JBig2ArithQe& qe) {
     mps_ = !mps_;
   }
   i_ = qe.NLPS;
-  DCHECK_LT(i_, std::size(kQeTable));
+  DCHECK_LT(i_, kQeTable.size());
   return D;
 }
 
 int JBig2ArithCtx::DecodeNMPS(const JBig2ArithQe& qe) {
   i_ = qe.NMPS;
-  DCHECK_LT(i_, std::size(kQeTable));
+  DCHECK_LT(i_, kQeTable.size());
   return MPS();
 }
 

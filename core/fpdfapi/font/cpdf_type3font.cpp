@@ -7,7 +7,6 @@
 #include "core/fpdfapi/font/cpdf_type3font.h"
 
 #include <algorithm>
-#include <iterator>
 #include <type_traits>
 #include <utility>
 
@@ -150,7 +149,7 @@ CPDF_Type3Char* CPDF_Type3Font::LoadChar(uint32_t charcode) {
 }
 
 int CPDF_Type3Font::GetCharWidth(uint32_t charcode) {
-  if (charcode >= std::size(char_width_l_)) {
+  if (charcode >= char_width_l_.size()) {
     charcode = 0;
   }
 

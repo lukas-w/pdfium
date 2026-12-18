@@ -7,7 +7,6 @@
 #include "core/fpdfapi/font/cpdf_cmapparser.h"
 
 #include <array>
-#include <iterator>
 
 #include "core/fpdfapi/cmaps/fpdf_cmaps.h"
 #include "core/fpdfapi/parser/cpdf_array.h"
@@ -212,7 +211,7 @@ CIDSet CPDF_CMapParser::CharsetFromOrdering(ByteStringView ordering) {
   static const std::array<const char*, fxcrt::to_underlying(CIDSet::kNumSets)>
       kCharsetNames = {{nullptr, "GB1", "CNS1", "Japan1", "Korea1", "UCS"}};
 
-  for (size_t charset = 1; charset < std::size(kCharsetNames); ++charset) {
+  for (size_t charset = 1; charset < kCharsetNames.size(); ++charset) {
     if (ordering == kCharsetNames[charset]) {
       return static_cast<CIDSet>(charset);
     }
