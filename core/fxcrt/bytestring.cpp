@@ -233,43 +233,6 @@ bool operator==(const ByteString& lhs, const char* rhs) {
   return UNSAFE_BUFFERS(strcmp(lhs.data_->string_, rhs)) == 0;
 }
 
-// TODO(tsepez): Should be UNSAFE_BUFFER_USAGE.
-bool ByteString::operator<(const char* ptr) const {
-  if (!data_ && !ptr) {
-    return false;
-  }
-  if (c_str() == ptr) {
-    return false;
-  }
-
-  // SAFETY: required from caller.
-  size_t other_len = ptr ? UNSAFE_BUFFERS(strlen(ptr)) : 0;
-  size_t len = GetLength();
-
-  // SAFETY: Comparison limited to minimum valid length of either argument.
-  int result =
-      UNSAFE_BUFFERS(FXSYS_memcmp(c_str(), ptr, std::min(len, other_len)));
-  return result < 0 || (result == 0 && len < other_len);
-}
-
-bool ByteString::operator<(ByteStringView str) const {
-  return Compare(str) < 0;
-}
-
-bool ByteString::operator<(const ByteString& other) const {
-  if (data_ == other.data_) {
-    return false;
-  }
-
-  size_t len = GetLength();
-  size_t other_len = other.GetLength();
-
-  // SAFETY: Comparison limited to minimum valid length of either argument.
-  int result = UNSAFE_BUFFERS(
-      FXSYS_memcmp(c_str(), other.c_str(), std::min(len, other_len)));
-  return result < 0 || (result == 0 && len < other_len);
-}
-
 bool ByteString::EqualNoCase(ByteStringView str) const {
   if (!data_) {
     return str.IsEmpty();
@@ -335,27 +298,6 @@ void ByteString::MakeUpper() {
 
   ReallocBeforeWrite(data_->data_length_);
   FXSYS_strupr(data_->string_);
-}
-
-int ByteString::Compare(ByteStringView str) const {
-  if (!data_) {
-    return str.IsEmpty() ? 0 : -1;
-  }
-
-  size_t this_len = data_->data_length_;
-  size_t that_len = str.GetLength();
-  size_t min_len = std::min(this_len, that_len);
-
-  // SAFETY: Comparison limited to minimum valid length of either argument.
-  int result = UNSAFE_BUFFERS(
-      FXSYS_memcmp(data_->string_, str.unterminated_c_str(), min_len));
-  if (result != 0) {
-    return result;
-  }
-  if (this_len == that_len) {
-    return 0;
-  }
-  return this_len < that_len ? -1 : 1;
 }
 
 void ByteString::TrimWhitespace() {

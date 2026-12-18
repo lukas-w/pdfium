@@ -322,6 +322,27 @@ TEST(WideString, OperatorLT) {
   EXPECT_TRUE(v_a < v_ab);
 }
 
+TEST(WideString, CompareStopsAtMismatch) {
+  // Proves that Compare(const wchar_t*) and operator< stop reading at the first
+  // mismatching character (or NUL) rather than calling e.g. wcslen() up front.
+  // It does this by passing heap-allocated, non-NUL-terminated vector<wchar_t>
+  // buffers that would trigger an ASan heap-buffer-overflow if wcslen() were
+  // invoked since it would advance past the mismatch.
+  std::vector<wchar_t> unterminated = {L'b'};
+  EXPECT_LT(WideString().Compare(unterminated.data()), 0);
+  EXPECT_LT(WideString(L"a").Compare(unterminated.data()), 0);
+  EXPECT_TRUE(WideString(L"a") < unterminated.data());
+  EXPECT_FALSE(unterminated.data() < WideString(L"a"));
+  EXPECT_LT(WideString(L"abc").Compare(unterminated.data()), 0);
+  EXPECT_TRUE(WideString(L"abc") < unterminated.data());
+  EXPECT_FALSE(unterminated.data() < WideString(L"abc"));
+
+  std::vector<wchar_t> unterminated2 = {L'a', L'c'};
+  EXPECT_LT(WideString(L"abc").Compare(unterminated2.data()), 0);
+  EXPECT_TRUE(WideString(L"abc") < unterminated2.data());
+  EXPECT_FALSE(unterminated2.data() < WideString(L"abc"));
+}
+
 TEST(WideString, OperatorEQ) {
   WideString null_string;
   EXPECT_TRUE(null_string == null_string);

@@ -86,12 +86,6 @@ class WideString : public StringTemplate<wchar_t> {
     return lhs.AsStringView() == rhs.AsStringView();
   }
 
-  bool operator<(const wchar_t* ptr) const;
-  bool operator<(WideStringView str) const;
-  bool operator<(const WideString& other) const;
-
-  int Compare(const wchar_t* str) const;
-  int Compare(const WideString& str) const;
   int CompareNoCase(const wchar_t* str) const;
 
   WideString Substr(size_t offset) const;
@@ -175,9 +169,6 @@ inline WideString operator+(const WideString& str1, WideStringView str2) {
 }
 inline WideString operator+(WideStringView str1, const WideString& str2) {
   return WideString(str1, str2.AsStringView());
-}
-inline bool operator<(const wchar_t* lhs, const WideString& rhs) {
-  return rhs.Compare(lhs) > 0;
 }
 
 std::ostream& operator<<(std::ostream& os, const WideString& str);

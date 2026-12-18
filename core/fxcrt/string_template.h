@@ -127,6 +127,18 @@ class StringTemplate {
   // NUL char when the string is empty.
   CharType Back() const { return data_ ? data_->Back() : 0; }
 
+  int Compare(const T* str) const;
+  int Compare(StringView str) const;
+  int Compare(const StringTemplate& str) const {
+    return data_ == str.data_ ? 0 : Compare(str.AsStringView());
+  }
+
+  bool operator<(const T* ptr) const { return Compare(ptr) < 0; }
+  bool operator<(StringView str) const { return Compare(str) < 0; }
+  bool operator<(const StringTemplate& other) const {
+    return Compare(other) < 0;
+  }
+
   // Holds on to buffer if possible for later re-use. Use assignment
   // to force immediate release if desired.
   void clear();
@@ -201,6 +213,16 @@ class StringTemplate {
 
   RetainPtr<StringData> data_;
 };
+
+template <typename T>
+inline bool operator<(const T* lhs, const StringTemplate<T>& rhs) {
+  return rhs.Compare(lhs) > 0;
+}
+
+template <typename T>
+inline bool operator<(StringViewTemplate<T> lhs, const StringTemplate<T>& rhs) {
+  return rhs.Compare(lhs) > 0;
+}
 
 extern template class StringTemplate<char>;
 extern template class StringTemplate<wchar_t>;

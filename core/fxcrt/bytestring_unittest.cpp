@@ -333,6 +333,27 @@ TEST(ByteString, OperatorLT) {
   EXPECT_FALSE(pdfium::Contains(str_set, "goodbye"));
 }
 
+TEST(ByteString, CompareStopsAtMismatch) {
+  // Proves that Compare(const char*) and operator< stop reading at the first
+  // mismatching character (or NUL) rather than calling e.g. strlen() up front.
+  // It does this by passing heap-allocated, non-NUL-terminated vector<char>
+  // buffers that would trigger an ASan heap-buffer-overflow if strlen() were
+  // invoked since it would advance past the mismatch.
+  std::vector<char> unterminated = {'b'};
+  EXPECT_LT(ByteString().Compare(unterminated.data()), 0);
+  EXPECT_LT(ByteString("a").Compare(unterminated.data()), 0);
+  EXPECT_TRUE(ByteString("a") < unterminated.data());
+  EXPECT_FALSE(unterminated.data() < ByteString("a"));
+  EXPECT_LT(ByteString("abc").Compare(unterminated.data()), 0);
+  EXPECT_TRUE(ByteString("abc") < unterminated.data());
+  EXPECT_FALSE(unterminated.data() < ByteString("abc"));
+
+  std::vector<char> unterminated2 = {'a', 'c'};
+  EXPECT_LT(ByteString("abc").Compare(unterminated2.data()), 0);
+  EXPECT_TRUE(ByteString("abc") < unterminated2.data());
+  EXPECT_FALSE(unterminated2.data() < ByteString("abc"));
+}
+
 TEST(ByteString, OperatorEQ) {
   ByteString null_string;
   EXPECT_TRUE(null_string == null_string);

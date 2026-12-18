@@ -500,30 +500,6 @@ bool operator==(const WideString& lhs, const wchar_t* rhs) {
   return UNSAFE_BUFFERS(wcscmp(lhs.data_->string_, rhs)) == 0;
 }
 
-bool WideString::operator<(const wchar_t* ptr) const {
-  return Compare(ptr) < 0;
-}
-
-bool WideString::operator<(WideStringView str) const {
-  if (!data_ && !str.unterminated_c_str()) {
-    return false;
-  }
-  if (c_str() == str.unterminated_c_str()) {
-    return false;
-  }
-
-  size_t len = GetLength();
-  size_t other_len = str.GetLength();
-
-  int result = std::char_traits<CharType>::compare(
-      c_str(), str.unterminated_c_str(), std::min(len, other_len));
-  return result < 0 || (result == 0 && len < other_len);
-}
-
-bool WideString::operator<(const WideString& other) const {
-  return Compare(other) < 0;
-}
-
 intptr_t WideString::ReferenceCountForTesting() const {
   return data_ ? data_->refs_ : 0;
 }
@@ -748,38 +724,6 @@ WideString WideString::FromUTF16BE(pdfium::span<const uint8_t> data) {
   }
   result.ReleaseBuffer(length);
   return result;
-}
-
-// Should be UNSAFE_BUFFER_USAGE/
-int WideString::Compare(const wchar_t* str) const {
-  if (data_) {
-    // SAFETY: required from caller.
-    return str ? UNSAFE_BUFFERS(wcscmp(data_->string_, str)) : 1;
-  }
-  return (!str || str[0] == 0) ? 0 : -1;
-}
-
-int WideString::Compare(const WideString& str) const {
-  if (!data_) {
-    return str.data_ ? -1 : 0;
-  }
-  if (!str.data_) {
-    return 1;
-  }
-
-  size_t this_len = data_->data_length_;
-  size_t that_len = str.data_->data_length_;
-  size_t min_len = std::min(this_len, that_len);
-
-  int result = std::char_traits<CharType>::compare(data_->string_,
-                                                   str.data_->string_, min_len);
-  if (result != 0) {
-    return result;
-  }
-  if (this_len == that_len) {
-    return 0;
-  }
-  return this_len < that_len ? -1 : 1;
 }
 
 int WideString::CompareNoCase(const wchar_t* str) const {

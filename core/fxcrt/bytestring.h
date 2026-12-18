@@ -56,7 +56,6 @@ class ByteString : public StringTemplate<char> {
   ByteString(const std::initializer_list<ByteStringView>& list);
   explicit ByteString(const fxcrt::ostringstream& outStream);
 
-  int Compare(ByteStringView str) const;
   bool EqualNoCase(ByteStringView str) const;
 
   // TODO(tsepez): The char* form should be UNSAFE_BUFFER_USAGE.
@@ -67,10 +66,6 @@ class ByteString : public StringTemplate<char> {
   friend bool operator==(const ByteString& lhs, const ByteString& rhs) {
     return lhs.AsStringView() == rhs.AsStringView();
   }
-
-  bool operator<(const char* ptr) const;
-  bool operator<(ByteStringView str) const;
-  bool operator<(const ByteString& other) const;
 
   ByteString& operator=(const char* str);
   ByteString& operator=(ByteStringView str);
@@ -108,12 +103,6 @@ class ByteString : public StringTemplate<char> {
   friend class StringPool_ByteString_Test;
 };
 
-inline bool operator<(const char* lhs, const ByteString& rhs) {
-  return rhs.Compare(lhs) > 0;
-}
-inline bool operator<(const ByteStringView& lhs, const ByteString& rhs) {
-  return rhs.Compare(lhs) > 0;
-}
 inline bool operator<(const ByteStringView& lhs, const char* rhs) {
   return lhs < ByteStringView(rhs);
 }

@@ -7,6 +7,7 @@
 #include "core/fxcrt/string_template.h"
 
 #include <algorithm>
+#include <string>
 #include <utility>
 
 #include "core/fxcrt/check.h"
@@ -364,6 +365,50 @@ void StringTemplate<T>::Concat(const T* pSrcData, size_t nSrcLen) {
   pNewData->CopyContentsAt(data_->data_length_, src_span);
   pNewData->data_length_ = data_->data_length_ + nSrcLen;
   data_ = std::move(pNewData);
+}
+
+template <typename T>
+int StringTemplate<T>::Compare(const T* str) const {
+  if (!data_ || data_->data_length_ == 0) {
+    return (!str || str[0] == 0) ? 0 : -1;
+  }
+  if (!str) {
+    return 1;
+  }
+  const pdfium::span<const T> this_span = data_->span();
+  for (size_t i = 0; i < this_span.size(); ++i) {
+    // SAFETY: `str` is NUL-terminated; loop stops if `str[i] == 0`.
+    const T that_ch = UNSAFE_BUFFERS(str[i]);
+    if (that_ch == 0) {
+      return 1;
+    }
+    if (this_span[i] != that_ch) {
+      return std::char_traits<T>::lt(this_span[i], that_ch) ? -1 : 1;
+    }
+  }
+  // SAFETY: `str` has at least `this_span.size()` non-NUL chars, so
+  // `str[this_span.size()]` is within bounds (at worst the NUL terminator).
+  return UNSAFE_BUFFERS(str[this_span.size()]) == 0 ? 0 : -1;
+}
+
+template <typename T>
+int StringTemplate<T>::Compare(StringView str) const {
+  if (!data_) {
+    return str.IsEmpty() ? 0 : -1;
+  }
+
+  size_t this_len = data_->data_length_;
+  size_t that_len = str.GetLength();
+  size_t min_len = std::min(this_len, that_len);
+  int result = std::char_traits<T>::compare(data_->string_,
+                                            str.unterminated_c_str(), min_len);
+  if (result != 0) {
+    return result;
+  }
+  if (this_len == that_len) {
+    return 0;
+  }
+  return this_len < that_len ? -1 : 1;
 }
 
 template <typename T>
