@@ -31,6 +31,7 @@
 #include "core/fpdfapi/parser/cpdf_test_document.h"
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/fx_coordinates.h"
+#include "core/fxcrt/span.h"
 #include "core/fxge/cfx_fillrenderoptions.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -38,6 +39,17 @@
 namespace {
 
 using ::testing::ElementsAre;
+
+RetainPtr<CPDF_Array> CreateContentsArray(
+    CPDF_Document* doc,
+    pdfium::span<const ByteStringView> streams) {
+  auto contents = doc->NewIndirect<CPDF_Array>();
+  for (ByteStringView stream_data : streams) {
+    auto stream = doc->NewIndirect<CPDF_Stream>(stream_data.unsigned_span());
+    contents->AppendNew<CPDF_Reference>(doc, stream->GetObjNum());
+  }
+  return contents;
+}
 
 std::unique_ptr<CPDF_PathObject> CreateDirtyRectPathObject(
     const CFX_FloatRect& rect) {
@@ -673,11 +685,8 @@ TEST_F(CPDFPageContentGeneratorTest,
   static constexpr ByteStringView kStream0 =
       "q 1 0 0 1 50 50 cm 10 5 3 25 re f\n";
   static constexpr ByteStringView kStream1 = "30 30 10 10 re f\n";
-  auto stream0 = doc->NewIndirect<CPDF_Stream>(kStream0.unsigned_span());
-  auto stream1 = doc->NewIndirect<CPDF_Stream>(kStream1.unsigned_span());
-  auto contents = doc->NewIndirect<CPDF_Array>();
-  contents->AppendNew<CPDF_Reference>(doc.get(), stream0->GetObjNum());
-  contents->AppendNew<CPDF_Reference>(doc.get(), stream1->GetObjNum());
+  RetainPtr<CPDF_Array> contents =
+      CreateContentsArray(doc.get(), {kStream0, kStream1});
   page_dict->SetNewFor<CPDF_Reference>("Contents", doc.get(),
                                        contents->GetObjNum());
 
@@ -741,11 +750,8 @@ TEST_F(CPDFPageContentGeneratorTest,
   RetainPtr<CPDF_Dictionary> page_dict(doc->CreateNewPage(0));
   static constexpr ByteStringView kStream0 = "q 10 5 3 25 re f Q\n";
   static constexpr ByteStringView kStream1 = "-100 Tz 30 30 10 10 re f\n";
-  auto stream0 = doc->NewIndirect<CPDF_Stream>(kStream0.unsigned_span());
-  auto stream1 = doc->NewIndirect<CPDF_Stream>(kStream1.unsigned_span());
-  auto contents = doc->NewIndirect<CPDF_Array>();
-  contents->AppendNew<CPDF_Reference>(doc.get(), stream0->GetObjNum());
-  contents->AppendNew<CPDF_Reference>(doc.get(), stream1->GetObjNum());
+  RetainPtr<CPDF_Array> contents =
+      CreateContentsArray(doc.get(), {kStream0, kStream1});
   page_dict->SetNewFor<CPDF_Reference>("Contents", doc.get(),
                                        contents->GetObjNum());
 
