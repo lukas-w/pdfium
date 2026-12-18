@@ -326,10 +326,7 @@ static_assert(sizeof(WideString) <= sizeof(wchar_t*),
 
 // static
 WideString WideString::FormatInteger(int i) {
-  wchar_t wbuf[32];
-  // SAFTEY: 32 bytes accommodates biggest int representation plus NUL.
-  UNSAFE_BUFFERS(swprintf(wbuf, std::size(wbuf), L"%d", i));
-  return WideString(wbuf);
+  return WideString::FromASCII(ByteString::FormatInteger(i).AsStringView());
 }
 
 // static
