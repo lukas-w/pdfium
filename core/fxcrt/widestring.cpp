@@ -809,17 +809,9 @@ int WideString::GetInteger() const {
   return data_ ? StringToInt(data_->string_) : 0;
 }
 
-std::wostream& operator<<(std::wostream& os, const WideString& str) {
-  return os.write(str.c_str(), str.GetLength());
-}
-
 std::ostream& operator<<(std::ostream& os, const WideString& str) {
   os << str.ToUTF8();
   return os;
-}
-
-std::wostream& operator<<(std::wostream& os, WideStringView str) {
-  return os.write(str.unterminated_c_str(), str.GetLength());
 }
 
 std::ostream& operator<<(std::ostream& os, WideStringView str) {

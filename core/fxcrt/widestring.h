@@ -180,9 +180,7 @@ inline bool operator<(const wchar_t* lhs, const WideString& rhs) {
   return rhs.Compare(lhs) > 0;
 }
 
-std::wostream& operator<<(std::wostream& os, const WideString& str);
 std::ostream& operator<<(std::ostream& os, const WideString& str);
-std::wostream& operator<<(std::wostream& os, WideStringView str);
 std::ostream& operator<<(std::ostream& os, WideStringView str);
 
 // This is declared here for use in gtest-based tests but is defined in a test
