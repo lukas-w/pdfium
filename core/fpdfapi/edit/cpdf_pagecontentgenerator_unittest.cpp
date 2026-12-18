@@ -4,9 +4,12 @@
 
 #include "core/fpdfapi/edit/cpdf_pagecontentgenerator.h"
 
+#include <stddef.h>
+
 #include <iterator>
 #include <memory>
 #include <utility>
+#include <vector>
 
 #include "core/fpdfapi/font/cpdf_font.h"
 #include "core/fpdfapi/page/cpdf_colorspace.h"
@@ -28,14 +31,23 @@
 #include "core/fpdfapi/parser/cpdf_test_document.h"
 #include "core/fxcrt/data_vector.h"
 #include "core/fxge/cfx_fillrenderoptions.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace {
 
-ByteString GetStreamData(RetainPtr<const CPDF_Stream> stream) {
-  auto acc = pdfium::MakeRetain<CPDF_StreamAcc>(std::move(stream));
-  acc->LoadAllDataFiltered();
-  return ByteString(ByteStringView(acc->GetSpan()));
+using ::testing::ElementsAre;
+
+std::vector<ByteString> GetStreamsData(const CPDF_Array& contents_array) {
+  std::vector<ByteString> result;
+  result.reserve(contents_array.size());
+  for (size_t i = 0; i < contents_array.size(); ++i) {
+    auto acc =
+        pdfium::MakeRetain<CPDF_StreamAcc>(contents_array.GetStreamAt(i));
+    acc->LoadAllDataFiltered();
+    result.emplace_back(ByteStringView(acc->GetSpan()));
+  }
+  return result;
 }
 
 }  // namespace
@@ -597,12 +609,10 @@ TEST_F(CPDFPageContentGeneratorTest,
   // TODO(crbug.com/578639452): GenerateContent() should wrap
   // `kOriginalContents` in "q\n" and "Q\n" streams so bottom-most graphics
   // state changes do not leak into the newly appended stream.
-  ASSERT_EQ(2u, contents_array->size());
-
-  EXPECT_EQ(kOriginalContents, GetStreamData(contents_array->GetStreamAt(0)));
-  EXPECT_EQ(
-      "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs q 0 0 10 10 re f Q\nQ\n",
-      GetStreamData(contents_array->GetStreamAt(1)));
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kOriginalContents,
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
 
   ASSERT_EQ(2u, test_page->GetPageObjectCount());
   EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
@@ -641,12 +651,10 @@ TEST_F(CPDFPageContentGeneratorTest, GenerateContentBalancesUnmatchedSaves) {
   // TODO(crbug.com/578639452): GenerateContent() should append a "Q\n" stream
   // before the new stream to close the unmatched "q" operator in
   // `kOriginalContents`.
-  ASSERT_EQ(2u, contents_array->size());
-
-  EXPECT_EQ(kOriginalContents, GetStreamData(contents_array->GetStreamAt(0)));
-  EXPECT_EQ(
-      "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs q 0 0 10 10 re f Q\nQ\n",
-      GetStreamData(contents_array->GetStreamAt(1)));
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kOriginalContents,
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
 
   ASSERT_EQ(2u, test_page->GetPageObjectCount());
   EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
@@ -693,14 +701,11 @@ TEST_F(CPDFPageContentGeneratorTest,
   // TODO(crbug.com/578639452): GenerateContent() should append a "Q\n" stream
   // at index 2 to close the unmatched "q" operator and restore the CTM to
   // identity before appending the new stream.
-  ASSERT_EQ(3u, contents_array->size());
-
-  EXPECT_EQ(kStream0, GetStreamData(contents_array->GetStreamAt(0)));
-  EXPECT_EQ(kStream1, GetStreamData(contents_array->GetStreamAt(1)));
-  EXPECT_EQ(
-      "q\n1 0 0 1 -50 -50 cm\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
-      "q 0 0 10 10 re f Q\nQ\n",
-      GetStreamData(contents_array->GetStreamAt(2)));
+  EXPECT_THAT(
+      GetStreamsData(*contents_array),
+      ElementsAre(kStream0, kStream1,
+                  "q\n1 0 0 1 -50 -50 cm\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n"
+                  "/FXE1 gs q 0 0 10 10 re f Q\nQ\n"));
 
   // Stream 1 has no CTM operators of its own, so its end CTM must still match
   // stream 0's CTM even after a "Q\n" stream is appended at index 2.
@@ -721,16 +726,14 @@ TEST_F(CPDFPageContentGeneratorTest,
 
   // TODO(crbug.com/578639452): Should be 4 streams with "Q\n" at index 2 and
   // the new object's stream (without inverse `cm`) at index 3.
-  ASSERT_EQ(3u, contents_array->size());
-  EXPECT_EQ(kStream0, GetStreamData(contents_array->GetStreamAt(0)));
-  EXPECT_EQ(
-      "q\n1 0 0 1 -50 -50 cm\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
-      "q 0 0 0 rg 0 0 0 RG 1 0 0 1 50 50 cm 30 30 10 10 re f Q\nQ\n",
-      GetStreamData(contents_array->GetStreamAt(1)));
-  EXPECT_EQ(
-      "q\n1 0 0 1 -50 -50 cm\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
-      "q 0 0 10 10 re f Q\nQ\n",
-      GetStreamData(contents_array->GetStreamAt(2)));
+  EXPECT_THAT(
+      GetStreamsData(*contents_array),
+      ElementsAre(
+          kStream0,
+          "q\n1 0 0 1 -50 -50 cm\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+          "q 0 0 0 rg 0 0 0 RG 1 0 0 1 50 50 cm 30 30 10 10 re f Q\nQ\n",
+          "q\n1 0 0 1 -50 -50 cm\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+          "q 0 0 10 10 re f Q\nQ\n"));
 }
 
 TEST_F(CPDFPageContentGeneratorTest,
@@ -775,12 +778,10 @@ TEST_F(CPDFPageContentGeneratorTest,
   // a leading "q") the first stream. GenerateContent() should wrap `kStream1`
   // in "q\n" and "Q\n" streams before appending the newly added object's
   // stream.
-  ASSERT_EQ(2u, contents_array->size());
-
-  EXPECT_EQ(kStream1, GetStreamData(contents_array->GetStreamAt(0)));
-  EXPECT_EQ(
-      "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs q 0 0 10 10 re f Q\nQ\n",
-      GetStreamData(contents_array->GetStreamAt(1)));
+  EXPECT_THAT(GetStreamsData(*contents_array),
+              ElementsAre(kStream1,
+                          "q\n0 0 0 RG 0 0 0 rg 1 w 0 J 0 j\n/FXE1 gs "
+                          "q 0 0 10 10 re f Q\nQ\n"));
 
   ASSERT_EQ(2u, test_page->GetPageObjectCount());
   EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
