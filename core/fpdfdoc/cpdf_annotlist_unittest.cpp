@@ -7,6 +7,7 @@
 #include <stdint.h>
 
 #include <initializer_list>
+#include <iterator>
 #include <memory>
 
 #include "constants/annotation_common.h"
@@ -62,7 +63,7 @@ class CPDFAnnotListTest : public TestWithPageModule {
 
 ByteString MakeByteString(std::initializer_list<uint8_t> bytes) {
   // SAFETY: compiler determines size of initializer_list.
-  return UNSAFE_BUFFERS(ByteString(bytes.data(), bytes.size()));
+  return UNSAFE_BUFFERS(ByteString(std::data(bytes), std::size(bytes)));
 }
 
 ByteString GetRawContents(const CPDF_Annot* annotation) {
