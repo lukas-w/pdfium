@@ -1,0 +1,163 @@
+{{header}}
+{{object 1 0}} <<
+  /Type /Catalog
+  /Pages 2 0 R
+>>
+endobj
+{{object 2 0}} <<
+  /Type /Pages
+  /Count 1
+  /Kids [3 0 R]
+>>
+endobj
+{{object 3 0}} <<
+  /Type /Page
+  /Parent 2 0 R
+  /Contents 4 0 R
+  /MediaBox [0 0 128 88]
+  /Resources <<
+    /XObject <<
+      /ImMaskDefault 5 0 R
+      /ImMaskInverted 6 0 R
+      /ImMask8Bit 7 0 R
+      /ImMaskRGB 8 0 R
+      /ImMaskDownscaled 9 0 R
+    >>
+  >>
+>>
+endobj
+{{object 4 0}} <<
+  {{streamlen}}
+>>
+stream
+
+% 50% gray background rectangle
+q
+  0.5 0.5 0.5 rg
+  0 0 128 88 re
+  f
+Q
+
+% 1-bit JPX mask, default Decode [0 1], red
+q
+  1 0 0 rg
+  32 0 0 32 8 48 cm
+  /ImMaskDefault Do
+Q
+
+% 1-bit JPX mask, Decode [1 0], blue
+q
+  0 0 1 rg
+  32 0 0 32 48 48 cm
+  /ImMaskInverted Do
+Q
+
+% 256x256 single-resolution 1-bit JPX mask drawn at 32x32, black
+q
+  0 0 0 rg
+  32 0 0 32 88 48 cm
+  /ImMaskDownscaled Do
+Q
+
+% Invalid 8-bit 1-channel JPX mask (should not paint)
+q
+  0 1 0 rg
+  32 0 0 32 8 8 cm
+  /ImMask8Bit Do
+Q
+
+% Invalid 1-bit 3-channel JPX mask (should not paint)
+q
+  0 1 0 rg
+  32 0 0 32 48 8 cm
+  /ImMaskRGB Do
+Q
+
+endstream
+endobj
+
+% 4x4 1-bit 1-channel JP2 (rows: 0101, 0011, 1100, 1010)
+{{object 5 0}} <<
+  /Type /XObject
+  /Subtype /Image
+  /BitsPerComponent 1
+  /Filter /JPXDecode
+  /Height 4
+  /ImageMask true
+  /Width 4
+  {{streamlen}}
+>>
+stream
+{{include ../jpx_1bit_4x4.jp2}}
+endstream
+endobj
+
+% Same 4x4 JP2 with Decode [1 0]
+{{object 6 0}} <<
+  /Type /XObject
+  /Subtype /Image
+  /BitsPerComponent 1
+  /Decode [1 0]
+  /Filter /JPXDecode
+  /Height 4
+  /ImageMask true
+  /Width 4
+  {{streamlen}}
+>>
+stream
+{{include ../jpx_1bit_4x4.jp2}}
+endstream
+endobj
+
+% Invalid 4x4 8-bit 1-channel JP2 (https://crbug.com/588510063)
+{{object 7 0}} <<
+  /Type /XObject
+  /Subtype /Image
+  /BitsPerComponent 1
+  /Filter /JPXDecode
+  /Height 4
+  /ImageMask true
+  /Width 4
+  {{streamlen}}
+>>
+stream
+{{include ../gray.jp2}}
+endstream
+endobj
+
+% Invalid 2x2 1-bit 3-channel J2K
+{{object 8 0}} <<
+  /Type /XObject
+  /Subtype /Image
+  /BitsPerComponent 1
+  /Filter /JPXDecode
+  /Height 2
+  /ImageMask true
+  /Width 2
+  {{streamlen}}
+>>
+stream
+{{include ../jpx_1bit_rgb_2x2.j2k}}
+endstream
+endobj
+
+% 256x256 1-bit 1-channel single-resolution J2K (2x2 checkerboard)
+{{object 9 0}} <<
+  /Type /XObject
+  /Subtype /Image
+  /BitsPerComponent 1
+  /Filter /JPXDecode
+  /Height 256
+  /ImageMask true
+  /Width 256
+  {{streamlen}}
+>>
+stream
+{{include ../jpx_1bit_256x256.j2k}}
+endstream
+endobj
+
+{{xref}}
+{{trailer}}
+{{startxref}}
+%%EOF

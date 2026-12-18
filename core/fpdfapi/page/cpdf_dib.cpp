@@ -664,6 +664,15 @@ bool CPDF_DIB::CreateDCTDecoder(pdfium::span<const uint8_t> src_span,
 
 RetainPtr<CFX_DIBitmap> CPDF_DIB::LoadJpxBitmap(
     uint8_t resolution_levels_to_skip) {
+  if (image_mask_) {
+    CHECK(!color_space_);
+    CHECK_EQ(1u, bpc_);
+    CHECK_EQ(1u, components_);
+
+    // Keep full resolution for 1-bit masks.
+    resolution_levels_to_skip = 0;
+  }
+
   std::unique_ptr<CJPX_Decoder> decoder =
       CJPX_Decoder::Create(stream_acc_->GetSpan(),
                            ColorSpaceOptionFromColorSpace(color_space_.Get()),
@@ -683,6 +692,25 @@ RetainPtr<CFX_DIBitmap> CPDF_DIB::LoadJpxBitmap(
   if (static_cast<int>(image_info.width) < GetWidth() ||
       static_cast<int>(image_info.height) < GetHeight()) {
     return nullptr;
+  }
+
+  if (image_mask_) {
+    // ISO 32000-1:2008 section 7.4.9: JPX masks must be 1-channel, 1-bit.
+    if (!decoder->CanDecode1bpp()) {
+      return nullptr;
+    }
+
+    auto result_bitmap = pdfium::MakeRetain<CFX_DIBitmap>();
+    if (!result_bitmap->Create(image_info.width, image_info.height,
+                               FXDIB_Format::k1bppMask)) {
+      return nullptr;
+    }
+
+    if (!decoder->Decode1bpp(result_bitmap->GetWritableBuffer(),
+                             result_bitmap->GetPitch())) {
+      return nullptr;
+    }
+    return result_bitmap;
   }
 
   auto maybe_conversion =

@@ -6,9 +6,14 @@
 
 #include <stdint.h>
 
+#include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "core/fpdfapi/page/test_with_page_module.h"
+#include "core/fpdfapi/parser/cpdf_array.h"
+#include "core/fpdfapi/parser/cpdf_boolean.h"
 #include "core/fpdfapi/parser/cpdf_dictionary.h"
 #include "core/fpdfapi/parser/cpdf_name.h"
 #include "core/fpdfapi/parser/cpdf_number.h"
@@ -17,8 +22,11 @@
 #include "core/fxcrt/data_vector.h"
 #include "core/fxcrt/retain_ptr.h"
 #include "core/fxcrt/span.h"
+#include "core/fxge/dib/fx_dib.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "testing/utils/file_util.h"
+#include "testing/utils/path_service.h"
 
 namespace {
 
@@ -42,6 +50,46 @@ RetainPtr<CPDF_DIB> LoadDeviceRgbImage(CPDF_Document* doc,
   dict->SetNewFor<CPDF_Name>("ColorSpace", "DeviceRGB");
   auto stream =
       pdfium::MakeRetain<CPDF_Stream>(std::move(data), std::move(dict));
+  auto dib = pdfium::MakeRetain<CPDF_DIB>(doc, std::move(stream));
+  if (!dib->Load()) {
+    return nullptr;
+  }
+  return dib;
+}
+
+std::vector<uint8_t> LoadTestFile(const char* filename) {
+  std::string file_path = PathService::GetTestFilePath(filename);
+  return GetFileContents(file_path.c_str());
+}
+
+RetainPtr<CPDF_DIB> LoadJpxImageMask(CPDF_Document* doc,
+                                     int width,
+                                     int height,
+                                     pdfium::span<const uint8_t> data,
+                                     std::optional<int> bits_per_component,
+                                     const char* color_space,
+                                     bool invert_decode) {
+  auto dict = pdfium::MakeRetain<CPDF_Dictionary>();
+  dict->SetNewFor<CPDF_Name>("Type", "XObject");
+  dict->SetNewFor<CPDF_Name>("Subtype", "Image");
+  dict->SetNewFor<CPDF_Number>("Width", width);
+  dict->SetNewFor<CPDF_Number>("Height", height);
+  dict->SetNewFor<CPDF_Boolean>("ImageMask", true);
+  dict->SetNewFor<CPDF_Name>("Filter", "JPXDecode");
+  if (bits_per_component.has_value()) {
+    dict->SetNewFor<CPDF_Number>("BitsPerComponent",
+                                 bits_per_component.value());
+  }
+  if (color_space) {
+    dict->SetNewFor<CPDF_Name>("ColorSpace", color_space);
+  }
+  if (invert_decode) {
+    auto decode = dict->SetNewFor<CPDF_Array>("Decode");
+    decode->AppendNew<CPDF_Number>(1);
+    decode->AppendNew<CPDF_Number>(0);
+  }
+  auto stream = pdfium::MakeRetain<CPDF_Stream>(
+      DataVector<uint8_t>(data.begin(), data.end()), std::move(dict));
   auto dib = pdfium::MakeRetain<CPDF_DIB>(doc, std::move(stream));
   if (!dib->Load()) {
     return nullptr;
@@ -89,4 +137,61 @@ TEST_F(CPDFDIBTest, DefaultDecode16BitsPerComponent) {
   ASSERT_TRUE(dib);
   EXPECT_THAT(dib->GetScanline(0),
               testing::ElementsAre(0x55, 0x33, 0x11, 0xbb, 0x99, 0x77));
+}
+
+TEST_F(CPDFDIBTest, JpxImageMaskWithoutBitsPerComponent) {
+  const std::vector<uint8_t> j2k_data = LoadTestFile("jpx_1bit_10x2.j2k");
+  ASSERT_FALSE(j2k_data.empty());
+  CPDF_TestDocument doc;
+  RetainPtr<CPDF_DIB> dib = LoadJpxImageMask(
+      &doc, /*width=*/10, /*height=*/2, j2k_data,
+      /*bits_per_component=*/std::nullopt, /*color_space=*/nullptr,
+      /*invert_decode=*/false);
+  ASSERT_TRUE(dib);
+  EXPECT_EQ(FXDIB_Format::k1bppMask, dib->GetFormat());
+  EXPECT_THAT(dib->GetScanline(0), testing::ElementsAre(0x53, 0x7f));
+  EXPECT_THAT(dib->GetScanline(1), testing::ElementsAre(0xac, 0xbf));
+}
+
+TEST_F(CPDFDIBTest, JpxImageMaskIgnoresColorSpace) {
+  const std::vector<uint8_t> j2k_data = LoadTestFile("jpx_1bit_10x2.j2k");
+  ASSERT_FALSE(j2k_data.empty());
+  CPDF_TestDocument doc;
+  RetainPtr<CPDF_DIB> dib =
+      LoadJpxImageMask(&doc, /*width=*/10, /*height=*/2, j2k_data,
+                       /*bits_per_component=*/1, /*color_space=*/"DeviceRGB",
+                       /*invert_decode=*/true);
+  ASSERT_TRUE(dib);
+  EXPECT_EQ(FXDIB_Format::k1bppMask, dib->GetFormat());
+  EXPECT_FALSE(dib->GetColorSpace());
+  EXPECT_THAT(dib->GetScanline(0), testing::ElementsAre(0xac, 0x80));
+  EXPECT_THAT(dib->GetScanline(1), testing::ElementsAre(0x53, 0x40));
+}
+
+TEST_F(CPDFDIBTest, JpxImageMaskRejectsInvalidStreams) {
+  const std::vector<uint8_t> gray_data = LoadTestFile("gray.jp2");
+  ASSERT_FALSE(gray_data.empty());
+  const std::vector<uint8_t> rgb_data = LoadTestFile("jpx_1bit_rgb_2x2.j2k");
+  ASSERT_FALSE(rgb_data.empty());
+  const std::vector<uint8_t> mask_data = LoadTestFile("jpx_1bit_10x2.j2k");
+  ASSERT_FALSE(mask_data.empty());
+
+  CPDF_TestDocument doc;
+  EXPECT_FALSE(LoadJpxImageMask(&doc, /*width=*/4, /*height=*/4, gray_data,
+                                /*bits_per_component=*/1,
+                                /*color_space=*/nullptr,
+                                /*invert_decode=*/false));
+  EXPECT_FALSE(LoadJpxImageMask(&doc, /*width=*/2, /*height=*/2, rgb_data,
+                                /*bits_per_component=*/1,
+                                /*color_space=*/nullptr,
+                                /*invert_decode=*/false));
+  // Codestream dimensions smaller than dictionary /Width or /Height.
+  EXPECT_FALSE(LoadJpxImageMask(&doc, /*width=*/11, /*height=*/2, mask_data,
+                                /*bits_per_component=*/1,
+                                /*color_space=*/nullptr,
+                                /*invert_decode=*/false));
+  EXPECT_FALSE(LoadJpxImageMask(&doc, /*width=*/10, /*height=*/3, mask_data,
+                                /*bits_per_component=*/1,
+                                /*color_space=*/nullptr,
+                                /*invert_decode=*/false));
 }

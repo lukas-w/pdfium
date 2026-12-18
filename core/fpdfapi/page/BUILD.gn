@@ -156,6 +156,7 @@ pdfium_unittest_source_set("unittests") {
     ":unit_test_support",
     "../../../constants",
     "../../../testing:path_service",
+    "../../../testing:test_support",
     "../../fxge",
     "../parser",
     "../parser:unit_test_support",
