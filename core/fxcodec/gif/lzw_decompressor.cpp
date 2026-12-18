@@ -102,7 +102,10 @@ LZWDecompressor::Status LZWDecompressor::Decode(uint8_t* dest_buf,
       code_store_ >>= code_size_cur_;
       bits_left_ -= code_size_cur_;
       if (code == code_clear_) {
-        ClearTable();
+        // Skip redundant clears when the table is already in its initial state.
+        if (code_old_ != kInvalidCode) {
+          ClearTable();
+        }
         continue;
       }
       if (code == code_end_) {
@@ -153,14 +156,18 @@ LZWDecompressor::Status LZWDecompressor::Decode(uint8_t* dest_buf,
 }
 
 void LZWDecompressor::ClearTable() {
-  code_size_cur_ = code_size_ + 1;
-  code_next_ = code_end_ + 1;
-  code_old_ = kInvalidCode;
-  std::ranges::fill(code_table_, CodeEntry{});  // Aggregate initialization.
-  static_assert(std::is_aggregate_v<CodeEntry>);
-  for (uint16_t i = 0; i < code_clear_; i++) {
-    code_table_[i].suffix = static_cast<uint8_t>(i);
+  const uint16_t first_added_code = code_end_ + 1;
+  if (code_next_ > first_added_code) {
+    // Only entries in [`first_added_code`, `code_next_`) can be written by
+    // AddCode(); the rest of `code_table_` stays zero-initialized.
+    const size_t count = code_next_ - first_added_code;
+    auto dirty = pdfium::span(code_table_).subspan(first_added_code, count);
+    static_assert(std::is_aggregate_v<CodeEntry>);
+    std::ranges::fill(dirty, CodeEntry{});  // Aggregate initialization.
   }
+  code_size_cur_ = code_size_ + 1;
+  code_next_ = first_added_code;
+  code_old_ = kInvalidCode;
   decompressed_.resize(code_next_ - code_clear_ + 1);
   decompressed_next_ = 0;
 }

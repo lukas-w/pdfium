@@ -10,7 +10,9 @@
 #include <algorithm>
 #include <array>
 #include <iterator>
+#include <vector>
 
+#include "core/fxcodec/gif/cfx_gif.h"
 #include "core/fxcrt/compiler_specific.h"
 #include "core/fxcrt/data_vector.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -31,7 +33,7 @@ TEST(LZWDecompressor, ExtractData) {
   uint8_t palette_exp = 0x1;
   uint8_t code_exp = 0x2;
   auto decompressor = LZWDecompressor::Create(palette_exp, code_exp);
-  ASSERT_NE(nullptr, decompressor);
+  ASSERT_TRUE(decompressor);
 
   // Check that 0 length extract does nothing
   {
@@ -89,7 +91,7 @@ TEST(LZWDecompressor, DecodeBadParams) {
   uint8_t palette_exp = 0x0;
   uint8_t code_exp = 0x2;
   auto decompressor = LZWDecompressor::Create(palette_exp, code_exp);
-  ASSERT_NE(nullptr, decompressor);
+  ASSERT_TRUE(decompressor);
 
   uint8_t image_data[10];
   uint8_t output_data[10];
@@ -114,7 +116,7 @@ TEST(LZWDecompressor, Decode1x1SingleColour) {
   uint8_t palette_exp = 0x0;
   uint8_t code_exp = 0x2;
   auto decompressor = LZWDecompressor::Create(palette_exp, code_exp);
-  ASSERT_NE(nullptr, decompressor);
+  ASSERT_TRUE(decompressor);
 
   uint8_t image_data[] = {0x44, 0x01};
   uint8_t expected_data[] = {0x00};
@@ -134,7 +136,7 @@ TEST(LZWDecompressor, Decode10x10SingleColour) {
   uint8_t palette_exp = 0x0;
   uint8_t code_exp = 0x2;
   auto decompressor = LZWDecompressor::Create(palette_exp, code_exp);
-  ASSERT_NE(nullptr, decompressor);
+  ASSERT_TRUE(decompressor);
 
   static constexpr uint8_t kImageData[] = {0x84, 0x8F, 0xA9, 0xCB,
                                            0xED, 0x0F, 0x63, 0x2B};
@@ -164,7 +166,7 @@ TEST(LZWDecompressor, Decode10x10MultipleColour) {
   uint8_t palette_exp = 0x1;
   uint8_t code_exp = 0x2;
   auto decompressor = LZWDecompressor::Create(palette_exp, code_exp);
-  ASSERT_NE(nullptr, decompressor);
+  ASSERT_TRUE(decompressor);
 
   static constexpr uint8_t kImageData[] = {
       0x8C, 0x2D, 0x99, 0x87, 0x2A, 0x1C, 0xDC, 0x33, 0xA0, 0x02, 0x75,
@@ -193,7 +195,7 @@ TEST(LZWDecompressor, Decode10x10MultipleColour) {
 
 TEST(LZWDecompressor, MultipleDecodes) {
   auto decompressor = LZWDecompressor::Create(/*color_exp=*/0, /*code_exp=*/2);
-  ASSERT_NE(nullptr, decompressor);
+  ASSERT_TRUE(decompressor);
 
   static constexpr uint8_t kImageData[] = {0x84, 0x6f, 0x05};
   decompressor->SetSource(kImageData);
@@ -220,7 +222,7 @@ TEST(LZWDecompressor, HandleColourCodeOutOfPalette) {
                               // should be 3, 2^(3+1) = 16 colours.
   uint8_t code_exp = 0x4;
   auto decompressor = LZWDecompressor::Create(palette_exp, code_exp);
-  ASSERT_NE(nullptr, decompressor);
+  ASSERT_TRUE(decompressor);
 
   static constexpr uint8_t kImageData[] = {
       0x30, 0xC9, 0x49, 0x81, 0xBD, 0x78, 0xE8, 0xCD, 0x89, 0xFF,
@@ -233,4 +235,88 @@ TEST(LZWDecompressor, HandleColourCodeOutOfPalette) {
   decompressor->SetSource(kImageData);
   EXPECT_EQ(LZWDecompressor::Status::kError,
             UNSAFE_TODO(decompressor->Decode(output_data, &output_size)));
+}
+
+TEST(LZWDecompressor, ClearTableRedundantAndPreservesClearedEntries) {
+  auto decompressor = LZWDecompressor::Create(/*color_exp=*/0, /*code_exp=*/2);
+  ASSERT_TRUE(decompressor);
+
+  // `code_clear_` = 4, `code_end_` = 5, initial `code_next_` = 6, width = 3.
+  // Sequence: 4, 4 (redundant), 1, 1 (adds 6={1,1}), 6 (adds 7={1,1}, width=4),
+  // 4 (4-bit clear of [6, 8), width=3), 4 (redundant), 6 (`code == code_next_`
+  // right after clear; reads cleared {0,0}), 4 (clear with 0 dirty entries),
+  // 1, 5 (end).
+  static constexpr std::array<uint8_t, 5> kImageData = {0x64, 0x62, 0xA2, 0x99,
+                                                        0x02};
+  std::array<uint8_t, 10> output_data = {};
+  uint32_t output_size = output_data.size();
+
+  decompressor->SetSource(kImageData);
+  EXPECT_EQ(
+      LZWDecompressor::Status::kSuccess,
+      UNSAFE_TODO(decompressor->Decode(output_data.data(), &output_size)));
+  EXPECT_THAT(pdfium::span(output_data).first(output_size),
+              ElementsAre(1, 1, 1, 1, 0, 0, 1));
+}
+
+TEST(LZWDecompressor, ClearTableAtMaxCode) {
+  auto decompressor =
+      LZWDecompressor::Create(/*color_exp=*/0, /*code_exp=*/kGifMaxLzwExp - 1);
+  ASSERT_TRUE(decompressor);
+
+  constexpr uint16_t kClearCode = 2048;
+  constexpr uint16_t kEndCode = 2049;
+  constexpr uint16_t kFirstAdded = 2050;
+  constexpr size_t kNumLiterals = 2047;
+
+  std::vector<uint8_t> image_data;
+  uint32_t bit_buf = 0;
+  uint8_t bits_in_buf = 0;
+  auto push_code = [&](uint16_t code) {
+    bit_buf |= pdfium::strict_cast<uint32_t>(code) << bits_in_buf;
+    bits_in_buf += kGifMaxLzwExp;
+    while (bits_in_buf >= 8) {
+      image_data.push_back(pdfium::truncated_cast<uint8_t>(bit_buf & 0xff));
+      bit_buf >>= 8;
+      bits_in_buf -= 8;
+    }
+  };
+
+  // Fill `code_table_` all the way to `kGifMaxLzwCode`, then clear it.
+  for (size_t i = 0; i < kNumLiterals; ++i) {
+    push_code(1);
+  }
+  push_code(kClearCode);
+  // Immediately request `kFirstAdded` to verify it was zeroed rather than stale
+  // `{1, 1}`.
+  push_code(kFirstAdded);
+  push_code(kEndCode);
+  if (bits_in_buf > 0) {
+    image_data.push_back(pdfium::truncated_cast<uint8_t>(bit_buf & 0xff));
+  }
+
+  std::vector<uint8_t> output_data(kNumLiterals + 10, 0xff);
+  uint32_t output_size = output_data.size();
+  decompressor->SetSource(image_data);
+  EXPECT_EQ(
+      LZWDecompressor::Status::kSuccess,
+      UNSAFE_TODO(decompressor->Decode(output_data.data(), &output_size)));
+  ASSERT_EQ(kNumLiterals + 2, output_size);
+  EXPECT_THAT(pdfium::span(output_data).first(kNumLiterals), Each(1));
+  EXPECT_THAT(pdfium::span(output_data).subspan(kNumLiterals, 2u),
+              ElementsAre(0, 0));
+}
+
+TEST(LZWDecompressor, MaxCodeExp) {
+  auto decompressor =
+      LZWDecompressor::Create(/*color_exp=*/0, /*code_exp=*/kGifMaxLzwExp);
+  ASSERT_TRUE(decompressor);
+
+  static constexpr std::array<uint8_t, 1> kImageData = {0x00};
+  std::array<uint8_t, 4> output_data = {};
+  uint32_t output_size = output_data.size();
+  decompressor->SetSource(kImageData);
+  EXPECT_EQ(
+      LZWDecompressor::Status::kError,
+      UNSAFE_TODO(decompressor->Decode(output_data.data(), &output_size)));
 }
