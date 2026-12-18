@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <sstream>
+#include <string>
 
 #include "core/fxcrt/check.h"
 #include "core/fxcrt/check_op.h"
@@ -514,9 +515,8 @@ bool WideString::operator<(WideStringView str) const {
   size_t len = GetLength();
   size_t other_len = str.GetLength();
 
-  // SAFETY: Comparison limited to minimum valid length of either argument.
-  int result = UNSAFE_BUFFERS(FXSYS_wmemcmp(c_str(), str.unterminated_c_str(),
-                                            std::min(len, other_len)));
+  int result = std::char_traits<CharType>::compare(
+      c_str(), str.unterminated_c_str(), std::min(len, other_len));
   return result < 0 || (result == 0 && len < other_len);
 }
 
@@ -771,9 +771,8 @@ int WideString::Compare(const WideString& str) const {
   size_t that_len = str.data_->data_length_;
   size_t min_len = std::min(this_len, that_len);
 
-  // SAFTEY: Comparison limited to minimum length of either argument.
-  int result = UNSAFE_BUFFERS(
-      FXSYS_wmemcmp(data_->string_, str.data_->string_, min_len));
+  int result = std::char_traits<CharType>::compare(data_->string_,
+                                                   str.data_->string_, min_len);
   if (result != 0) {
     return result;
   }
