@@ -30,6 +30,7 @@
 #include "core/fpdfapi/parser/cpdf_stream_acc.h"
 #include "core/fpdfapi/parser/cpdf_test_document.h"
 #include "core/fxcrt/data_vector.h"
+#include "core/fxcrt/fx_coordinates.h"
 #include "core/fxge/cfx_fillrenderoptions.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -37,6 +38,15 @@
 namespace {
 
 using ::testing::ElementsAre;
+
+std::unique_ptr<CPDF_PathObject> CreateDirtyRectPathObject(
+    const CFX_FloatRect& rect) {
+  auto path_obj = std::make_unique<CPDF_PathObject>();
+  path_obj->set_filltype(CFX_FillRenderOptions::FillType::kWinding);
+  path_obj->path().AppendFloatRect(rect);
+  path_obj->SetDirty(true);
+  return path_obj;
+}
 
 std::vector<ByteString> GetStreamsData(const CPDF_Array& contents_array) {
   std::vector<ByteString> result;
@@ -557,10 +567,7 @@ TEST_F(CPDFPageContentGeneratorTest, ProcessContentMarksWithProperties) {
   RetainPtr<CPDF_Dictionary> page_dict(doc->CreateNewPage(0));
   auto test_page = pdfium::MakeRetain<CPDF_Page>(doc.get(), page_dict);
 
-  auto path_obj = std::make_unique<CPDF_PathObject>();
-  path_obj->set_filltype(CFX_FillRenderOptions::FillType::kWinding);
-  path_obj->path().AppendRect(0, 0, 10, 10);
-  path_obj->SetDirty(true);
+  auto path_obj = CreateDirtyRectPathObject({0, 0, 10, 10});
 
   auto marks_dict = pdfium::MakeRetain<CPDF_Dictionary>();
   path_obj->GetContentMarks()->AddMarkWithPropertiesHolder(
@@ -594,11 +601,7 @@ TEST_F(CPDFPageContentGeneratorTest,
   ASSERT_EQ(1u, test_page->GetPageObjectCount());
   EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
 
-  auto path_obj = std::make_unique<CPDF_PathObject>();
-  path_obj->set_filltype(CFX_FillRenderOptions::FillType::kWinding);
-  path_obj->path().AppendRect(0, 0, 10, 10);
-  path_obj->SetDirty(true);
-  test_page->AppendPageObject(std::move(path_obj));
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
 
   CPDF_PageContentGenerator generator(test_page.Get());
   generator.GenerateContent();
@@ -636,11 +639,7 @@ TEST_F(CPDFPageContentGeneratorTest, GenerateContentBalancesUnmatchedSaves) {
   ASSERT_EQ(1u, test_page->GetPageObjectCount());
   EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
 
-  auto path_obj = std::make_unique<CPDF_PathObject>();
-  path_obj->set_filltype(CFX_FillRenderOptions::FillType::kWinding);
-  path_obj->path().AppendRect(0, 0, 10, 10);
-  path_obj->SetDirty(true);
-  test_page->AppendPageObject(std::move(path_obj));
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
 
   CPDF_PageContentGenerator generator(test_page.Get());
   generator.GenerateContent();
@@ -684,11 +683,7 @@ TEST_F(CPDFPageContentGeneratorTest,
   EXPECT_EQ(0, test_page->GetPageObjectByIndex(0)->GetContentStream());
   EXPECT_EQ(1, test_page->GetPageObjectByIndex(1)->GetContentStream());
 
-  auto path_obj = std::make_unique<CPDF_PathObject>();
-  path_obj->set_filltype(CFX_FillRenderOptions::FillType::kWinding);
-  path_obj->path().AppendRect(0, 0, 10, 10);
-  path_obj->SetDirty(true);
-  test_page->AppendPageObject(std::move(path_obj));
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
 
   {
     CPDF_PageContentGenerator generator(test_page.Get());
@@ -762,11 +757,7 @@ TEST_F(CPDFPageContentGeneratorTest,
   // a new streamless object in the same GenerateContent() call.
   ASSERT_TRUE(test_page->RemovePageObject(test_page->GetPageObjectByIndex(0)));
 
-  auto path_obj = std::make_unique<CPDF_PathObject>();
-  path_obj->set_filltype(CFX_FillRenderOptions::FillType::kWinding);
-  path_obj->path().AppendRect(0, 0, 10, 10);
-  path_obj->SetDirty(true);
-  test_page->AppendPageObject(std::move(path_obj));
+  test_page->AppendPageObject(CreateDirtyRectPathObject({0, 0, 10, 10}));
 
   CPDF_PageContentGenerator generator(test_page.Get());
   generator.GenerateContent();
