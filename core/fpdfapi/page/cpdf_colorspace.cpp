@@ -356,8 +356,11 @@ class Matrix_3by3 {
 };
 
 float RGB_Conversion(float colorComponent) {
+  if (isnan(colorComponent)) {
+    return 0.0f;
+  }
   colorComponent = std::clamp(colorComponent, 0.0f, 1.0f);
-  int scale = std::max(static_cast<int>(colorComponent * 1023), 0);
+  int scale = static_cast<int>(colorComponent * 1023);
   if (scale < 192) {
     return kSRGBSamples1[scale] / 255.0f;
   }
