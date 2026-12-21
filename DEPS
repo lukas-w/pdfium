@@ -111,7 +111,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling code_coverage
   # and whatever else without interference from each other.
-  'code_coverage_revision': 'ed426db3b2fbd831f3fa795d6c2603b812a8c6f7',
+  'code_coverage_revision': 'a4b5eb3a38e608c83bfaa1c26c68fe7b355ce99d',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling cpu_features
   # and whatever else without interference from each other.
