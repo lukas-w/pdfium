@@ -229,7 +229,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling simdutf
   # and whatever else without interference from each other.
-  'simdutf_revision': 'f7356eed293f8208c40b3c1b344a50bd70971983',
+  'simdutf_revision': 'cecbd8b4e2139d1922e3cae0f04b400bac259dfe',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling siso
   # and whatever else without interference from each other.
