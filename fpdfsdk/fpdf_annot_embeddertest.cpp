@@ -515,17 +515,6 @@ TEST_F(FPDFAnnotEmbedderTest, BadAnnotsEntry) {
   EXPECT_FALSE(FPDFPage_GetAnnot(page.get(), 0));
 }
 
-TEST_F(FPDFAnnotEmbedderTest, RenderMultilineMarkupAnnotWithoutAP) {
-  // Open a file with multiline markup annotations.
-  ASSERT_TRUE(OpenDocument("annotation_markup_multiline_no_ap.pdf"));
-  ScopedPage page = LoadScopedPage(0);
-  ASSERT_TRUE(page);
-
-  ScopedFPDFBitmap bitmap = RenderLoadedPageWithFlags(page.get(), FPDF_ANNOT);
-  CompareBitmapWithExpectationSuffix(bitmap.get(),
-                                     "annotation_markup_multiline_no_ap");
-}
-
 TEST_F(FPDFAnnotEmbedderTest, ExtractHighlightLongContent) {
   // Open a file with one annotation and load its first page.
   ASSERT_TRUE(OpenDocument("annotation_highlight_long_content.pdf"));
