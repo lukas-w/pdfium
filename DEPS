@@ -265,7 +265,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling zlib
   # and whatever else without interference from each other.
-  'zlib_revision': '02826dbec8efeccfcd8960142c75fd704f0ddd03',
+  'zlib_revision': '2ca6c6d74020a2b02b80741c68843ff121490186',
 }
 
 # Only these hosts are allowed for dependencies in this DEPS file.
